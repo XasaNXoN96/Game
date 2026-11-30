@@ -318,6 +318,8 @@ setInterval(() => {
   const now = Date.now();
   for (const room of rooms.values()) try {
     if (room.state === 'playing' && !room.paused) {
+      const dragon = room.settings.mode === 'tower' && room.settings.towerBoss !== 'off' && room.tboss;
+      if (dragon && dragon.dead) { if (!dragon.at) dragon.at = now; else if (now - dragon.at >= 4000) endRound(room); }
       const b = bossHp(room);
       if (now >= room.endAt || (b && b.hp <= 0 && now > room.startAt)) endRound(room);
     }
@@ -426,11 +428,10 @@ async function handle(req, res) {
       if (!room || room.state !== 'playing' || room.settings.mode !== 'tower') return send(res, 200, { ok: false });
       if (room.paused) return send(res, 200, { ok: false });
       const out = tower.sync(room, b.id, b);
-      if (b.finish && (room.players.get(b.id) || {}).god && Date.now() > room.startAt) { endRound(room); return send(res, 200, out); }
+      if (b.finish && room.settings.towerBoss === 'off' && (room.players.get(b.id) || {}).god && Date.now() > room.startAt) { endRound(room); return send(res, 200, out); }
       const all = [...room.players.values()];
-      const bossAlive = room.settings.towerBoss !== 'off' && !(room.tboss && room.tboss.dead);
       const kids = all.filter(x => !x.god && !x.bot);
-      if (kids.length && kids.every(x => x.finished) && !bossAlive) endRound(room);
+      if (room.settings.towerBoss === 'off' && kids.length && kids.every(x => x.finished)) endRound(room);
       return send(res, 200, out);
     }
     if (p === '/api/pair') return send(res, 200, { ok: !!room && !room.paused && pairMove(room, b.id, b.pos) });

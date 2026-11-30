@@ -726,7 +726,7 @@ Engines.tower = () => {
     if (p.ground && m > best) best = m;
     if (record > 20 && best > record && !beaten) { beaten = true; say(t('twBeaten'), 3500); sfx('save'); }
     if (best >= H && !reachedTop) { reachedTop = true; say(bossAlive() ? t('twKillBoss') : t('twTop'), 6000); confetti(); }
-    if (god && !flying && p.ground && p.on && p.on.top && !finishSent) { finishSent = true; finishNow = true; say(t('twTop'), 6000); confetti(); }   // учитель дошёл до флага
+    if (god && !bossOn && !flying && p.ground && p.on && p.on.top && !finishSent) { finishSent = true; finishNow = true; say(t('twTop'), 6000); confetti(); }   // учитель дошёл до флага
   }
 
   /* --- мир --- */
