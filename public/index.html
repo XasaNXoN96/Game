@@ -305,33 +305,31 @@ th{text-transform:uppercase;letter-spacing:.8px;font-size:11px}
 #tools button{position:static;width:40px;height:36px;margin:0;padding:0;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;font-size:17px}
 #fsBtn svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 body:has(.tw) #langSel{display:none}   /* во время игры выбор языка не мешает кнопкам */
-/* «Башня» на весь экран: поле занимает всё окно, кнопки лежат поверх снизу */
-html.big,html.big body{overflow:hidden}
-html.big .tw{position:fixed;inset:0;z-index:45;max-width:none;margin:0;background:#0b0722;display:flex;align-items:flex-start;justify-content:center}   /* поле прижато вверх: кнопки меньше его закрывают */
-html.big #twc{letter-spacing:normal;width:min(100vw,calc(100vh * 1.7778))!important;height:auto!important;max-width:none!important;border-radius:0;border:0;display:block}
-html.big .tw-hud{position:absolute;left:0;right:0;bottom:0;z-index:5;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:5px;padding:4px 6px;zoom:.7;pointer-events:none;letter-spacing:normal}
-html.big .tw-hud > *{pointer-events:auto;margin:0!important}
-html.big .tw-hud .tw-bar{width:100%;flex-wrap:nowrap;overflow-x:auto;justify-content:safe center;padding:7px 4px 4px}
-html.big .tw-hud .tw-bar .tw-w{flex:0 0 66px;opacity:.92}
-html.big .tw-hud .tw-btns{flex-wrap:nowrap;gap:5px}
-html.big .tw-hud .tw-pad{width:100%}
-html.big .tw-hud select{padding-top:4px;padding-bottom:4px}
-html.big .tw-ov{border-radius:0;z-index:30}
-html.big #cd{z-index:50}
-html.big .stage{animation:none;transform:none}
-/* панель оружия: несколько крупных ячеек и кнопка «всё оружие» */
-.tw-bar,.tw-bar.one{position:relative;flex-wrap:nowrap!important;justify-content:safe center!important;align-items:center;overflow:visible!important;padding:20px 4px 6px!important}
-.tw-bar .tw-w{position:relative;flex:0 0 60px!important;width:60px;padding:4px 2px 2px}
-.tw-bar .tw-w b{position:absolute;left:5px;top:1px;font-size:10px;color:#9d94e0}
-.tw-bar .tw-w i{font-size:26px}
-.tw-more{flex:0 0 60px;height:60px;padding:0;margin:0;border-radius:12px;font-size:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
-.tw-more small{font-size:12px;font-weight:900}
+/* всё оружие маленькими карточками */
+.tw-bar,.tw-bar.one{position:relative;flex-wrap:wrap!important;justify-content:center!important;overflow:visible!important;gap:3px;padding:19px 4px 4px!important}
+.tw-bar .tw-w,.tw-bar.one .tw-w{flex:0 0 40px!important;width:40px;min-width:0;padding:2px 0 0;border-radius:8px;box-shadow:0 2px 0 #0006}
+.tw-bar .tw-w i{display:block;font-style:normal;font-size:20px;line-height:1.1}
+.tw-bar .tw-w small{display:block;font-size:10px;line-height:1.2}
+.tw-bar .tw-w.on{transform:translateY(-3px);box-shadow:0 0 0 2px var(--lime)}
 .tw-curname{position:absolute;left:0;right:0;top:0;text-align:center;font-size:13px;font-weight:900;color:#ffe27a;text-shadow:0 1px 3px #000,0 0 6px #000;pointer-events:none;white-space:nowrap}
 .tw-inv{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;max-width:900px;margin:0 auto}
 .tw-inv .tw-w{width:auto;margin:0;color:#fff}
 .tw-inv .tw-w i{font-size:34px}.tw-inv .tw-w em{font-size:11px}
-html.big .tw-hud .tw-bar{overflow:visible!important}
-html.big .tw-hud .tw-bar .tw-w{flex:0 0 60px!important}
+/* «Башня» на весь экран (по кнопке): поле сверху, все кнопки под ним */
+html.big,html.big body{overflow:hidden}
+html.big .tw{position:fixed;inset:0;z-index:45;max-width:none;margin:0;background:#0b0722;display:flex;flex-direction:column;align-items:center;justify-content:center}
+html.big #twc{letter-spacing:normal;flex:0 0 auto;width:min(100vw,calc((100vh - var(--hud,150px)) * 1.7778))!important;height:auto!important;max-width:none!important;border-radius:0;border:0;display:block;margin:0}
+html.big .tw-hud{flex:0 0 auto;width:100%;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px;padding:2px 6px 4px;box-sizing:border-box;letter-spacing:normal}
+html.big .tw-hud > *{margin:0!important}
+html.big .tw-hud .tw-bar{width:100%}
+html.big .tw-hud .tw-btns{flex-wrap:wrap;gap:4px;max-width:100%}
+html.big .tw-hud .tw-btns button{padding:5px 10px;font-size:13px}
+html.big .tw-hud .tw-pad{width:100%}
+html.big .tw-hud .tw-pad button{font-size:24px;padding:10px;min-width:60px}
+html.big .tw-hud select{padding:3px 6px;font-size:13px}
+html.big .tw-ov{border-radius:0;z-index:30}
+html.big #cd{z-index:50}
+html.big .stage{animation:none;transform:none}
 </style>
 </head>
 <body>

@@ -482,7 +482,7 @@ Engines.tower = () => {
   const god = !!mineRow.god, MAXJ = god ? 3 : 2, BOOST = god ? 1.3 : 1;
   if (god) for (const w of WEAPONS) inv[w.id] = Infinity;
   const skinNow = () => god ? SUPER : mySkin();
-  let cur = 'none', energy = cfg.energy ?? 600, hp = 100, deaths = null, cp = { x: p.x, y: 0, m: 0 }, best = 0, kills = 0;
+  let cur = god ? 'pistol' : 'none', energy = cfg.energy ?? 600, hp = 100, deaths = null, cp = { x: p.x, y: 0, m: 0 }, best = 0, kills = 0;
   let armor = 0, armorNew = false, armorAt = -999;
   let frameDt = 1 / 60, others = {}, bullets = [], booms = [], outShots = [], outHits = [], selfDmg = 0, heal = 0;
   let beams = [], flashes = [], support = [], request = null, strikes = 0, nuke = false, shakeUntil = 0, whiteUntil = 0, recoilAt = -999;
@@ -1533,17 +1533,12 @@ Engines.tower = () => {
   /* --- окна: примеры, магазин, аватар --- */
   const rarity = w => w.cost >= 800 ? 'r4' : w.cost >= 450 ? 'r3' : w.cost >= 250 ? 'r2' : 'r1';
   const stat = (label, v) => `<div class="tw-stat"><span>${label}</span><u><s style="width:${Math.max(8, Math.min(100, v))}%"></s></u></div>`;
-  // на панели видно не больше 7 видов (страницами), остальное — в окне «Всё оружие»
-  const SLOTS = 7;
+  // на панели всё оружие сразу, маленькими карточками
   const myWeapons = () => WEAPONS.filter(w => inv[w.id] > 0);
-  function barPage() {
-    const have = myWeapons(), at = Math.max(0, have.findIndex(w => w.id === cur));
-    return { have, list: have.slice(Math.floor(at / SLOTS) * SLOTS, Math.floor(at / SLOTS) * SLOTS + SLOTS) };
-  }
   const count = w => inv[w.id] === Infinity ? '∞' : String(inv[w.id]);
   function drawBar() {
     const el = $('#twBar'); if (!el) return;
-    const { have, list } = barPage(), key = list.map(w => w.id).join() + '/' + have.length;
+    const list = myWeapons(), key = list.map(w => w.id).join() + '/';
     if (el._k === key) {                              // набор тот же — меняем только числа и выделение
       list.forEach((w, i) => {
         const box = el.children[i], n = box.querySelector('small'), v = count(w);
@@ -1552,8 +1547,7 @@ Engines.tower = () => {
       });
     } else {
       el._k = key;
-      el.innerHTML = list.map((w, i) => `<div class="tw-w ${rarity(w)} ${w.id === cur ? 'on' : ''}" data-w="${w.id}" title="${esc(wname(w))}"><b>${i + 1}</b><i>${WART.img(w.id)}</i><small>${count(w)}</small></div>`).join('')
-        + `<button type="button" class="tw-more" data-open="inv">🎒<small>${have.length}</small></button><div class="tw-curname"></div>`;
+      el.innerHTML = list.map(w => `<div class="tw-w ${rarity(w)} ${w.id === cur ? 'on' : ''}" data-w="${w.id}" title="${esc(wname(w))}"><i>${WART.img(w.id)}</i><small>${count(w)}</small></div>`).join('') + '<div class="tw-curname"></div>';
     }
     const name = el.querySelector('.tw-curname'), text = cur !== 'none' ? wname(BY[cur]) : canArm() ? t('twNoW') : t('twFrom10');
     if (name && name.textContent !== text) name.textContent = text;
@@ -1672,7 +1666,7 @@ Engines.tower = () => {
     else if (e.code === 'KeyX') callStrike('air');
     else if (e.code === 'KeyN') callStrike('nuke');
     else if (god && /^Digit[1-5]$/.test(e.code)) callPower(['lightning', 'tornado', 'thunder', 'ice', 'storm'][+e.code.slice(5) - 1]);
-    else if (/^Digit[1-9]$/.test(e.code)) { const w = barPage().list[+e.code.slice(5) - 1]; if (w) { cur = w.id; drawBar(); } }
+    else if (/^Digit[1-9]$/.test(e.code)) { const w = myWeapons()[+e.code.slice(5) - 1]; if (w) { cur = w.id; drawBar(); } }
     else return;
     e.preventDefault();
   }

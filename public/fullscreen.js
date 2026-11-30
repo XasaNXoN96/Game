@@ -9,8 +9,8 @@
   const ON = '<svg viewBox="0 0 24 24"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg>';
   const tools = document.createElement('span');
   tools.id = 'tools';
-  // «Башня» сама открывается на всё окно; кнопка это выключает и включает обратно
-  let wantBig = true, askBrowser = true;
+  // на весь экран — только по кнопке; в «Башне» поле при этом растягивается
+  let wantBig = false;
   const inGame = () => !!document.querySelector('.tw');
   const goFull = () => { if (!enter || current()) return; try { const r = enter.call(el); if (r && r.catch) r.catch(() => { }); } catch { } };
   const leaveFull = () => { if (!current()) return; try { const r = (document.exitFullscreen || document.webkitExitFullscreen).call(document); if (r && r.catch) r.catch(() => { }); } catch { } };
@@ -22,24 +22,24 @@
   const isOn = () => inGame() ? el.classList.contains('big') : !!current();
   b.onclick = () => {
     const on = isOn();
-    if (inGame()) { wantBig = !on; askBrowser = false; }
+    if (inGame()) wantBig = !on;
     if (on) leaveFull(); else goFull();
     b.blur();                                           // чтобы пробел и Enter не нажимали кнопку во время игры
     place();
   };
   if (enter || document.querySelector) tools.appendChild(b);
-  // браузер разрешает полный экран только после нажатия: берём первый щелчок или клавишу в игре
-  const firstTouch = ev => {
-    if (!askBrowser || !wantBig || !inGame() || ev.key === 'Escape' || (ev.target.closest && ev.target.closest('#fsBtn'))) return;
-    askBrowser = false; goFull();
-  };
-  document.addEventListener('pointerdown', firstTouch, true);
-  document.addEventListener('keydown', firstTouch, true);
+  // поле берёт всю высоту, кроме кнопок под ним: ничего не закрыто
+  function fitHud() {
+    const hud = document.querySelector('.tw-hud');
+    if (!hud || !el.classList.contains('big')) return;
+    const h = Math.ceil(hud.getBoundingClientRect().height) + 'px';
+    if (el.style.getPropertyValue('--hud') !== h) el.style.setProperty('--hud', h);
+  }
+  window.addEventListener('resize', () => setTimeout(fitHud, 100));
   function place() {
     const mute = document.querySelector('body > .mute');
     if (mute) tools.appendChild(mute);
     const game = inGame(), big = game && wantBig;
-    if (!game) askBrowser = true;
     if (el.classList.contains('big') !== big) { el.classList.toggle('big', big); window.scrollTo(0, 0); }
     const icon = isOn() ? ON : OFF;
     if (b._icon !== icon) { b._icon = icon; b.innerHTML = icon; }
@@ -49,6 +49,7 @@
     const before = !row && exit ? exit : null;
     tools.className = host === document.body ? 'corner' : '';
     if (tools.parentElement !== host || (before && tools.nextElementSibling !== before)) host.insertBefore(tools, before);
+    fitHud();
   }
   document.addEventListener('fullscreenchange', place);
   document.addEventListener('webkitfullscreenchange', place);
