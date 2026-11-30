@@ -1,0 +1,325 @@
+'use strict';
+/* Удобства: избранное, шаблоны, пауза, списки класса, грамота, монеты, итоги команд */
+
+Object.assign(T.ru, {
+  cat_fav: '⭐ Избранное', tpl: 'Шаблоны настроек', tplPick: '— выбрать шаблон —', tplName: 'Название шаблона', tplSave: '💾 Сохранить настройки', tplDel: '✖ Удалить',
+  pause: '⏸ Пауза', resume: '▶ Продолжить', pausedPill: '⏸ Пауза',
+  roster: '📋 Список класса', rosterHint: 'Каждое имя с новой строки. Ученики будут выбирать своё имя из списка.', rosterApply: 'Применить к комнате', rosterClear: 'Убрать список', rosterSaved: 'Мои классы', rosterName: 'Название класса (например, 5 А)', rosterSave: '💾 Сохранить класс', rosterOn: 'Класс: {n} чел.', rosterPick: '— выбери своё имя —', e11: 'Выбери своё имя из списка класса',
+  cert: '🎓 Грамота', certTitle: 'ГРАМОТА', certText: 'Награждаются победители игры', certPrint: '🖨 Распечатать', certSign: 'Учитель: ____________',
+  coinsWon: 'Монеты за раунд: +{n} · всего 🪙 {t}', teamWin: 'Победила команда', teamDraw: 'Ничья!'
+});
+Object.assign(T.en, {
+  cat_fav: '⭐ Favourites', tpl: 'Setting templates', tplPick: '— choose a template —', tplName: 'Template name', tplSave: '💾 Save settings', tplDel: '✖ Delete',
+  pause: '⏸ Pause', resume: '▶ Resume', pausedPill: '⏸ Paused',
+  roster: '📋 Class list', rosterHint: 'One name per line. Students will pick their name from the list.', rosterApply: 'Apply to room', rosterClear: 'Remove list', rosterSaved: 'My classes', rosterName: 'Class name (for example, 5 A)', rosterSave: '💾 Save class', rosterOn: 'Class: {n} students', rosterPick: '— pick your name —', e11: 'Pick your name from the class list',
+  cert: '🎓 Certificate', certTitle: 'CERTIFICATE', certText: 'Awarded to the winners of the game', certPrint: '🖨 Print', certSign: 'Teacher: ____________',
+  coinsWon: 'Coins this round: +{n} · total 🪙 {t}', teamWin: 'Winning team', teamDraw: 'Draw!'
+});
+Object.assign(T.uz, {
+  cat_fav: '⭐ Sevimlilar', tpl: 'Sozlama shablonlari', tplPick: '— shablonni tanlang —', tplName: 'Shablon nomi', tplSave: '💾 Sozlamalarni saqlash', tplDel: "✖ O'chirish",
+  pause: '⏸ Pauza', resume: '▶ Davom etish', pausedPill: '⏸ Pauza',
+  roster: "📋 Sinf ro'yxati", rosterHint: "Har bir ism yangi qatordan. O'quvchilar ismini ro'yxatdan tanlaydi.", rosterApply: "Xonaga qo'llash", rosterClear: "Ro'yxatni olib tashlash", rosterSaved: 'Mening sinflarim', rosterName: 'Sinf nomi (masalan, 5-A)', rosterSave: '💾 Sinfni saqlash', rosterOn: "Sinf: {n} o'quvchi", rosterPick: '— ismingni tanla —', e11: "Ismingni sinf ro'yxatidan tanla",
+  cert: '🎓 Faxriy yorliq', certTitle: 'FAXRIY YORLIQ', certText: "O'yin g'oliblari taqdirlanadi", certPrint: '🖨 Chop etish', certSign: "O'qituvchi: ____________",
+  coinsWon: 'Raund uchun tanga: +{n} · jami 🪙 {t}', teamWin: "G'olib jamoa", teamDraw: 'Durang!'
+});
+
+const readJson = (key, def) => { try { return JSON.parse(localStorage.getItem(key)) || def; } catch { return def; } };
+const writeJson = (key, v) => { try { localStorage.setItem(key, JSON.stringify(v)); } catch { } };
+
+/* ---------- избранные игры ---------- */
+function favorites() {
+  const box = $('#modes'); if (!box) return;
+  const favs = readJson('favModes', []).filter(m => MODE_ICO[m]);
+  box.querySelectorAll('.favblock').forEach(x => x.remove());
+  box.querySelectorAll('.mode').forEach(card => {
+    const m = card.dataset.m;
+    let star = card.querySelector('.fav');
+    if (!star) { card.insertAdjacentHTML('beforeend', '<i class="fav">★</i>'); star = card.querySelector('.fav'); }
+    star.classList.toggle('on', favs.includes(m));
+    star.onclick = ev => {
+      ev.stopPropagation();
+      const list = readJson('favModes', []);
+      writeJson('favModes', list.includes(m) ? list.filter(x => x !== m) : [...list, m]);
+      favorites();
+    };
+  });
+  if (!favs.length) return;
+  const originals = favs.map(m => box.querySelector(`.mode[data-m="${m}"]`)).filter(Boolean);
+  const frag = document.createDocumentFragment();
+  const head = document.createElement('div'); head.className = 'cat favblock'; head.textContent = t('cat_fav'); frag.appendChild(head);
+  for (const card of originals) {
+    const copy = card.cloneNode(true); copy.classList.add('favblock');
+    copy.onclick = () => card.click();
+    copy.querySelector('.fav').onclick = ev => { ev.stopPropagation(); card.querySelector('.fav').click(); };
+    frag.appendChild(copy);
+  }
+  box.insertBefore(frag, box.firstChild);
+}
+
+/* ---------- шаблоны настроек ---------- */
+function templates() {
+  const create = $('#bCreate'); if (!create || $('#tplSel')) return;
+  create.parentElement.insertAdjacentHTML('beforebegin', `<label>${t('tpl')}</label><select id="tplSel"></select><input id="tplName" maxlength="30" placeholder="${esc(t('tplName'))}" style="margin-top:8px"><div class="row" style="margin-top:8px"><button class="sm" id="tplSave">${t('tplSave')}</button><button class="sm gray" id="tplDel">${t('tplDel')}</button></div>`);
+  const fill = sel => { $('#tplSel').innerHTML = `<option value="">${t('tplPick')}</option>` + Object.keys(readJson('templates', {})).map(n => `<option>${esc(n)}</option>`).join(''); $('#tplSel').value = sel || ''; };
+  fill();
+  $('#tplSel').onchange = () => { const n = $('#tplSel').value, s = readJson('templates', {})[n]; if (s) { setForm(s); $('#tplName').value = n; } };
+  $('#tplSave').onclick = () => {
+    const f = getForm(), n = $('#tplName').value.trim() || t(f.mode + '_n');
+    const all = readJson('templates', {}); all[n] = f; writeJson('templates', all); fill(n);
+  };
+  $('#tplDel').onclick = () => { const n = $('#tplSel').value; if (!n) return; const all = readJson('templates', {}); delete all[n]; writeJson('templates', all); fill(); $('#tplName').value = ''; };
+}
+const morePanel = adminPanel;
+adminPanel = async function () { await morePanel(); templates(); favorites(); };
+
+/* ---------- пауза, список класса, грамота ---------- */
+function rosterOpen() {
+  const m = document.createElement('div'); m.className = 'modal';
+  const classes = () => readJson('classes', {});
+  m.innerHTML = `<div class="card"><h3>${t('roster')}</h3><p class="muted">${t('rosterHint')}</p>
+    <label>${t('rosterSaved')}</label><select id="rsSel"></select>
+    <textarea id="rsText" style="min-height:200px;margin-top:8px">${esc((S.roster || []).join('\n'))}</textarea>
+    <input id="rsName" maxlength="30" placeholder="${esc(t('rosterName'))}" style="margin-top:8px">
+    <div class="row" style="margin-top:12px"><button class="lime" id="rsApply">${t('rosterApply')}</button><button class="sm" id="rsSave">${t('rosterSave')}</button><button class="sm gray" id="rsClear">${t('rosterClear')}</button><button class="sm pink" id="rsX">${t('close')}</button></div><div class="err" id="rsErr"></div></div>`;
+  document.body.appendChild(m);
+  const q = id => m.querySelector(id);
+  const fill = sel => { q('#rsSel').innerHTML = '<option value="">—</option>' + Object.keys(classes()).map(n => `<option>${esc(n)}</option>`).join(''); q('#rsSel').value = sel || ''; };
+  fill();
+  q('#rsSel').onchange = () => { const n = q('#rsSel').value; if (n) { q('#rsText').value = classes()[n]; q('#rsName').value = n; } };
+  q('#rsSave').onclick = () => { const n = q('#rsName').value.trim(); if (!n) { q('#rsName').focus(); return; } const all = classes(); all[n] = q('#rsText').value; writeJson('classes', all); fill(n); };
+  const send = async names => { try { await A('/api/setroster', { names }); m.remove(); } catch (e) { q('#rsErr').textContent = e.message; } };
+  q('#rsApply').onclick = () => send(q('#rsText').value.split('\n').map(x => x.trim()).filter(Boolean));
+  q('#rsClear').onclick = () => send([]);
+  q('#rsX').onclick = () => m.remove();
+}
+function certOpen() {
+  const order = [...S.players].filter(p => p.place && (p.score > 0 || p.progress > 0)).sort((a, b) => a.place - b.place).slice(0, 3);
+  const m = document.createElement('div'); m.className = 'modal';
+  m.innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;gap:12px;width:100%">
+    <div class="cert"><div style="font-size:60px">🏆</div><h1>${t('certTitle')}</h1><div style="font-size:20px">${t('certText')} «${esc(t(S.settings.mode + '_n'))}»</div>
+    <ol>${order.map((p, i) => `<li>${['🥇', '🥈', '🥉'][i]} ${esc(p.name)} — ${resultCell(p)}</li>`).join('')}</ol>
+    <div style="display:flex;justify-content:space-between;margin-top:30px;font-size:17px"><span>${new Date().toLocaleDateString()}</span><span>${t('certSign')}</span></div></div>
+    <div class="row"><button class="lime" id="ctPrint">${t('certPrint')}</button><button class="pink" id="ctX">${t('close')}</button></div></div>`;
+  document.body.appendChild(m);
+  m.querySelector('#ctPrint').onclick = () => window.print();
+  m.querySelector('#ctX').onclick = () => m.remove();
+}
+const moreAdminSnap = adminSnap;
+adminSnap = function () {
+  moreAdminSnap();
+  const row = $('#xCtl'); if (!row) return;
+  if (!$('#bPause')) row.insertAdjacentHTML('beforeend', `<button class="sm pink" id="bPause" onclick="aDo('pause')"></button><button class="sm gray" id="bRoster" onclick="rosterOpen()"></button><button class="sm lime" id="bCert" onclick="certOpen()">${t('cert')}</button>`);
+  const pause = $('#bPause'), roster = $('#bRoster'), cert = $('#bCert');
+  pause.style.display = S.state === 'playing' ? '' : 'none';
+  const label = S.paused ? t('resume') : t('pause'); if (pause.textContent !== label) pause.textContent = label;
+  const rl = S.roster ? t('rosterOn', { n: S.roster.length }) : t('roster'); if (roster.textContent !== rl) roster.textContent = rl;
+  cert.style.display = S.state === 'finished' && S.players.some(p => p.place && (p.score > 0 || p.progress > 0)) ? '' : 'none';
+};
+
+/* ---------- учитель играет сам (только «Башня») ---------- */
+Object.assign(T.ru, { playSelf: '🕹 Играть самому', teacherName: 'Учитель', playHere: 'Открыть игру' });
+Object.assign(T.en, { playSelf: '🕹 Play myself', teacherName: 'Teacher', playHere: 'Open the game' });
+Object.assign(T.uz, { playSelf: "🕹 O'zim o'ynayman", teacherName: "O'qituvchi", playHere: "O'yinni ochish" });
+async function playSelf() {
+  const win = window.open('about:blank', '_blank');         // открываем сразу, иначе браузер заблокирует окно
+  try {
+    if (S.state !== 'playing') await A('/api/config', { settings: getForm() });
+    const r = await A('/api/teacherjoin', { name: t('teacherName') });
+    const url = location.origin + '/#play=' + acode + '.' + r.id;
+    if (win) win.location = url;
+    $('#aErr').innerHTML = `<a href="${url}" target="_blank" style="color:var(--cyan)">${t(win ? 'playAgainLink' : 'playHere')}</a>`;
+  } catch (e) { if (win) win.close(); $('#aErr').textContent = e.message; }
+}
+const playSnap = adminSnap;
+adminSnap = function () {
+  playSnap();
+  const row = $('#xCtl'); if (!row) return;
+  if (!$('#bSelf')) row.insertAdjacentHTML('afterbegin', `<button class="lime" id="bSelf" onclick="playSelf()">${t('playSelf')}</button>`);
+  const tower = S.settings.mode === 'tower' || !!document.querySelector('#modes .mode.on[data-m="tower"]');
+  $('#bSelf').style.display = tower ? '' : 'none';
+};
+async function teacherEnter() {
+  const m = location.hash.match(/^#play=(\d{4})\.([a-z0-9]+)$/);
+  if (!m || IS_ADMIN) return;
+  history.replaceState(null, '', location.pathname);
+  try {
+    const r = await api('/api/join', { code: m[1], id: m[2] });
+    me = { id: r.id, code: m[1], name: r.name, emoji: r.emoji };
+    sessionStorage.setItem('me', JSON.stringify(me));
+    view = ''; enterRoom();
+  } catch (e) { joinScreen(e.message); }
+}
+teacherEnter();
+window.addEventListener('hashchange', teacherEnter);   // ссылка открыта в уже открытой вкладке
+
+/* ---------- все персонажи: выбор при входе и в лобби ---------- */
+const picked = () => { try { return Math.min(SUPER - 1, +localStorage.getItem('twskin') || 0); } catch { return 0; } };
+const avatarGrid = () => `<div class="avagrid">${Array.from({ length: SUPER }, (_, i) => `<button type="button" class="avabtn ${i === picked() ? 'on' : ''}" data-ava="${i}">${avatarImg(i)}</button>`).join('')}</div>`;
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('[data-ava]'); if (!b) return;
+  try { localStorage.setItem('twskin', b.dataset.ava); } catch { }
+  document.querySelectorAll('[data-ava]').forEach(x => x.classList.toggle('on', x.dataset.ava === b.dataset.ava));
+  beep(700, .05, 'triangle', .04);
+  if (me && me.code && view === 'lobby') api('/api/skin', { code: me.code, id: me.id, skin: +b.dataset.ava }).catch(() => { });
+});
+function joinHeroes() { const box = $('#avas'); if (box && !box.querySelector('.avagrid')) { box.onclick = null; box.className = ''; box.innerHTML = avatarGrid(); } }
+const heroJoin = joinScreen;
+joinScreen = function (msg) { heroJoin(msg); joinHeroes(); };
+if (!IS_ADMIN && view === 'join') joinHeroes();
+const heroLobby = renderLobby;
+renderLobby = function () {
+  heroLobby();
+  const card = $('#root .card');
+  if (card && !(myRowSafe() || {}).god) card.insertAdjacentHTML('beforeend', `<h3 style="margin-top:14px">${t('avatar')}</h3>${avatarGrid()}`);
+};
+const myRowSafe = () => S && me && S.players.find(p => p.id === me.id);
+
+/* учитель сам запускает игру со своего экрана (нужен PIN) */
+Object.assign(T.ru, { tStart: '▶ Начать игру', tAgain: '▶ Играть ещё раз' });
+Object.assign(T.en, { tStart: '▶ Start the game', tAgain: '▶ Play again' });
+Object.assign(T.uz, { tStart: "▶ O'yinni boshlash", tAgain: "▶ Yana o'ynash" });
+async function teacherStart() {
+  const code = me.code, pn = sessionStorage.getItem('pin') || prompt(t('pin'));
+  if (!pn) return;
+  try { await api('/api/start', { code }, pn); sessionStorage.setItem('pin', pn); }
+  catch (e) { sessionStorage.removeItem('pin'); alert(e.message); }
+}
+function teacherStartButton(label) {
+  const card = $('#root .card');
+  if (!card || !(myRowSafe() || {}).god || card.querySelector('#bTeacherStart')) return;
+  card.insertAdjacentHTML('afterbegin', `<div style="text-align:center;margin-bottom:14px"><button class="lime" id="bTeacherStart" onclick="teacherStart()" style="font-size:22px;padding:14px 34px">${t(label)}</button></div>`);
+}
+const startLobby = renderLobby;
+renderLobby = function () {
+  startLobby();
+  teacherStartButton('tStart');
+  if ((myRowSafe() || {}).god) $('#root .card .pill.y')?.remove();
+};
+const startResults = renderResults;
+renderResults = function () { startResults(); teacherStartButton('tAgain'); };
+
+const apiHero = api;
+api = function (path, body, pin) {
+  if (path === '/api/join' || path === '/api/solo') body = Object.assign({ skin: picked() }, body);
+  return apiHero(path, body, pin);
+};
+// вместо значка-машинки везде показываем самого персонажа
+function dress() {
+  if (!S || S._dressed) return;
+  S._dressed = true;
+  for (const q of S.players) if (q.skin !== null && q.skin !== undefined) q.emoji = avatarImg(q.skin);
+  const mine = myRowSafe();
+  if (mine && mine.skin !== null) me.emoji = mine.emoji;
+}
+const dressSnap = onSnap;
+onSnap = function () { dress(); dressSnap(); };
+const dressAdmin = adminSnap;
+adminSnap = function () { dress(); dressAdmin(); };
+
+/* ---------- ученик выбирает имя из списка класса ---------- */
+async function rosterJoin() {
+  const code = $('#jc'), name = $('#jn'); if (!code || !name) return;
+  let sel = $('#jr');
+  let data = { names: [], taken: [] };
+  if (/^\d{4}$/.test(code.value.trim())) { try { data = await (await fetch('/api/roster?code=' + code.value.trim())).json(); } catch { } }
+  if (!data.names || !data.names.length) { if (sel) { sel.remove(); name.style.display = ''; } return; }
+  if (!sel) { name.insertAdjacentHTML('beforebegin', '<select id="jr"></select>'); sel = $('#jr'); }
+  name.style.display = 'none';
+  const taken = new Set((data.taken || []).map(x => x.toLowerCase()));
+  const keep = data.names.includes(name.value) ? name.value : '';
+  sel.innerHTML = `<option value="">${t('rosterPick')}</option>` + data.names.map(n => `<option value="${esc(n)}">${esc(n)}${taken.has(n.toLowerCase()) ? ' ✓' : ''}</option>`).join('');
+  sel.value = keep; name.value = keep;
+  sel.onchange = () => { name.value = sel.value; };
+}
+function watchCode() {
+  const code = $('#jc'); if (!code || code._watched) return;
+  code._watched = true;
+  code.addEventListener('input', rosterJoin);
+  rosterJoin();
+}
+const moreJoin = joinScreen;
+joinScreen = function (msg) { moreJoin(msg); watchCode(); };
+if (!IS_ADMIN && view === 'join') watchCode();
+
+/* ---------- итоги: монеты и команды ---------- */
+const moreResults = renderResults;
+renderResults = function () {
+  moreResults();
+  const mine = S.players.find(p => p.id === me.id), box = $('#lbBox');
+  if (!mine || !box) return;
+  box.insertAdjacentHTML('beforebegin', `<p style="text-align:center;font-weight:800;color:var(--yel)">${t('coinsWon', { n: mine.coinsWon || 0, t: mine.coins || 0 })}</p>`);
+  if (S.settings.mode === 'tower' && S.result && S.result.teams) {
+    const r = S.result;
+    box.insertAdjacentHTML('beforebegin', `<h3 style="text-align:center">${r.winner < 0 ? t('teamDraw') : t('teamWin') + ': ' + t(r.winner ? 'twBlue' : 'twRed')} · 🔴 ${r.teams[0]} м — 🔵 ${r.teams[1]} м</h3>`);
+  }
+};
+
+/* ---------- удаление комнат ---------- */
+Object.assign(T.ru, { delRoom: '🗑 Удалить', delAll: '🗑 Удалить все комнаты', delOne: 'Удалить комнату {n}? Все, кто в ней, выйдут из игры.', delAllQ: 'Удалить все комнаты ({n})? Все ученики выйдут из игры.', allRooms: '📋 Все комнаты' });
+Object.assign(T.en, { delRoom: '🗑 Delete', delAll: '🗑 Delete all rooms', delOne: 'Delete room {n}? Everyone in it will leave the game.', delAllQ: 'Delete all rooms ({n})? All students will leave the game.', allRooms: '📋 All rooms' });
+Object.assign(T.uz, { delRoom: "🗑 O'chirish", delAll: "🗑 Barcha xonalarni o'chirish", delOne: "{n} xonasi o'chirilsinmi? Undagilar o'yindan chiqadi.", delAllQ: "Barcha xonalar ({n}) o'chirilsinmi? Hamma o'quvchilar o'yindan chiqadi.", allRooms: '📋 Barcha xonalar' });
+const roomsBase = rightList;
+rightList = async function () {
+  await roomsBase();
+  const box = $('#right'); if (!box || acode) return;
+  const rows = [...box.querySelectorAll('.row')];
+  if (!rows.length) return;
+  for (const row of rows) {
+    const code = (row.querySelector('.pill').textContent.match(/\d{4}/) || [])[0];
+    if (code) row.insertAdjacentHTML('beforeend', `<button class="sm pink" data-delroom="${code}">${t('delRoom')}</button>`);
+  }
+  box.insertAdjacentHTML('beforeend', `<div style="margin-top:14px"><button class="sm gray" data-delroom="all">${t('delAll')}</button></div>`);
+};
+// вернуться к списку, не закрывая комнату
+function showRooms() {
+  if (aes) aes.close();
+  acode = ''; sessionStorage.removeItem('acode');
+  pendingForm = getForm();
+  adminPanel();
+}
+document.addEventListener('click', async ev => {
+  const b = ev.target.closest('[data-delroom]'); if (!b || !IS_ADMIN) return;
+  const codes = b.dataset.delroom === 'all' ? [...document.querySelectorAll('[data-delroom]')].map(x => x.dataset.delroom).filter(x => x !== 'all') : [b.dataset.delroom];
+  if (!confirm(b.dataset.delroom === 'all' ? t('delAllQ', { n: codes.length }) : t('delOne', { n: codes[0] }))) return;
+  for (const code of codes) try { await api('/api/close', { code }, pin); } catch { }
+  rightList();
+});
+const roomsSnap = adminSnap;
+adminSnap = function () {
+  roomsSnap();
+  const row = $('#xCtl'); if (row && !$('#bRooms')) row.insertAdjacentHTML('beforeend', `<button class="sm gray" id="bRooms" onclick="showRooms()">${t('allRooms')}</button>`);
+};
+
+/* ---------- учитель присоединяется к идущей игре ---------- */
+Object.assign(T.ru, { joinRunning: '🕹 Присоединиться к игре', playAgainLink: 'Вкладка с игрой не видна? Нажмите здесь', iTeacher: '👑 Я учитель — войти в игру', teachPin: 'PIN учителя', teachGo: 'Войти как учитель', teachCode: 'Сначала напишите код комнаты' });
+Object.assign(T.en, { joinRunning: '🕹 Join the game', playAgainLink: 'Cannot see the game tab? Click here', iTeacher: '👑 I am the teacher — join', teachPin: 'Teacher PIN', teachGo: 'Join as teacher', teachCode: 'Type the room code first' });
+Object.assign(T.uz, { joinRunning: "🕹 O'yinga qo'shilish", playAgainLink: "O'yin oynasi ko'rinmayaptimi? Shu yerni bosing", iTeacher: "👑 Men o'qituvchiman — kirish", teachPin: "O'qituvchi PIN kodi", teachGo: "O'qituvchi bo'lib kirish", teachCode: 'Avval xona kodini yozing' });
+const lateSnap = adminSnap;
+adminSnap = function () {
+  lateSnap();
+  const b = $('#bSelf'); if (!b) return;
+  const label = t(S.state === 'playing' ? 'joinRunning' : 'playSelf');
+  if (b.textContent !== label) b.textContent = label;
+};
+// вход с ученической страницы: код комнаты и PIN, работает и во время раунда
+function teacherDoor() {
+  const card = $('#jc') && $('#jc').closest('.card');
+  if (!card || card.querySelector('#teachBox')) return;
+  card.insertAdjacentHTML('beforeend', `<div id="teachBox" style="margin-top:14px;text-align:center"><button type="button" class="sm gray" id="teachOpen">${t('iTeacher')}</button>
+    <div id="teachForm" style="display:none;margin-top:8px"><input id="teachPin" type="password" placeholder="${t('teachPin')}" autocomplete="off"><button type="button" class="lime" id="teachGo" style="margin-top:8px">${t('teachGo')}</button></div><div class="err" id="teachErr"></div></div>`);
+  const go = async () => {
+    const code = $('#jc').value.trim(), pn = $('#teachPin').value;
+    if (!/^\d{4}$/.test(code)) { $('#teachErr').textContent = t('teachCode'); return; }
+    try {
+      const r = await api('/api/teacherjoin', { code, name: t('teacherName') }, pn);
+      sessionStorage.setItem('pin', pn);
+      location.hash = 'play=' + code + '.' + r.id;
+    } catch (e) { $('#teachErr').textContent = e.message; }
+  };
+  $('#teachOpen').onclick = () => { $('#teachForm').style.display = ''; $('#teachPin').focus(); };
+  $('#teachGo').onclick = go;
+  $('#teachPin').onkeydown = ev => { ev.stopPropagation(); if (ev.key === 'Enter') go(); };
+}
+const doorJoin = joinScreen;
+joinScreen = function (msg) { doorJoin(msg); teacherDoor(); };
+if (!IS_ADMIN && view === 'join') teacherDoor();

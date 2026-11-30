@@ -1,0 +1,6 @@
+TypingArena-data/
+stats.json
+rooms.json
+errors.log
+*.exe
+*.zip

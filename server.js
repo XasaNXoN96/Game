@@ -1,0 +1,638 @@
+'use strict';
+// Сервер игры: без внешних библиотек. Запуск: node server.js
+const http = require('http'), fs = require('fs'), path = require('path'), os = require('os');
+const W = require('./words');
+const tts = require('./tts');
+const tower = require('./tower-server');
+const bots = require('./tower-bots');
+
+const PORT = +process.env.PORT || 3000;
+const PIN = String(process.env.ADMIN_PIN || '1234');
+const EMOJI = ['🚗', '🚕', '🚙', '🏎️', '🚓', '🚑', '🚒', '🚌', '🛵', '🏍️', '🚜', '🛻', '🚲', '🛴', '🛸', '🚀', '🐢', '🐇', '🦄', '🐉', '🦊', '🐼', '🐸', '🦁'];
+const MODES = ['race', 'rain', 'sprint', 'boss', 'balloon', 'anagram', 'memory', 'math', 'team', 'letters', 'missing', 'reverse', 'numbers', 'finish', 'runaway', 'zombie', 'ufo', 'bomb', 'mole', 'hangman', 'ninja', 'fish', 'ghost', 'chain', 'perfect', 'aim', 'stars', 'pairs', 'reaction', 'colors', 'count', 'mathclick', 'odd', 'simon', 'order', 'duo', 'duel', 'whatsgone', 'places', 'recall', 'clicktype', 'keys', 'sentences', 'dictation', 'tower'];
+const rooms = new Map();
+
+function logError(where, e) {
+  const line = new Date().toISOString() + ' [' + where + '] ' + ((e && e.stack) || e) + '\n';
+  console.error('  Ошибка (' + where + '): ' + ((e && e.message) || e) + '  — подробности в errors.log');
+  try { fs.appendFileSync(path.join(__dirname, 'errors.log'), line); } catch { }
+}
+process.on('uncaughtException', e => logError('uncaught', e));
+process.on('unhandledRejection', e => logError('promise', e));
+const PAIR_MODES = ['duo', 'duel'];
+
+const rid = () => Math.random().toString(36).slice(2, 10);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, +v || 0));
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0;[a[i], a[j]] = [a[j], a[i]]; } return a; };
+const newCode = () => { let c; do { c = String(1000 + (Math.random() * 9000 | 0)); } while (rooms.has(c)); return c; };
+
+function cleanSettings(s, prev) {
+  s = s || {}; prev = prev || {};
+  const mode = MODES.includes(s.mode) ? s.mode : (prev.mode || 'race');
+  const out = {
+    mode,
+    lang: ['ru', 'en', 'uz'].includes(s.lang) ? s.lang : (prev.lang || 'ru'),
+    diff: ['easy', 'medium', 'hard'].includes(s.diff) ? s.diff : (prev.diff || 'easy'),
+    duration: clamp(s.duration || prev.duration || (mode === 'tower' ? 600 : mode === 'race' || mode === 'team' ? 120 : 60), 20, 1800),
+    height: Math.round(clamp(s.height || prev.height || 500, 250, 2000) / 250) * 250,
+    weather: ['mix', 'clear', 'wind', 'snow', 'rain'].includes(s.weather) ? s.weather : (prev.weather || 'mix'),
+    place: ['mix', 'castle', 'forest', 'desert', 'ice', 'city', 'volcano', 'space', 'ocean', 'candy', 'jungle', 'factory', 'sakura', 'night', 'pirate', 'pyramid', 'dino', 'haunted', 'toys', 'neon', 'mushroom'].includes(s.place) ? s.place : (prev.place || 'mix'),
+    energy: Math.round(clamp(Number.isFinite(+s.energy) ? s.energy : (prev.energy ?? 600), 0, 100000)),
+    gain: Math.round(clamp(+s.gain || prev.gain || 150, 10, 5000)),
+    rotate: [0, 10, 20, 30, 60].includes(+s.rotate) && s.rotate !== undefined ? +s.rotate : (prev.rotate ?? 20),
+    mapw: [960, 2400, 3840].includes(+s.mapw) ? +s.mapw : (prev.mapw || 2400),
+    nuke: ['on', 'off'].includes(s.nuke) ? s.nuke : (prev.nuke || 'on'),
+    nukeAt: Math.round(clamp(+s.nukeAt || prev.nukeAt || 75, 10, 100)),
+    nukeR: Math.round(clamp(+s.nukeR || prev.nukeR || 200, 20, 2000)),
+    nukeDrop: Math.round(clamp(+s.nukeDrop || prev.nukeDrop || 50, 10, 1000)),
+    nukeN: Math.round(clamp(+s.nukeN || prev.nukeN || 1, 1, 5)),
+    skinShop: ['on', 'off'].includes(s.skinShop) ? s.skinShop : (prev.skinShop || 'off'),
+    towerTeams: ['on', 'off'].includes(s.towerTeams) ? s.towerTeams : (prev.towerTeams || 'off'),
+    towerBoss: ['on', 'off'].includes(s.towerBoss) ? s.towerBoss : (prev.towerBoss || 'on'),
+    pvp: ['on', 'off'].includes(s.pvp) ? s.pvp : (prev.pvp || 'on'),
+    bots: Math.round(clamp(s.bots ?? prev.bots ?? 0, 0, 10)),
+    botStart: Math.round(clamp(s.botStart ?? prev.botStart ?? 10, 0, 100)),
+    botGain: Math.round(clamp(+s.botGain || prev.botGain || 5, 1, 20)),
+    teams: clamp(s.teams || prev.teams || 2, 2, 4),
+    bossHp: clamp(s.bossHp || prev.bossHp || 120, 20, 1000),
+    custom: String(s.custom != null ? s.custom : (prev.custom || ''))
+      .replace(/[’‘]/g, "'").replace(/[“”«»]/g, '"').replace(/[–—]/g, '-').slice(0, 3000)
+  };
+  return out;
+}
+
+// убираем знаки препинания и заглавные буквы (апостроф внутри слова, как в o'quvchi, остаётся)
+function clean(x) {
+  return String(x).toLowerCase().replace(/[-–—]/g, ' ').replace(/[^\p{L}\p{N}\s']/gu, '')
+    .replace(/(^|\s)'+/g, '$1').replace(/'+(?=\s|$)/g, '').replace(/\s+/g, ' ').trim();
+}
+function genWords(s, n) {
+  const base = s.custom.trim() ? (clean(s.custom).split(' ').filter(Boolean)) : W.words[s.lang][s.diff];
+  if (!base.length) base.push('...');
+  let out = [];
+  while (out.length < n) out = out.concat(shuffle(base.slice()));
+  return out.slice(0, n).map(w => w.toLowerCase());
+}
+function genText(s) {
+  if (s.custom.trim()) return clean(s.custom) || 'a';
+  const target = { easy: 90, medium: 200, hard: 340 }[s.diff];
+  const pool = shuffle(W.sentences[s.lang].slice());
+  let t = '', i = 0;
+  while (t.length < target) { t += (t ? ' ' : '') + pool[i++ % pool.length]; }
+  return clean(t);
+}
+
+
+// ---------- Общий рейтинг: лучший балл каждого ученика в каждой игре, всё суммируется ----------
+const STATS_FILE = path.join(__dirname, 'stats.json');
+let stats = {};
+try { stats = JSON.parse(fs.readFileSync(STATS_FILE, 'utf8')) || {}; } catch { stats = {}; }
+stats = Object.assign(Object.create(null), stats);
+let saveTimer = null;
+function saveStats() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => fs.writeFile(STATS_FILE, JSON.stringify(stats), () => { }), 400);
+}
+const skey = n => String(n).trim().toLowerCase();
+const roundScore = (room, p) => (room.settings.mode === 'race' || room.settings.mode === 'team') ? p.progress : p.score;
+const totalOf = e => Object.values(e.games).reduce((a, g) => a + g.best, 0);
+const sumFor = name => { const e = stats[skey(name)]; return e ? totalOf(e) : 0; };
+const bestFor = (name, mode) => { const e = stats[skey(name)]; return e && e.games[mode] ? e.games[mode].best : 0; };
+// цена костюма «Башни»: первые 8 бесплатные
+const okSkin = v => Number.isInteger(+v) && +v >= 0 && +v < 36 && v !== null && v !== '' ? +v : null;
+const skinPrice = i => i < 8 ? 0 : i < 18 ? 40 : i < 28 ? 80 : 150;
+const wallet = name => { const e = stats[skey(name)]; return { coins: (e && e.coins) || 0, skins: (e && e.skins) || [] }; };
+function recordStats(room) {
+  const mode = room.settings.mode;
+  for (const p of room.players.values()) {
+    const sc = Math.round(roundScore(room, p) || 0);
+    if (sc <= 0 || p.god || p.bot) { p.record = false; continue; }
+    const k = skey(p.name);
+    const e = stats[k] || (stats[k] = { name: p.name, emoji: p.emoji, games: {} });
+    e.name = p.name; e.emoji = p.emoji;
+    const g = e.games[mode] || (e.games[mode] = { best: 0, plays: 0 });
+    g.plays++;
+    (e.history || (e.history = [])).push({ t: Date.now(), mode, score: sc, wpm: p.wpm, acc: p.acc });
+    if (e.history.length > 500) e.history.splice(0, e.history.length - 500);
+    e.miss = e.miss || {};
+    for (const [ch, n] of Object.entries(p.miss || {})) e.miss[ch] = (e.miss[ch] || 0) + n;
+    p.record = sc > g.best;
+    if (p.record) g.best = sc;
+    p.coinsWon = 5 + Math.min(60, Math.ceil(sc / 20)) + (p.record ? 10 : 0) + (room.tboss && room.tboss.dead && room.tboss.by.has(p.id) ? 30 : 0);
+    e.coins = (e.coins || 0) + p.coinsWon;
+  }
+  saveStats();
+}
+function badges(e) {
+  const h = e.history || [], plays = Object.values(e.games).reduce((a, g) => a + g.plays, 0), out = [];
+  if (plays >= 10) out.push('b10');
+  if (plays >= 50) out.push('b50');
+  if (Object.keys(e.games).length >= 5) out.push('bVar');
+  if (h.some(x => x.acc >= 95 && x.wpm > 0)) out.push('bAcc');
+  if (h.some(x => x.wpm >= 20)) out.push('bFast');
+  if (totalOf(e) >= 1000) out.push('bSum');
+  return out;
+}
+function leaderboard(week) {
+  const since = Date.now() - 7 * 864e5;
+  return Object.values(stats).map(e => {
+    let games;
+    if (week) {
+      games = {};
+      for (const x of e.history || []) if (x.t >= since) games[x.mode] = Math.max(games[x.mode] || 0, x.score);
+    } else games = Object.fromEntries(Object.entries(e.games).map(([m, g]) => [m, g.best]));
+    return {
+      name: e.name, emoji: e.emoji, games, badges: badges(e), total: Object.values(games).reduce((a, v) => a + v, 0),
+      plays: Object.values(e.games).reduce((a, g) => a + g.plays, 0)
+    };
+  }).filter(e => e.total > 0).sort((a, b) => b.total - a.total);
+}
+
+function makeRoom(settings) {
+  const code = newCode();
+  const room = {
+    code, settings: cleanSettings(settings), state: 'lobby', round: 0,
+    players: new Map(), startAt: 0, endAt: 0, content: null, boss: null, result: null,
+    clients: new Set(), dirty: true, last: Date.now(), joinCount: 0
+  };
+  rooms.set(code, room);
+  return room;
+}
+
+function ranked(room) {
+  const mode = room.settings.mode;
+  return [...room.players.values()].sort((a, b) => {
+    if (mode === 'race') {
+      if (a.finished !== b.finished) return a.finished ? -1 : 1;
+      if (a.finished) return a.finishAt - b.finishAt;
+      return b.progress - a.progress;
+    }
+    if (mode === 'tower' && (a.finished || b.finished)) return a.finished && b.finished ? a.finishAt - b.finishAt : a.finished ? -1 : 1;
+    return b.score - a.score;
+  });
+}
+
+function teamStats(room) {
+  if (room.settings.mode !== 'team' || !room.content) return null;
+  const n = room.teamCount || 1, len = room.content.text.length;
+  const T = [...Array(n)].map((_, i) => ({ id: i, members: 0, chars: 0, frac: 0, finishAt: (room.teamFin || {})[i] || 0, place: (room.teamPlace || {})[i] || 0 }));
+  for (const p of room.players.values()) { const t = T[p.team || 0]; if (t) { t.members++; t.chars += p.progress; } }
+  for (const t of T) t.frac = t.members ? t.chars / (t.members * len) : 0;
+  return T.filter(t => t.members);
+}
+
+function makePairs(room) {
+  const ids = shuffle([...room.players.keys()]);
+  const pairs = [];
+  for (let i = 0; i < ids.length; i += 2) pairs.push({ ids: ids.slice(i, i + 2), pos: 0 });
+  if (pairs.length > 1 && pairs[pairs.length - 1].ids.length === 1) { const lone = pairs.pop(); pairs[pairs.length - 1].ids.push(lone.ids[0]); }
+  pairs.forEach((pr, k) => pr.ids.forEach(id => { room.players.get(id).team = k; }));
+  return pairs;
+}
+function pairMove(room, id, pos) {
+  if (room.state !== 'playing' || !PAIR_MODES.includes(room.settings.mode) || Date.now() < room.startAt) return false;
+  const pl = room.players.get(id);
+  const k = pl ? (room.pairs || []).findIndex(x => x.ids.includes(id)) : -1;
+  if (k < 0) return false;
+  const pr = room.pairs[k];
+  if (pos !== pr.pos) return false;
+  const alive = pr.ids.filter(i => room.players.has(i));
+  const L = room.content.words.length, word = room.content.words[(k * 37 + pr.pos) % L];
+  if (room.settings.mode === 'duo') {
+    if (alive[pr.pos % alive.length] !== id) return false;
+    pr.pos++; pl.progress += word.length;
+    for (const i of alive) room.players.get(i).score = pr.pos * 10;
+  } else { pr.pos++; pl.progress += word.length; pl.score += 10; }
+  room.dirty = true;
+  return true;
+}
+function startRound(room) {
+  const s = room.settings;
+  room.round++;
+  room.state = 'playing';
+  room.result = null;
+  room.paused = false;
+  room.tboss = null;
+  const now = Date.now();
+  room.startAt = now + 4500;
+  room.endAt = room.startAt + s.duration * 1000;
+  room.content = (s.mode === 'race' || s.mode === 'team')
+    ? { text: genText(s) }
+    : { words: genWords(s, 400), seed: Math.random() * 1e9 | 0 };
+  if (s.mode === 'sentences') {
+    const own = s.custom.trim() ? s.custom.split(/(?<=[.!?])\s+|\n+/).map(x => x.trim()).filter(Boolean) : [];
+    room.content.sentences = shuffle(own.length ? own : W.sentences[s.lang].slice());
+  }
+  bots.setup(room);
+  let i = 0;
+  for (const p of room.players.values()) {
+    Object.assign(p, { progress: 0, score: 0, wpm: 0, acc: 100, finished: false, finishAt: 0, dead: false, lives: 5, place: 0, gain: 0, record: false, miss: {}, tw: null, coinsWon: 0, idx: i++ });
+  }
+  room.teamFin = {}; room.teamPlace = {};
+  room.teamCount = Math.min(s.teams, Math.max(1, room.players.size));
+  if (s.mode === 'team') shuffle([...room.players.values()]).forEach((p, i) => { p.team = i % room.teamCount; });
+  if (s.mode === 'tower' && s.towerTeams === 'on') shuffle([...room.players.values()].filter(p => !p.god)).forEach((p, i) => { p.team = i % 2; });
+  room.pairs = PAIR_MODES.includes(s.mode) ? makePairs(room) : null;
+  room.planAt = 0;
+  room.tshots = null;
+  room.boss = s.mode === 'boss' ? { max: Math.max(1, room.players.size) * s.bossHp } : null;
+  room.dirty = true;
+}
+
+function endRound(room) {
+  if (room.state !== 'playing') return;
+  room.paused = false;
+  room.state = 'finished';
+  const order = ranked(room).filter(p => !p.god);
+  for (const p of room.players.values()) if (p.god) { p.place = 0; p.gain = 0; }
+  const table = [10, 7, 5, 4, 3, 2];
+  if (room.plan && room.planIdx < room.plan.length - 1) room.planAt = Date.now() + 12000;
+  if (room.settings.mode === 'duo') {
+    const pts = pr => pr.pos;
+    const sorted = [...room.pairs].sort((a, b) => pts(b) - pts(a));
+    sorted.forEach((pr, i) => pr.ids.forEach(id => { const p = room.players.get(id); if (!p) return; p.place = i + 1; p.gain = pr.pos > 0 ? (table[i] || 1) : 0; p.total += p.gain; }));
+    recordStats(room); room.dirty = true; return;
+  }
+  if (room.settings.mode === 'team') {
+    const ts = teamStats(room) || [];
+    ts.sort((a, b) => (a.finishAt && b.finishAt) ? a.finishAt - b.finishAt : a.finishAt ? -1 : b.finishAt ? 1 : b.frac - a.frac);
+    room.teamPlace = {}; ts.forEach((t, i) => { room.teamPlace[t.id] = i + 1; });
+    room.result = { winner: ts[0] ? ts[0].id : 0 };
+    for (const p of room.players.values()) {
+      p.place = room.teamPlace[p.team || 0] || 0;
+      p.gain = p.progress > 0 ? (table[p.place - 1] || 1) : 0; p.total += p.gain;
+    }
+    recordStats(room); room.dirty = true; return;
+  }
+  let bossWin = false;
+  if (room.boss) {
+    const dmg = order.reduce((a, p) => a + p.score, 0);
+    bossWin = dmg >= room.boss.max;
+    room.result = { bossWin, damage: dmg, max: room.boss.max };
+  }
+  if (room.settings.mode === 'tower' && room.settings.towerTeams === 'on') {
+    const sums = [0, 0];
+    for (const p of order) sums[p.team ? 1 : 0] += p.score;
+    room.result = { teams: sums, winner: sums[0] === sums[1] ? -1 : sums[0] > sums[1] ? 0 : 1 };
+  }
+  order.forEach((p, i) => {
+    p.place = i + 1;
+    const played = p.progress > 0 || p.score > 0;
+    p.gain = played ? (table[i] || 1) + (bossWin ? 5 : 0) : 0;
+    p.total += p.gain;
+  });
+  recordStats(room);
+  room.dirty = true;
+}
+
+function bossHp(room) {
+  if (!room.boss) return null;
+  let d = 0; for (const p of room.players.values()) d += p.score;
+  return { max: room.boss.max, hp: Math.max(0, room.boss.max - d) };
+}
+
+function snapshot(room) {
+  const ps = [...room.players.values()].map(p => ({
+    id: p.id, name: p.name, emoji: p.emoji, progress: p.progress, score: p.score, wpm: p.wpm, acc: p.acc,
+    finished: p.finished, finishAt: p.finishAt, dead: p.dead, lives: p.lives, place: p.place, gain: p.gain, total: p.total, idx: p.idx || 0, team: p.team || 0,
+    kills: p.tw ? p.tw.kills : 0, god: !!p.god, bot: p.bot || undefined, iq: p.iq, skin: p.god ? 36 : (p.skin ?? null), record: !!p.record, sum: sumFor(p.name), best: bestFor(p.name, room.settings.mode), coinsWon: p.coinsWon || 0, ...wallet(p.name)
+  }));
+  return {
+    code: room.code, settings: room.settings, state: room.state, round: room.round,
+    startAt: room.startAt, endAt: room.endAt, serverTime: Date.now(),
+    content: room.state === 'lobby' ? null : room.content,
+    boss: bossHp(room), teams: teamStats(room), pairs: room.pairs || null, picked: room.picked || null, solo: !!room.solo, paused: !!room.paused, pausedAt: room.pausedAt || 0, roster: room.roster || null,
+    plan: room.plan ? { list: room.plan, idx: room.planIdx, nextAt: room.planAt || 0 } : null, result: room.result, players: ps
+  };
+}
+
+function broadcast(room) {
+  const data = 'data: ' + JSON.stringify(snapshot(room)) + '\n\n';
+  for (const res of room.clients) res.write(data);
+  room.dirty = false;
+}
+
+setInterval(() => {
+  const now = Date.now();
+  for (const room of rooms.values()) try {
+    if (room.state === 'playing' && !room.paused) {
+      const b = bossHp(room);
+      if (now >= room.endAt || (b && b.hp <= 0 && now > room.startAt)) endRound(room);
+    }
+    if (room.plan && room.state === 'finished' && room.planAt && now >= room.planAt) {
+      room.planIdx++;
+      room.settings = cleanSettings(Object.assign({}, room.settings, { mode: room.plan[room.planIdx] }), room.settings);
+      if (room.players.size) startRound(room); else room.planAt = 0;
+    }
+    if (room.dirty || room.state === 'playing') broadcast(room);
+    if (now - room.last > 6 * 3600e3 && !room.clients.size) rooms.delete(room.code);
+  } catch (e) { logError('комната ' + room.code, e); }
+}, 200);
+// боты двигаются 10 раз в секунду
+let botsAt = Date.now();
+setInterval(() => {
+  const now = Date.now(), dt = Math.min(.25, (now - botsAt) / 1000);
+  botsAt = now;
+  for (const room of rooms.values()) if (room.state === 'playing' && !room.paused) try { bots.run(room, dt); } catch (e) { logError('боты ' + room.code, e); }
+}, 100);
+setInterval(() => { for (const r of rooms.values()) for (const c of r.clients) c.write(': ping\n\n'); }, 15000);
+
+const ROOMS_FILE = path.join(__dirname, 'rooms.json');
+let savedRooms = '';
+function loadRooms() {
+  let list = [];
+  try { savedRooms = fs.readFileSync(ROOMS_FILE, 'utf8'); list = JSON.parse(savedRooms); } catch { return; }
+  for (const r of Array.isArray(list) ? list : []) {
+    try {
+      if (!r.code || Date.now() - r.last > 12 * 3600e3) continue;
+      const room = makeRoom(r.settings);
+      rooms.delete(room.code); room.code = r.code; rooms.set(room.code, room);
+      room.roster = r.roster || null; room.joinCount = r.joinCount || 0; room.last = r.last;
+      for (const q of r.players || []) room.players.set(q.id, {
+        id: q.id, name: q.name, emoji: q.emoji, total: q.total || 0, god: !!q.god, team: q.god ? 2 : 0, skin: q.skin ?? null, progress: 0, score: 0, wpm: 0, acc: 100,
+        finished: false, finishAt: 0, dead: false, lives: 5, place: 0, gain: 0, idx: room.players.size
+      });
+    } catch (e) { logError('rooms.json', e); }
+  }
+  if (rooms.size) console.log('  Восстановлено комнат: ' + rooms.size);
+}
+function saveRooms() {
+  const text = JSON.stringify([...rooms.values()].filter(r => !r.solo).map(r => ({
+    code: r.code, settings: r.settings, roster: r.roster || null, joinCount: r.joinCount, last: Math.floor(r.last / 60000) * 60000,
+    players: [...r.players.values()].filter(q => !q.bot).map(q => ({ id: q.id, name: q.name, emoji: q.emoji, total: q.total, god: q.god || undefined, skin: q.skin ?? undefined }))
+  })));
+  if (text === savedRooms) return;
+  savedRooms = text;
+  fs.writeFile(ROOMS_FILE + '.tmp', text, err => { if (!err) fs.rename(ROOMS_FILE + '.tmp', ROOMS_FILE, () => { }); });
+}
+loadRooms();
+setInterval(saveRooms, 2000);
+
+// ---------- HTTP ----------
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.ico': 'image/x-icon' };
+function lanIPs() {
+  const out = [];
+  for (const list of Object.values(os.networkInterfaces())) for (const i of list || [])
+    if (i.family === 'IPv4' && !i.internal) out.push(i.address);
+  return out;
+}
+function send(res, code, obj) {
+  res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+  res.end(JSON.stringify(obj));
+}
+function readBody(req) {
+  return new Promise(r => {
+    let b = '';
+    req.on('data', d => { b += d; if (b.length > 1e5) req.destroy(); });
+    req.on('end', () => { try { const v = JSON.parse(b || '{}'); r(v && typeof v === 'object' && !Array.isArray(v) ? v : {}); } catch { r({}); } });
+    req.on('error', () => r({}));
+  });
+}
+
+const server = http.createServer((req, res) => {
+  handle(req, res).catch(e => {
+    logError(req.url, e);
+    try { if (!res.headersSent) send(res, 500, { error: 'Ошибка' }); else res.end(); } catch { }
+  });
+});
+async function handle(req, res) {
+  const url = new URL(req.url, 'http://x');
+  const p = url.pathname;
+
+  if (p === '/api/events') {
+    const room = rooms.get(url.searchParams.get('code'));
+    if (!room) return send(res, 404, { error: 'Комната не найдена' });
+    res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive' });
+    res.write('retry: 1500\n\n');
+    room.clients.add(res);
+    res.write('data: ' + JSON.stringify(snapshot(room)) + '\n\n');
+    req.on('close', () => room.clients.delete(res));
+    return;
+  }
+
+  if (p === '/api/tts') return tts(res, url);
+
+  if (p.startsWith('/api/')) {
+    const b = req.method === 'POST' ? await readBody(req) : {};
+    const isAdmin = String(req.headers['x-pin'] || '') === PIN;
+    const room = rooms.get(String(b.code || url.searchParams.get('code') || ''));
+    if (room) room.last = Date.now();
+
+    if (p === '/api/info') return send(res, 200, { ips: lanIPs(), port });
+    if (p === '/api/leaderboard') return send(res, 200, leaderboard(url.searchParams.get('week') === '1'));
+    if (p === '/api/tower') {
+      if (!room || room.state !== 'playing' || room.settings.mode !== 'tower') return send(res, 200, { ok: false });
+      if (room.paused) return send(res, 200, { ok: false });
+      const out = tower.sync(room, b.id, b);
+      const all = [...room.players.values()];
+      const bossAlive = room.settings.towerBoss !== 'off' && !(room.tboss && room.tboss.dead);
+      const kids = all.filter(x => !x.god && !x.bot);
+      if (kids.length && kids.every(x => x.finished) && !bossAlive) endRound(room);
+      return send(res, 200, out);
+    }
+    if (p === '/api/pair') return send(res, 200, { ok: !!room && !room.paused && pairMove(room, b.id, b.pos) });
+    if (p === '/api/solo') {
+      const name = String(b.name || '').trim().slice(0, 16);
+      if (!name) return send(res, 400, { error: 'Напиши своё имя' });
+      let r = room && room.solo && room.players.has(b.id) ? room : null;
+      if (r && r.state === 'playing') return send(res, 200, { code: r.code, id: b.id, name, emoji: r.players.get(b.id).emoji });
+      if (!r) {
+        const solos = [...rooms.values()].filter(x => x.solo);
+        if (solos.length >= 100) rooms.delete(solos.sort((x, y) => x.last - y.last)[0].code);
+        r = makeRoom(b.settings); r.solo = true;
+        const pl = {
+          id: rid(), name, emoji: EMOJI.includes(b.emoji) ? b.emoji : EMOJI[0], progress: 0, score: 0, wpm: 0, acc: 100,
+          finished: false, finishAt: 0, dead: false, lives: 5, place: 0, gain: 0, total: 0, idx: 0
+        };
+        pl.skin = okSkin(b.skin);
+        r.players.set(pl.id, pl);
+      } else r.settings = cleanSettings(b.settings, r.settings);
+      if (['team', 'duo', 'duel'].includes(r.settings.mode)) r.settings.mode = 'sprint';
+      startRound(r);
+      const me = [...r.players.values()][0];
+      return send(res, 200, { code: r.code, id: me.id, name: me.name, emoji: me.emoji });
+    }
+    if (p === '/api/roster') return send(res, 200, { names: (room && room.roster) || [], taken: room ? [...room.players.values()].map(q => q.name) : [] });
+    if (p === '/api/skin') {
+      const pl = room && room.players.get(b.id);
+      const v = okSkin(b.skin);
+      if (pl && !pl.god && v !== null) { pl.skin = v; room.dirty = true; }
+      return send(res, 200, { ok: !!pl });
+    }
+    if (p === '/api/buy') {
+      const pl = room && room.players.get(b.id);
+      const i = Math.floor(+b.skin);
+      if (!pl || !(i >= 0 && i < 100)) return send(res, 400, { error: 'Ошибка' });
+      const k = skey(pl.name);
+      const e = stats[k] || (stats[k] = { name: pl.name, emoji: pl.emoji, games: {} });
+      e.skins = e.skins || [];
+      const price = skinPrice(i);
+      if (price && !e.skins.includes(i)) {
+        if ((e.coins || 0) < price) return send(res, 200, { ok: false, coins: e.coins || 0, skins: e.skins });
+        e.coins -= price; e.skins.push(i); saveStats(); room.dirty = true;
+      }
+      return send(res, 200, { ok: true, coins: e.coins || 0, skins: e.skins });
+    }
+    if (p === '/api/login') return send(res, isAdmin ? 200 : 401, { ok: isAdmin });
+
+    if (p === '/api/join') {
+      if (!room) return send(res, 404, { error: 'Комната с таким кодом не найдена' });
+      let pl = b.id && room.players.get(b.id);
+      if (!pl) {
+        let name = String(b.name || '').trim().slice(0, 16);
+        if (!name) return send(res, 400, { error: 'Напиши своё имя' });
+        if (room.roster && room.roster.length) {
+          const real = room.roster.find(n => n.toLowerCase() === name.toLowerCase());
+          if (!real) return send(res, 400, { error: 'Выбери своё имя из списка класса' });
+          name = real;
+        }
+        if (room.state === 'playing') return send(res, 400, { error: 'Игра уже идёт. Подожди следующий раунд!' });
+        for (const q of room.players.values()) if (q.name.toLowerCase() === name.toLowerCase()) return send(res, 400, { error: 'Такое имя уже есть, добавь букву или цифру' });
+        if (room.players.size >= 60) return send(res, 400, { error: 'Комната заполнена' });
+        pl = {
+          id: rid(), name, emoji: EMOJI.includes(b.emoji) ? b.emoji : EMOJI[room.joinCount++ % EMOJI.length], progress: 0, score: 0, wpm: 0, acc: 100,
+          finished: false, finishAt: 0, dead: false, lives: 5, place: 0, gain: 0, total: 0, idx: room.players.size
+        };
+        pl.skin = okSkin(b.skin);
+        room.players.set(pl.id, pl);
+        room.dirty = true;
+      }
+      return send(res, 200, { id: pl.id, name: pl.name, emoji: pl.emoji });
+    }
+
+    if (p === '/api/update') {
+      if (!room || room.state !== 'playing' || room.paused) return send(res, 200, { ok: false });
+      const pl = room.players.get(b.id);
+      if (!pl || Date.now() < room.startAt - 800) return send(res, 200, { ok: false });
+      const mode = room.settings.mode;
+      if (mode === 'race') {
+        const len = room.content.text.length;
+        pl.progress = clamp(b.progress, pl.progress, len);
+        if (b.finished && !pl.finished && pl.progress >= len) { pl.finished = true; pl.finishAt = Math.max(0, Date.now() - room.startAt); }
+      } else if (!PAIR_MODES.includes(mode)) {
+        pl.score = Math.max(pl.score, clamp(b.score, 0, 1e6));
+        if (b.dead) pl.dead = true;
+        if (b.lives != null) pl.lives = clamp(b.lives, 0, 5);
+        pl.progress = Math.max(pl.progress, clamp(b.progress, 0, 1e6));
+      }
+      pl.wpm = clamp(b.wpm, 0, 400); pl.acc = clamp(b.acc, 0, 100);
+      if (b.miss && typeof b.miss === 'object') pl.miss = Object.fromEntries(Object.entries(b.miss).filter(([k]) => k.length === 1 && k !== ' ').slice(0, 60).map(([k, v]) => [k, clamp(v, 0, 999)]));
+      room.dirty = true;
+      const all = [...room.players.values()];
+      if (mode === 'race' && all.every(x => x.finished)) endRound(room);
+      if (mode === 'team') {
+        const ts = teamStats(room);
+        for (const t of ts) if (t.frac >= 1 && !room.teamFin[t.id]) room.teamFin[t.id] = Math.max(1, Date.now() - room.startAt);
+        if (ts.every(t => room.teamFin[t.id])) endRound(room);
+      }
+      if (['rain', 'balloon', 'runaway', 'zombie', 'ufo', 'bomb', 'ninja', 'fish', 'ghost', 'stars'].includes(mode) && all.every(x => x.dead)) endRound(room);
+      return send(res, 200, { ok: true });
+    }
+
+    // --- только для учителя ---
+    if (!isAdmin) return send(res, 401, { error: 'Неверный PIN-код' });
+
+    if (p === '/api/stats/reset') { stats = Object.create(null); saveStats(); return send(res, 200, { ok: true }); }
+    if (p === '/api/stats/remove') { delete stats[skey(b.name || '')]; saveStats(); return send(res, 200, { ok: true }); }
+    if (p === '/api/stats/report') {
+      const e = stats[skey(b.name || '')];
+      return send(res, e ? 200 : 404, e ? { name: e.name, history: e.history || [], miss: e.miss || {}, badges: badges(e) } : { error: 'Ошибка' });
+    }
+    if (p === '/api/stats/csv') {
+      const q = v => '"' + String(v).replace(/"/g, '""') + '"';
+      const rows = [['Name', 'Total', 'Rounds', ...MODES].map(q).join(',')];
+      for (const e of leaderboard()) rows.push([q(e.name), e.total, e.plays, ...MODES.map(m => e.games[m] || 0)].join(','));
+      return send(res, 200, { csv: '\ufeff' + rows.join('\r\n') });
+    }
+    if (p === '/api/rooms') return send(res, 200, [...rooms.values()].filter(r => !r.solo).map(r => ({ code: r.code, mode: r.settings.mode, players: r.players.size, state: r.state })));
+    if (p === '/api/create') { const r = makeRoom(b.settings); return send(res, 200, { code: r.code }); }
+    if (!room) return send(res, 404, { error: 'Комната не найдена' });
+
+    if (p === '/api/config') {
+      if (room.state === 'playing') return send(res, 400, { error: 'Нельзя менять во время игры' });
+      room.settings = cleanSettings(b.settings, room.settings);
+      room.state = 'lobby'; room.dirty = true;
+      return send(res, 200, { ok: true });
+    }
+    if (p === '/api/start') {
+      if (room.state === 'playing') return send(res, 400, { error: 'Игра уже идёт' });
+      if (!room.players.size && !(room.settings.mode === 'tower' && room.settings.bots)) return send(res, 400, { error: 'Пока нет игроков' });
+      startRound(room); return send(res, 200, { ok: true });
+    }
+    if (p === '/api/pick') {
+      const all = [...room.players.values()];
+      if (!all.length) return send(res, 400, { error: 'Пока нет игроков' });
+      const others = all.length > 1 && room.picked ? all.filter(q => q.id !== room.picked.id) : all;
+      const q = others[Math.random() * others.length | 0];
+      room.picked = { id: q.id, name: q.name, emoji: q.emoji, at: Date.now() }; room.dirty = true;
+      return send(res, 200, { ok: true });
+    }
+    if (p === '/api/plan') {
+      const list = (Array.isArray(b.plan) ? b.plan : []).filter(m => MODES.includes(m)).slice(0, 12);
+      if (!list.length) { room.plan = null; room.planAt = 0; room.dirty = true; return send(res, 200, { ok: true }); }
+      if (room.state === 'playing') return send(res, 400, { error: 'Игра уже идёт' });
+      if (!room.players.size) return send(res, 400, { error: 'Пока нет игроков' });
+      room.plan = list; room.planIdx = 0;
+      room.settings = cleanSettings(Object.assign({}, b.settings, { mode: list[0] }), room.settings);
+      startRound(room); return send(res, 200, { ok: true });
+    }
+    if (p === '/api/teacherjoin') {
+      if (room.settings.mode !== 'tower') return send(res, 400, { error: 'Только для игры «Башня»' });
+      let pl = [...room.players.values()].find(q => q.god);
+      if (!pl) {
+        pl = {
+          id: rid(), name: String(b.name || 'Учитель').trim().slice(0, 16) || 'Учитель', emoji: '👑', god: true, team: 2, progress: 0, score: 0, wpm: 0, acc: 100,
+          finished: false, finishAt: 0, dead: false, lives: 5, place: 0, gain: 0, total: 0, idx: room.players.size
+        };
+        room.players.set(pl.id, pl); room.dirty = true;
+      }
+      return send(res, 200, { id: pl.id, name: pl.name });
+    }
+    if (p === '/api/pause') {
+      if (room.state !== 'playing') return send(res, 200, { ok: false });
+      const now = Date.now();
+      if (!room.paused) { room.paused = true; room.pausedAt = now; }
+      else { const d = now - room.pausedAt; room.startAt += d; room.endAt += d; room.paused = false; }
+      room.dirty = true; return send(res, 200, { ok: true, paused: room.paused });
+    }
+    if (p === '/api/setroster') {
+      const seen = new Set();
+      room.roster = (Array.isArray(b.names) ? b.names : []).map(n => String(n).trim().slice(0, 16)).filter(n => n && !seen.has(n.toLowerCase()) && seen.add(n.toLowerCase())).slice(0, 60);
+      if (!room.roster.length) room.roster = null;
+      room.dirty = true; return send(res, 200, { ok: true });
+    }
+    if (p === '/api/stop') { room.plan = null; room.planAt = 0; endRound(room); return send(res, 200, { ok: true }); }
+    if (p === '/api/reset') { room.plan = null; room.planAt = 0; if (room.state === 'playing') endRound(room); room.state = 'lobby'; room.content = null; room.dirty = true; return send(res, 200, { ok: true }); }
+    if (p === '/api/kick') { room.players.delete(b.id); room.dirty = true; return send(res, 200, { ok: true }); }
+    if (p === '/api/zero') { for (const q of room.players.values()) q.total = 0; room.dirty = true; return send(res, 200, { ok: true }); }
+    if (p === '/api/close') {
+      for (const c of room.clients) { c.write('data: {"closed":true}\n\n'); c.end(); }
+      rooms.delete(room.code); return send(res, 200, { ok: true });
+    }
+    return send(res, 404, { error: 'Нет такого запроса' });
+  }
+
+  // статические файлы
+  let f = p === '/' || p === '/admin' ? '/index.html' : p;
+  const full = path.normalize(path.join(__dirname, 'public', f));
+  if (!full.startsWith(path.join(__dirname, 'public'))) { res.writeHead(403); return res.end(); }
+  fs.readFile(full, (err, data) => {
+    if (err) { res.writeHead(404); return res.end('Not found'); }
+    res.writeHead(200, { 'Content-Type': MIME[path.extname(full)] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
+    res.end(data);
+  });
+}
+
+let port = PORT;
+server.on('error', e => {
+  if (e.code === 'EADDRINUSE' && port < PORT + 20) { console.log('  Порт ' + port + ' занят, пробую ' + (port + 1) + '...'); port++; server.listen(port, '0.0.0.0'); }
+  else { console.error(e); process.exit(1); }
+});
+server.on('listening', () => {
+  console.log('\n  ⌨️  TYPING ARENA запущена!\n');
+  console.log('  Учитель (админ):  http://localhost:' + port + '/admin     PIN: ' + PIN);
+  for (const ip of lanIPs()) console.log('  Ученики заходят:  http://' + ip + ':' + port);
+  console.log('\n  (все должны быть в одной Wi-Fi сети). Остановить: Ctrl+C\n');
+  if (process.env.OPEN_BROWSER) require('child_process').spawn('cmd', ['/c', 'start', '', 'http://localhost:' + port + '/admin'], { stdio: 'ignore', windowsHide: true }).on('error', () => { });
+});
+server.listen(port, '0.0.0.0');
