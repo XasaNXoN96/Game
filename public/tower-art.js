@@ -268,5 +268,93 @@ const ART = (() => {
     if (f > 0) { rrect(c, x - 20, y + 1, Math.max(5, 40 * f), 5, 2.5); c.fillStyle = col; c.fill(); }
   }
 
-  return { background, platform, monster, crate, shadow, panel, bar };
+  /* ---------- дракон ---------- */
+  // x, y: середина тела; d: { face: -1..1 (плавный разворот), tilt, flap (фаза крыльев), look (угол головы) }
+  // attack: '' | 'fire' | 'bolt' | 'bomb' | 'dive'
+  function dragon(c, x, y, d, time, attack, hell) {
+    const SKIN = hell ? ['#c62828', '#8e1212', '#ffcc80', '#4a148c', '#6a1b9a'] : ['#2f9e57', '#1d6b3b', '#f3dc9b', '#7b1fa2', '#a43fc0'];
+    const [body, dark, belly, wingFar, wingNear] = SKIN;
+    const beat = Math.sin(d.flap), lag = Math.sin(d.flap - .9), diving = attack === 'dive';
+    c.save(); c.translate(x, y - beat * 6);
+    c.scale((d.face >= 0 ? 1 : -1) * Math.max(.18, Math.abs(d.face)) * 1.2, 1.2);
+    c.rotate(-d.tilt); c.lineJoin = 'round'; c.lineCap = 'round'; c.strokeStyle = INKC; c.lineWidth = 2.4;
+    const fill = (col, draw) => { c.beginPath(); draw(); c.closePath(); c.fillStyle = col; c.fill(); c.stroke(); };
+    // гибкая часть тела (шея, хвост): цепочка кругов от толстого к тонкому
+    const limbChain = (pts, r0, r1, col) => {
+      const at = u => { const [a0, a1, a2] = pts, v = 1 - u; return [v * v * a0[0] + 2 * v * u * a1[0] + u * u * a2[0], v * v * a0[1] + 2 * v * u * a1[1] + u * u * a2[1]]; };
+      for (const [extra, color] of [[2.2, INKC], [0, col]]) for (let i = 0; i <= 14; i++) { const u = i / 14, [px, py] = at(u); circle(c, px, py, r0 + (r1 - r0) * u + extra, color); }
+      return at;
+    };
+    // крыло с костями и перепонкой
+    const wing = (rootX, col, phase) => {
+      const w = diving ? -.15 : Math.sin(phase), elbow = [rootX - 26, -26 - w * 30], tip = [rootX - 74 + (diving ? -10 : w * 8), -22 - w * 62];
+      const f1 = [rootX - 66, tip[1] + 34 + w * 10], f2 = [rootX - 46, tip[1] + 50 + w * 18], f3 = [rootX - 22, 6 + w * 4];
+      fill(col, () => {
+        c.moveTo(rootX + 6, -6); c.quadraticCurveTo(elbow[0] + 6, elbow[1] - 14, tip[0], tip[1]);
+        c.quadraticCurveTo(f1[0] + 14, f1[1] - 14, f1[0], f1[1]); c.quadraticCurveTo(f2[0] + 8, f2[1] - 18, f2[0], f2[1]);
+        c.quadraticCurveTo(f3[0] - 2, f3[1] - 20, f3[0], f3[1]); c.lineTo(rootX - 4, 6);
+      });
+      c.strokeStyle = 'rgba(30,10,45,.75)'; c.lineWidth = 3.2; c.beginPath();
+      c.moveTo(rootX + 2, -4); c.quadraticCurveTo(elbow[0] + 4, elbow[1] - 6, tip[0], tip[1]);
+      for (const f of [f1, f2, f3]) { c.moveTo(elbow[0], elbow[1]); c.lineTo(f[0], f[1]); }
+      c.stroke(); c.strokeStyle = INKC; c.lineWidth = 2.4;
+      fill('#fff3d6', () => { c.moveTo(elbow[0] - 2, elbow[1] - 6); c.lineTo(elbow[0] + 4, elbow[1] - 18); c.lineTo(elbow[0] + 7, elbow[1] - 5); });
+    };
+    wing(16, wingFar, d.flap + .35);
+    // хвост волной
+    const sway = Math.sin(time / 260) * 12;
+    const tail = limbChain([[-26, 8], [-62, 24 + sway + lag * 6], [-100, 2 - sway]], 15, 3, dark);
+    for (const u of [.2, .4, .6, .8]) { const [px, py] = tail(u); fill('#ffb300', () => { c.moveTo(px - 5, py - 9 + u * 6); c.lineTo(px - 2, py - 20 + u * 9); c.lineTo(px + 5, py - 9 + u * 6); }); }
+    const [ex, ey] = tail(1);
+    fill('#ff5252', () => { c.moveTo(ex + 6, ey); c.lineTo(ex - 14, ey - 13); c.lineTo(ex - 8, ey); c.lineTo(ex - 15, ey + 12); });
+    // дальние лапы
+    const leg = (lx, col) => {
+      const k = diving ? 14 : lag * 3;
+      limbChain([[lx, 14], [lx + 12, 30], [lx + 2 - (diving ? 14 : 0), 38 - k * .3]], 8, 4.5, col);
+      const fx = lx + 2 - (diving ? 14 : 0), fy = 38 - k * .3;
+      for (const t0 of [-4, 2, 8]) fill('#fff', () => { c.moveTo(fx + t0 - 2, fy + 2); c.lineTo(fx + t0 + 5, fy + 9); c.lineTo(fx + t0 + 3, fy); });
+    };
+    leg(-18, dark); leg(8, dark);
+    // тело
+    fill(body, () => c.ellipse(-2, 4, 36, 23 + Math.sin(time / 330), -.12, 0, 7));
+    fill(belly, () => { c.moveTo(-24, 14); c.quadraticCurveTo(2, 34, 30, 6); c.quadraticCurveTo(8, 16, -24, 14); });
+    c.strokeStyle = 'rgba(120,80,20,.55)'; c.lineWidth = 1.4; c.beginPath();
+    for (let i = -14; i <= 22; i += 9) { c.moveTo(i, 15); c.lineTo(i + 3, 24 - Math.abs(i) * .15); }
+    c.stroke(); c.strokeStyle = 'rgba(0,0,0,.28)';
+    c.beginPath(); for (let r = 0; r < 3; r++) for (let i = -24 + r * 5; i < 18; i += 11) { c.moveTo(i + 4, -10 + r * 8); c.arc(i, -10 + r * 8, 4, 0, Math.PI); } c.stroke();
+    c.strokeStyle = INKC; c.lineWidth = 2.4;
+    for (const [sx, sy2] of [[-22, -14], [-9, -19], [5, -20]]) fill('#ffb300', () => { c.moveTo(sx - 6, sy2 + 3); c.lineTo(sx - 4, sy2 - 12); c.lineTo(sx + 6, sy2 + 1); });
+    leg(-8, body);
+    // шея тянется к цели, голова на её конце
+    const stretch = attack && !diving ? 8 : 0, look = d.look + (diving ? .25 : 0);
+    const hx = 52 + stretch + Math.cos(look) * 6, hy = -26 + Math.sin(look) * 34 + Math.sin(time / 380) * 3;
+    limbChain([[18, -2], [34, hy - 6 + 18], [hx - 8, hy]], 14, 9, body);
+    c.translate(hx, hy); c.rotate(look * .8);
+    const open = attack && !diving ? 15 : diving ? 9 : 2 + Math.max(0, Math.sin(time / 520)) * 3;
+    for (const dx of [-8, 4]) fill('#fff3d6', () => { c.moveTo(dx - 4, -11); c.quadraticCurveTo(dx - 12, -28, dx - 24, -29); c.quadraticCurveTo(dx - 4, -25, dx + 6, -12); });
+    fill(dark, () => { c.moveTo(-6, 5); c.quadraticCurveTo(14, 9 + open, 31, 5 + open); c.quadraticCurveTo(12, 17 + open, -10, 11); });     // челюсть
+    if (open > 6) {
+      c.fillStyle = '#6d0f2b'; c.beginPath(); c.moveTo(-3, 5); c.lineTo(31, 3); c.lineTo(29, 4 + open); c.closePath(); c.fill();
+      c.fillStyle = '#fff'; for (const k of [10, 19, 26]) { c.beginPath(); c.moveTo(k, 5 + open); c.lineTo(k + 2, open - 1); c.lineTo(k + 4, 5 + open); c.fill(); }
+    }
+    if (attack === 'fire') {
+      const f = Math.sin(time / 35) * 4;
+      circle(c, 40 + f, 6, 14 + f, 'rgba(255,120,0,.55)'); circle(c, 38, 7, 8, '#ff9800'); circle(c, 36, 7, 4, '#fff59d');
+    }
+    fill(body, () => { c.moveTo(-14, -5); c.quadraticCurveTo(-6, -21, 11, -14); c.quadraticCurveTo(22, -11, 30, -8); c.quadraticCurveTo(40, -3, 36, 4); c.quadraticCurveTo(20, 9, -8, 8); });
+    c.fillStyle = '#fff'; for (const k of [9, 18, 27]) { c.beginPath(); c.moveTo(k, 5); c.lineTo(k + 2.5, 11); c.lineTo(k + 5, 4.5); c.fill(); }
+    if (!attack && time % 3100 < 130) { c.beginPath(); c.moveTo(-1, -6); c.lineTo(11, -6); c.stroke(); }
+    else {
+      if (attack || hell) circle(c, 5, -6, 10, 'rgba(255,60,60,.35)');
+      circle(c, 5, -6, 6, attack || hell ? '#ff1744' : '#ffe135'); c.fillStyle = INKC; c.beginPath(); c.ellipse(7, -6, 1.7, 4.6, 0, 0, 7); c.fill();
+    }
+    c.beginPath(); c.moveTo(-6, -17); c.lineTo(13, -10); c.stroke();
+    circle(c, 31, -3, 1.8, INKC);
+    for (let i = 0; i < 3; i++) { const u = (time / 900 + i / 3) % 1; circle(c, 36 + u * 22, -6 - u * 20, 2 + u * 5, `rgba(200,200,215,${.45 * (1 - u)})`); }   // дым из ноздрей
+    c.rotate(-look * .8); c.translate(-hx, -hy);
+    wing(2, wingNear, d.flap);
+    c.restore();
+  }
+
+  return { background, platform, monster, crate, shadow, panel, bar, dragon };
 })();

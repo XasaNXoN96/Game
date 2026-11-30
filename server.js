@@ -50,6 +50,7 @@ function cleanSettings(s, prev) {
     towerTeams: ['on', 'off'].includes(s.towerTeams) ? s.towerTeams : (prev.towerTeams || 'off'),
     towerBoss: ['on', 'off'].includes(s.towerBoss) ? s.towerBoss : (prev.towerBoss || 'on'),
     pvp: ['on', 'off'].includes(s.pvp) ? s.pvp : (prev.pvp || 'on'),
+    dragonLv: ['easy', 'medium', 'hard', 'hell'].includes(s.dragonLv) ? s.dragonLv : (prev.dragonLv || 'medium'),
     bots: Math.round(clamp(s.bots ?? prev.bots ?? 0, 0, 10)),
     botStart: Math.round(clamp(s.botStart ?? prev.botStart ?? 10, 0, 100)),
     botGain: Math.round(clamp(+s.botGain || prev.botGain || 5, 1, 20)),
@@ -235,6 +236,7 @@ function startRound(room) {
   room.pairs = PAIR_MODES.includes(s.mode) ? makePairs(room) : null;
   room.planAt = 0;
   room.tshots = null;
+  room.ttaken = new Set();
   room.boss = s.mode === 'boss' ? { max: Math.max(1, room.players.size) * s.bossHp } : null;
   room.dirty = true;
 }
@@ -424,6 +426,7 @@ async function handle(req, res) {
       if (!room || room.state !== 'playing' || room.settings.mode !== 'tower') return send(res, 200, { ok: false });
       if (room.paused) return send(res, 200, { ok: false });
       const out = tower.sync(room, b.id, b);
+      if (b.finish && (room.players.get(b.id) || {}).god && Date.now() > room.startAt) { endRound(room); return send(res, 200, out); }
       const all = [...room.players.values()];
       const bossAlive = room.settings.towerBoss !== 'off' && !(room.tboss && room.tboss.dead);
       const kids = all.filter(x => !x.god && !x.bot);

@@ -13,7 +13,7 @@ Object.assign(T.ru, {
   twShopSkins: 'Костюмы персонажей', twAllFree: 'Все бесплатные', twForCoins: 'Покупаются за монеты', twTeamsOn: 'Командная башня (красные против синих)', twBossOn: 'Босс на вершине', twYes: 'Да', twNo: 'Нет', twBoss: '🐲 ДРАКОН', twBossDead: '🐲 Дракон повержен! +30 монет участникам', twRed: '🔴 Красные', twBlue: '🔵 Синие', twRecord: '👻 Твой рекорд', twBeaten: '👻 Ты побил свой рекорд!', twCoins: 'Монеты', twNeed: 'Не хватает монет', twGod: '👑 Режим учителя: VIP-броня · всё оружие · тройной прыжок · 1-5 силы стихии', pw_lightning: '⚡ Молния', pw_tornado: '🌪️ Торнадо', pw_thunder: '⛈️ Гроза', pw_ice: '🧊 Лёд', pw_storm: '💨 Шторм', pwCalls: 'призывает', twFly: '🕊️ Летать', twFlyOn: '🕊️ Полёт: W вверх · S вниз · V приземлиться', twGive: '🎁 Подарить', twHere: '📍 Положить здесь (G)', twEnergyGift: '⚡ Энергия +500', twMedGift: '❤️ Аптечка', twAll: 'Всем ученикам', twArmorGift: '🛡️ Броня', twAmmoGift: '📦 Патроны', twGift: '🎁 Подарок от учителя', twGiven: 'Отдано', twArt: '💥 Артиллерия', twAir: '✈️ Авиация', twNuke: '☢️ Ядерная бомба', twArtCall: 'вызывает артиллерию!', twAirCall: 'вызывает авиацию!', twNukeCall: '☢️ ЯДЕРНАЯ БОМБА! Укройся!', twNukeGot: '☢️ Ты лидер: ядерная бомба твоя! (клавиша N)', twNukeHit: '☢️ Тебя отбросило на {n} м вниз', twNukeOn: '☢️ Супероружие: ядерная бомба', twNukeYes: 'Включено', twNukeNo: 'Выключено', twNukeAt: 'Даётся лидеру, когда он поднялся на (% высоты)', twNukeR: 'Радиус действия вверх и вниз (м)', twNukeDrop: 'На сколько метров сбрасывает', twNukeN: 'Сколько раз можно вызвать', twGotStrike: '🎖️ Поддержка доступна: Z артиллерия, X авиация',
   dmgS: 'Урон', rateS: 'Скорострельность', ammoS: 'Патроны',
   twH: 'Высота', twEnergy: 'Энергия', twAsk: '🧮 Решить примеры (R)', twShop: '🛒 Оружие', twAva: '🙂 Аватар', twClose: '▶ Играть дальше', twRight: 'Верно! +', twWrong: 'Неверно, попробуй ещё', twLock: '❌ Неверно, энергии нет.', twAnswer: 'Правильно:', twWait: 'Подожди {n} с',
-  twNoE: 'Нет энергии! Реши примеры 🧮', twSaved: '💾 Сохранено', twDied: '💥 Ты вернулся на сохранение', twFell: '⬇️ Упал! Возврат на сохранение', twTop: '🏁 ВЕРШИНА!', twBuy: 'Купить', twBought: 'Взял', twGot: 'Найдено', twHeal: '❤️ Аптечка', twKilled: 'победил', twHint: 'A D бег · W W двойной прыжок · стена: прыгай от неё · мышь огонь · Q E оружие · R примеры'
+  twNoE: 'Нет энергии! Реши примеры 🧮', twSaved: '💾 Сохранено', twDied: '💥 Ты вернулся на сохранение', twFell: '⬇️ Упал! Возврат на сохранение', twTop: '🏁 ВЕРШИНА!', twKillBoss: '🐲 Победи дракона, чтобы закончить игру!', twAllW: 'Всё оружие (B)', twFrom10: '🔒 Оружие можно брать с 10 м', twNoW: 'Найди оружие или купи в магазине', twUnlocked: '🔓 10 м! Теперь можно брать оружие', twDragonLv: '🐲 Сила дракона', twDr_easy: 'Лёгкий', twDr_medium: 'Средний', twDr_hard: 'Жёсткий', twDr_hell: 'Очень жёсткий 🔥', twBuy: 'Купить', twBought: 'Взял', twGot: 'Найдено', twHeal: '❤️ Аптечка', twKilled: 'победил', twHint: 'A D бег · W W двойной прыжок · стена: прыгай от неё · мышь огонь · Q E оружие · R примеры'
 });
 Object.assign(T.en, {
   tower_n: 'Tower', tower_d: 'Jump up the platforms! Solve a sum to get energy. Weapons, weather, checkpoints.', cat_arcade: 'Adventures',
@@ -27,7 +27,7 @@ Object.assign(T.en, {
   twShopSkins: 'Character costumes', twAllFree: 'All free', twForCoins: 'Bought with coins', twTeamsOn: 'Team tower (red vs blue)', twBossOn: 'Boss at the top', twYes: 'Yes', twNo: 'No', twBoss: '🐲 DRAGON', twBossDead: '🐲 The dragon is beaten! +30 coins for fighters', twRed: '🔴 Red', twBlue: '🔵 Blue', twRecord: '👻 Your record', twBeaten: '👻 You beat your record!', twCoins: 'Coins', twNeed: 'Not enough coins', twGod: '👑 Teacher mode: VIP armor · all weapons · triple jump · 1-5 powers', pw_lightning: '⚡ Lightning', pw_tornado: '🌪️ Tornado', pw_thunder: '⛈️ Thunderstorm', pw_ice: '🧊 Ice', pw_storm: '💨 Storm', pwCalls: 'summons', twFly: '🕊️ Fly', twFlyOn: '🕊️ Flying: W up · S down · V to land', twGive: '🎁 Give', twHere: '📍 Drop it here (G)', twEnergyGift: '⚡ Energy +500', twMedGift: '❤️ Medkit', twAll: 'All students', twArmorGift: '🛡️ Armor', twAmmoGift: '📦 Ammo', twGift: '🎁 A gift from the teacher', twGiven: 'Given', twArt: '💥 Artillery', twAir: '✈️ Air strike', twNuke: '☢️ Nuke', twArtCall: 'calls artillery!', twAirCall: 'calls an air strike!', twNukeCall: '☢️ NUCLEAR BOMB! Take cover!', twNukeGot: '☢️ You lead: the nuke is yours! (key N)', twNukeHit: '☢️ Blown {n} m down', twNukeOn: '☢️ Super weapon: nuclear bomb', twNukeYes: 'On', twNukeNo: 'Off', twNukeAt: 'Given to the leader on reaching (% of height)', twNukeR: 'Radius up and down (m)', twNukeDrop: 'How many metres it throws down', twNukeN: 'How many times it can be called', twGotStrike: '🎖️ Support ready: Z artillery, X air strike',
   dmgS: 'Damage', rateS: 'Fire rate', ammoS: 'Ammo',
   twH: 'Height', twEnergy: 'Energy', twAsk: '🧮 Solve sums (R)', twShop: '🛒 Weapons', twAva: '🙂 Avatar', twClose: '▶ Keep playing', twRight: 'Correct! +', twWrong: 'Wrong, try again', twLock: '❌ Wrong, no energy.', twAnswer: 'The answer was:', twWait: 'Wait {n} s',
-  twNoE: 'No energy! Solve sums 🧮', twSaved: '💾 Saved', twDied: '💥 Back to the checkpoint', twFell: '⬇️ You fell! Back to checkpoint', twTop: '🏁 THE TOP!', twBuy: 'Buy', twBought: 'Got', twGot: 'Found', twHeal: '❤️ Medkit', twKilled: 'beat', twHint: 'A D run · W W double jump · jump off walls · mouse fire · Q E weapon · R sums'
+  twNoE: 'No energy! Solve sums 🧮', twSaved: '💾 Saved', twDied: '💥 Back to the checkpoint', twFell: '⬇️ You fell! Back to checkpoint', twTop: '🏁 THE TOP!', twKillBoss: '🐲 Beat the dragon to finish the game!', twAllW: 'All weapons (B)', twFrom10: '🔒 Weapons unlock at 10 m', twNoW: 'Find a weapon or buy one in the shop', twUnlocked: '🔓 10 m! You can take weapons now', twDragonLv: '🐲 Dragon strength', twDr_easy: 'Easy', twDr_medium: 'Medium', twDr_hard: 'Hard', twDr_hell: 'Very hard 🔥', twBuy: 'Buy', twBought: 'Got', twGot: 'Found', twHeal: '❤️ Medkit', twKilled: 'beat', twHint: 'A D run · W W double jump · jump off walls · mouse fire · Q E weapon · R sums'
 });
 Object.assign(T.uz, {
   tower_n: 'Minora', tower_d: "Platformalardan tepaga sakra! Misol yech — energiya ol. Qurollar, ob-havo, saqlash.", cat_arcade: 'Sarguzashtlar',
@@ -41,7 +41,7 @@ Object.assign(T.uz, {
   twShopSkins: 'Qahramon kostyumlari', twAllFree: 'Hammasi bepul', twForCoins: 'Tangaga sotib olinadi', twTeamsOn: "Jamoaviy minora (qizillar va ko'klar)", twBossOn: "Cho'qqida boss", twYes: 'Ha', twNo: "Yo'q", twBoss: '🐲 AJDAR', twBossDead: "🐲 Ajdar yengildi! Qatnashchilarga +30 tanga", twRed: '🔴 Qizillar', twBlue: "🔵 Ko'klar", twRecord: '👻 Sening rekording', twBeaten: "👻 Rekordingni yangilading!", twCoins: 'Tangalar', twNeed: 'Tanga yetmaydi', twGod: "👑 O'qituvchi rejimi: VIP zirh · barcha qurollar · uch marta sakrash · 1-5 tabiat kuchlari", pw_lightning: '⚡ Chaqmoq', pw_tornado: '🌪️ Tornado', pw_thunder: '⛈️ Momaqaldiroq', pw_ice: '🧊 Muz', pw_storm: "💨 Bo'ron", pwCalls: 'chaqirdi:', twFly: '🕊️ Uchish', twFlyOn: '🕊️ Uchish: W tepaga · S pastga · V qo\'nish', twGive: '🎁 Berish', twHere: "📍 Shu yerga qo'yish (G)", twEnergyGift: '⚡ Energiya +500', twMedGift: '❤️ Dori qutisi', twAll: "Barcha o'quvchilarga", twArmorGift: '🛡️ Zirh', twAmmoGift: "📦 O'qlar", twGift: "🎁 O'qituvchidan sovg'a", twGiven: 'Berildi', twArt: '💥 Artilleriya', twAir: '✈️ Aviatsiya', twNuke: '☢️ Yadro bombasi', twArtCall: 'artilleriya chaqirdi!', twAirCall: 'aviatsiya chaqirdi!', twNukeCall: "☢️ YADRO BOMBASI! Yashirin!", twNukeGot: "☢️ Sen yetakchisan: yadro bombasi seniki! (N tugmasi)", twNukeHit: "☢️ {n} m pastga uloqtirildi", twNukeOn: "☢️ Super qurol: yadro bombasi", twNukeYes: "Yoqilgan", twNukeNo: "O'chirilgan", twNukeAt: "Yetakchiga beriladi (balandlikning %)", twNukeR: "Ta'sir radiusi yuqoriga va pastga (m)", twNukeDrop: "Necha metr pastga uloqtiradi", twNukeN: "Necha marta chaqirish mumkin", twGotStrike: "🎖️ Yordam tayyor: Z artilleriya, X aviatsiya",
   dmgS: 'Zarba', rateS: 'Tezlik', ammoS: "O'qlar",
   twH: 'Balandlik', twEnergy: 'Energiya', twAsk: '🧮 Misol yechish (R)', twShop: '🛒 Qurollar', twAva: '🙂 Avatar', twClose: "▶ Davom etish", twRight: "To'g'ri! +", twWrong: "Noto'g'ri, yana urin", twLock: "❌ Noto'g'ri, energiya yo'q.", twAnswer: "To'g'ri javob:", twWait: '{n} s kuting',
-  twNoE: "Energiya yo'q! Misol yech 🧮", twSaved: '💾 Saqlandi', twDied: '💥 Saqlash nuqtasiga qaytding', twFell: "⬇️ Yiqilding! Saqlash nuqtasiga", twTop: "🏁 CHO'QQI!", twBuy: 'Olish', twBought: 'Olindi', twGot: 'Topildi', twHeal: '❤️ Dori qutisi', twKilled: "yengdi", twHint: "A D yugurish · W W qo'sh sakrash · devordan sakra · sichqoncha o'q · Q E qurol · R misol"
+  twNoE: "Energiya yo'q! Misol yech 🧮", twSaved: '💾 Saqlandi', twDied: '💥 Saqlash nuqtasiga qaytding', twFell: "⬇️ Yiqilding! Saqlash nuqtasiga", twTop: "🏁 CHO'QQI!", twKillBoss: "🐲 O'yinni tugatish uchun ajdarni yeng!", twAllW: 'Barcha qurollar (B)', twFrom10: '🔒 Qurol 10 m dan olinadi', twNoW: "Qurol toping yoki do'kondan oling", twUnlocked: '🔓 10 m! Endi qurol olsa bo\'ladi', twDragonLv: '🐲 Ajdar kuchi', twDr_easy: 'Oson', twDr_medium: "O'rtacha", twDr_hard: 'Qattiq', twDr_hell: 'Juda qattiq 🔥', twBuy: 'Olish', twBought: 'Olindi', twGot: 'Topildi', twHeal: '❤️ Dori qutisi', twKilled: "yengdi", twHint: "A D yugurish · W W qo'sh sakrash · devordan sakra · sichqoncha o'q · Q E qurol · R misol"
 });
 MODE_ICO.tower = '🗼';
 MODE_KEYS.push('tower');
@@ -431,7 +431,12 @@ Engines.tower = () => {
   const wname = w => w[LANG] || w.ru;
   const mineRow = S.players.find(p => p.id === me.id) || {};
   const p = { x: WORLD / 2 - 100 + (mineRow.idx || 0) * 37 % 200, y: 0, vx: 0, vy: 0, face: 1, ground: true, jumps: 0, slow: 0, walk: 0, squash: 0, inv: 0 };
-  const inv = { pistol: AMMO, sword: Infinity, grenade: AMMO };
+  const inv = {};                                       // в начале оружия нет: его берут с 10 м
+  BY.none = { id: 'none', ico: '', ru: 'Без оружия', en: 'No weapon', uz: "Qurolsiz", melee: true, cd: 1e9, cost: 0, col: '#fff' };
+  const ARM_AT = 10;
+  let taken = new Set(), claim = null, armed = false, lockSaid = 0;
+  const canArm = () => god || best >= ARM_AT;
+  function locked() { if (time - lockSaid > 2500) { lockSaid = time; say(t('twFrom10'), 2000); } }
   let camX = Math.max(0, Math.min(WORLD - WIDTH, p.x - WIDTH / 2)), rotIdx = 0, rotId = '';
   const E = {};
   // команды: свои не мишени
@@ -441,8 +446,35 @@ Engines.tower = () => {
   const bossOn = cfg.towerBoss !== 'off', topPlat = lv.plats.find(q => q.top) || lv.plats[lv.plats.length - 1];
   let boss = null, fireballs = [], bossShotAt = 0, bossSaid = false;
   const bossAlive = () => bossOn && !(boss && boss.hp <= 0);
-  const bossPos = () => ({ x: topPlat.x + topPlat.w / 2 + Math.sin(time / 900) * 140, y: topPlat.y + 90 + Math.sin(time / 430) * 18 });
-  const bossNear = (x, y, r) => { if (!bossAlive()) return false; const q = bossPos(); return Math.hypot(q.x - x, q.y - y) < r + 42; };
+  // дракон летит по большой восьмёрке, разгоняется и тормозит как живой; при пикировании бросается вниз
+  const patrol = () => { const t0 = nowS() / 1000; return { x: topPlat.x + topPlat.w / 2 + Math.sin(t0 * .62) * 330, y: topPlat.y + 155 + Math.sin(t0 * 1.24) * 70 }; };
+  const drg = Object.assign(patrol(), { vx: 0, vy: 0, face: 1, side: 1, tilt: 0, flap: 0, look: 0, dive: null });
+  const bossPos = () => ({ x: drg.x, y: drg.y });
+  function flyDragon(dt) {
+    let goal = patrol(), pull = 5, drag = 2.8, top = 330;
+    const d = drg.dive;
+    if (d) {
+      d.t += dt;
+      if (d.t < d.warn) { goal = { x: d.x - d.dir * 230, y: d.y + 210 }; pull = 9; drag = 5; }          // замах: набирает высоту
+      else if (d.t < d.warn + .9) { goal = { x: d.x + d.dir * 160, y: d.y - 10 }; pull = 16; drag = 3; top = 800; }
+      else drg.dive = null;
+    }
+    drg.vx += ((goal.x - drg.x) * pull - drg.vx * drag) * dt;
+    drg.vy += ((goal.y - drg.y) * pull - drg.vy * drag) * dt;
+    const v = Math.hypot(drg.vx, drg.vy);
+    if (v > top) { drg.vx *= top / v; drg.vy *= top / v; }
+    drg.x += drg.vx * dt; drg.y += drg.vy * dt;
+    // поворачивается плавно, смотрит по направлению полёта, а перед атакой — на цель
+    const tx = atk ? atk.x : p.x, ty = atk ? atk.y : p.y;
+    const want = atk ? Math.sign(tx - drg.x) || 1 : Math.abs(drg.vx) > 40 ? Math.sign(drg.vx) : drg.side;
+    drg.side = want;
+    drg.face += (want - drg.face) * Math.min(1, dt * 5);
+    drg.tilt += (Math.max(-.5, Math.min(.5, -drg.vy / 600)) - drg.tilt) * Math.min(1, dt * 6);
+    drg.flap += dt * (drg.dive && drg.dive.t > drg.dive.warn ? 2.5 : drg.vy > 25 ? 11 : drg.vy < -70 ? 3.5 : 7);   // вверх — машет чаще, вниз — планирует
+    const aim = Math.max(-.8, Math.min(.8, Math.atan2(drg.y - ty - 20, Math.abs(tx - drg.x) + 40)));
+    drg.look += (aim - drg.look) * Math.min(1, dt * 4);
+  }
+  const bossNear = (x, y, r) => { if (!bossAlive()) return false; const q = bossPos(); return Math.hypot(q.x - x, q.y - y) < r + 55; };
   // призрак: прошлый рекорд этого ученика
   const record = Math.min(H, mineRow.best || 0);
   let beaten = false;
@@ -450,12 +482,12 @@ Engines.tower = () => {
   const god = !!mineRow.god, MAXJ = god ? 3 : 2, BOOST = god ? 1.3 : 1;
   if (god) for (const w of WEAPONS) inv[w.id] = Infinity;
   const skinNow = () => god ? SUPER : mySkin();
-  let cur = 'pistol', energy = cfg.energy ?? 600, hp = 100, deaths = null, cp = { x: p.x, y: 0, m: 0 }, best = 0, kills = 0;
+  let cur = 'none', energy = cfg.energy ?? 600, hp = 100, deaths = null, cp = { x: p.x, y: 0, m: 0 }, best = 0, kills = 0;
   let armor = 0, armorNew = false, armorAt = -999;
   let frameDt = 1 / 60, others = {}, bullets = [], booms = [], outShots = [], outHits = [], selfDmg = 0, heal = 0;
   let beams = [], flashes = [], support = [], request = null, strikes = 0, nuke = false, shakeUntil = 0, whiteUntil = 0, recoilAt = -999;
   let cv, c, camY = -60, time = 0, lastShot = 0, firing = false, mouse = null, keys = {}, net = 0, busy = false, overlay = null;
-  let msg = '', msgUntil = 0, feed = [], parts = [], reachedTop = false;
+  let msg = '', msgUntil = 0, feed = [], parts = [], reachedTop = false, finishSent = false, finishNow = false;
   const say = (text, ms) => { msg = text; msgUntil = time + (ms || 2200); };
   let flying = false, gift = null, drops = [];
   let forced = null, tornado = null, bolts = [], power = null;      // то, что вызвал учитель
@@ -465,7 +497,9 @@ Engines.tower = () => {
   /* --- оружие --- */
   function shoot(angle) {
     const w = BY[cur];
-    if (overlay || time - lastShot < w.cd) return;
+    if (overlay) return;
+    if (cur === 'none') { if (!canArm()) locked(); else if (time - lockSaid > 2500) { lockSaid = time; say(t('twNoW'), 2000); } return; }
+    if (time - lastShot < w.cd) return;
     if (!(inv[cur] > 0)) { sfx('empty'); nextWeapon(); return; }
     const cost = w.melee ? 2 : 4;
     if (energy < cost) { say(t('twNoE')); return; }
@@ -478,8 +512,8 @@ Engines.tower = () => {
     sfx(shotSound(w), .8);
   }
   function nextWeapon() {
-    const have = WEAPONS.find(w => w.id !== cur && !w.melee && inv[w.id] > 0);
-    cur = have ? have.id : 'sword'; drawBar();
+    const have = WEAPONS.find(w => w.id !== cur && !w.melee && inv[w.id] > 0) || WEAPONS.find(w => w.id !== cur && inv[w.id] > 0);
+    cur = have ? have.id : 'none'; drawBar();
   }
   function loseHp(amount) {                 // сервер считает то же самое, здесь — для мгновенного отклика
     if (god) return;
@@ -508,12 +542,15 @@ Engines.tower = () => {
     for (const k of lv.hammers) { const h = hammerPos(k); if (Math.hypot(p.x - h.x, p.y + 18 - h.y) < 30) hurt(level.hit, p.x < h.x ? -420 : 420, 300); }
     for (const k of lv.bees) { const b = beePos(k); if (Math.hypot(p.x - b.x, p.y + 18 - b.y) < 24) hurt(Math.round(level.hit * .6), p.x < b.x ? -220 : 220, 220); }
     for (const k of lv.gloves) { const x = k.x + k.dir * gloveExt(k); if (gloveExt(k) > 20 && Math.hypot(p.x - x, p.y + 18 - k.y) < 28) hurt(Math.round(level.hit * .5), k.dir * 520, 260); }
-    // чёрная дыра затягивает; в самой середине больно и выбрасывает вверх
-    if (!god) for (const k of lv.holes) {
+    // чёрная дыра затягивает издалека; в самой середине больно и выплёвывает
+    if (!god && time > (p.holeCd || 0)) for (const k of lv.holes) {
       const dx = k.x - p.x, dy = k.y - (p.y + 18), d = Math.hypot(dx, dy);
-      if (d > 110) continue;
-      if (d < 20) hurt(level.hit, dx > 0 ? -300 : 300, 480);
-      else { const pull = 170 * (1 - d / 130) * dt; p.x += dx / d * pull; p.y += dy / d * pull * .6; }
+      if (d > HOLE.r) continue;
+      if (d < 26) { p.holeCd = time + 1600; hurt(Math.round(level.hit * 1.5), dx > 0 ? -430 : 430, 520); burst(k.x, k.y, '#b455ff', 18); sfx('boom', .6); break; }
+      const near = 1 - d / HOLE.r, pull = HOLE.pull * (.35 + .65 * near) * dt;
+      p.x = Math.max(16, Math.min(WORLD - 16, p.x + dx / d * pull)); p.y = Math.max(0, p.y + dy / d * pull * .8);
+      if (dy > 0) { p.vy += 1650 * (.55 + near) * (dy / d) * dt; if (near > .3) { p.ground = false; p.on = null; } }      // поднимает над платформой
+      if (Math.random() < .3) parts.push({ x: p.x + (Math.random() - .5) * 20, y: p.y + 20, vx: dx / d * 220, vy: dy / d * 220, age: .2, col: '#c58bff' });
     }
   }
   // огонь: 0,9 с горит, перед этим искры
@@ -524,6 +561,7 @@ Engines.tower = () => {
   const gloveExt = k => { const t0 = (time + k.ph) % 2600; return t0 < 150 ? t0 / 150 * 80 : t0 < 500 ? 80 : t0 < 900 ? (900 - t0) / 400 * 80 : 0; };
   // пропадающая платформа: 2,8 с есть (в конце мигает), 1 с нет
   const blinkT = q => (time + q.blink.ph) % 3800, blinkOff = q => !!q.blink && blinkT(q) > 2800;
+  const HOLE = { easy: { r: 160, pull: 230 }, medium: { r: 195, pull: 300 }, hard: { r: 220, pull: 360 } }[cfg.diff] || { r: 195, pull: 300 };
   const sawX = k => twX(k.q) + k.q.w / 2 + Math.sin(time / k.per + k.ph) * (k.q.w / 2 - 14);
   const laserOn = k => (time + k.ph) % 3200 < 1100;
   const rockY = k => k.top - ((time + k.ph) % k.per) / k.per * (k.top - k.bottom);
@@ -687,34 +725,92 @@ Engines.tower = () => {
     const m = Math.min(H, Math.floor(p.y / PXM + .01));
     if (p.ground && m > best) best = m;
     if (record > 20 && best > record && !beaten) { beaten = true; say(t('twBeaten'), 3500); sfx('save'); }
-    if (best >= H && !reachedTop) { reachedTop = true; say(t('twTop'), 6000); confetti(); }
+    if (best >= H && !reachedTop) { reachedTop = true; say(bossAlive() ? t('twKillBoss') : t('twTop'), 6000); confetti(); }
+    if (god && !flying && p.ground && p.on && p.on.top && !finishSent) { finishSent = true; finishNow = true; say(t('twTop'), 6000); confetti(); }   // учитель дошёл до флага
   }
 
   /* --- мир --- */
+  // дракон нападает по очереди: огнём, молнией и бомбой; сила — как выбрал учитель
+  // per: пауза между атаками, warn: предупреждение, balls: огненных шаров, n: молний и бомб
+  const DRAGON = {
+    easy: { per: 3.8, warn: 1, dmg: 8, balls: 1, speed: 240, n: 1, range: 600 },
+    medium: { per: 2.6, warn: .8, dmg: 16, balls: 3, speed: 300, n: 1, range: 700 },
+    hard: { per: 1.8, warn: .65, dmg: 28, balls: 5, speed: 370, n: 3, range: 850 },
+    hell: { per: 1.3, warn: .5, dmg: 40, balls: 7, speed: 440, n: 5, range: 950 }
+  }[cfg.dragonLv] || { per: 2.6, warn: .8, dmg: 16, balls: 3, speed: 300, n: 1, range: 700 };
+  const spots = x => Array.from({ length: DRAGON.n }, (_, i) => x + (i - (DRAGON.n - 1) / 2) * 135);
+  let atk = null, atkIndex = -1;
   function bossStep(dt) {
     if (!bossOn) return;
-    const q = bossPos();
-    if (!god && bossAlive() && time > bossShotAt && Math.hypot(q.x - p.x, q.y - p.y) < 520) {
-      bossShotAt = time + ({ easy: 2800, medium: 2000, hard: 1400 }[cfg.diff] || 2000);
-      const a = Math.atan2(p.y + 20 - q.y, p.x - q.x);
-      fireballs.push({ x: q.x, y: q.y, vx: Math.cos(a) * 260, vy: Math.sin(a) * 260, age: 0 }); sfx('flame');
+    flyDragon(dt);
+    const q = bossPos(), now = nowS() / 1000;
+    const idx = Math.floor(now / DRAGON.per);
+    if (bossAlive() && idx !== atkIndex) {
+      atkIndex = idx;
+      // учитель неуязвим, поэтому дракон охотится на учеников, если они рядом
+      const prey = god ? Object.values(others).filter(o => !o.god && Math.hypot(q.x - o.x, q.y - o.y) < DRAGON.range)[0] : null;
+      const tx = prey ? prey.x : p.x, ty = prey ? prey.y : p.y;
+      if (Math.hypot(q.x - tx, q.y - ty) < DRAGON.range) {
+        atk = { kind: ['fire', 'bolt', 'bomb', 'dive'][idx % 4], t: 0, x: tx, y: ty, done: false };
+        if (atk.kind === 'dive') drg.dive = { t: 0, warn: DRAGON.warn, x: tx, y: ty, dir: tx >= drg.x ? 1 : -1, hit: false };
+        sfx(atk.kind === 'bomb' ? 'whistle' : 'plane', .35);
+      }
     }
+    if (atk) {
+      atk.t += dt;
+      if (!atk.done && atk.t > DRAGON.warn) {         // предупреждение кончилось — атака
+        atk.done = true;
+        if (!bossAlive()) atk = null;
+        else if (atk.kind === 'dive') sfx('plane', .8);
+        else if (atk.kind === 'fire') {
+          const a = Math.atan2(atk.y + 20 - q.y, atk.x - q.x);
+          for (let i = 0; i < DRAGON.balls; i++) {
+            const d = (i - (DRAGON.balls - 1) / 2) * .2;
+            fireballs.push({ x: q.x + Math.cos(a) * 55, y: q.y + Math.sin(a) * 55, vx: Math.cos(a + d) * DRAGON.speed, vy: Math.sin(a + d) * DRAGON.speed, age: 0 });
+          }
+          sfx('flame', 1);
+        } else if (atk.kind === 'bolt') {
+          for (const x of spots(atk.x)) {
+            bolts.push({ x, y: atk.y, age: 0 });
+            if (Math.abs(p.x - x) < 55 && Math.abs(p.y - atk.y) < 90) hurt(DRAGON.dmg, p.x < x ? -250 : 250, 320);
+          }
+          sfx('thunder', .9);
+        } else for (const x of spots(atk.x)) fireballs.push({ bomb: true, x: q.x, y: q.y - 30, vx: (x - q.x) / .8, vy: (atk.y + 20 - q.y + 30) / .8 + 260, age: 0, tx: x, ty: atk.y });
+      }
+      if (atk && atk.t > DRAGON.warn + .5) atk = null;
+    }
+    const dv = drg.dive;
+    if (bossAlive() && dv && !dv.hit && dv.t > dv.warn && Math.hypot(drg.x - p.x, drg.y - p.y - 20) < 70) { dv.hit = true; hurt(DRAGON.dmg, drg.vx > 0 ? 430 : -430, 420); sfx('boom', .8); }
     for (const f of fireballs) {
-      f.age += dt; f.x += f.vx * dt; f.y += f.vy * dt;
-      if (Math.hypot(f.x - p.x, f.y - p.y - 20) < 24) { f.age = 9; hurt(level.hit, Math.sign(f.vx) * 280, 260); }
+      f.age += dt;
+      if (f.bomb) f.vy -= 650 * dt;
+      f.x += f.vx * dt; f.y += f.vy * dt;
+      if (f.bomb) {
+        if (f.age >= .8) {
+          f.age = 9; booms.push({ x: f.tx, y: f.ty + 10, r: 90, age: 0, col: '#ff7a1a' }); burst(f.tx, f.ty + 10, '#ffd23f', 16); sfx('boom', .9);
+          if (Math.hypot(p.x - f.tx, p.y - f.ty) < 95) hurt(DRAGON.dmg, p.x < f.tx ? -340 : 340, 400);
+        }
+      } else if (Math.hypot(f.x - p.x, f.y - p.y - 20) < 26) { f.age = 9; hurt(DRAGON.dmg, Math.sign(f.vx) * 280, 260); }
     }
-    fireballs = fireballs.filter(f => f.age < 3);
+    fireballs = fireballs.filter(f => f.age < 2.6);
   }
   function world(dt) {
-    for (const q of lv.crates) {
+    for (const q of god ? [] : lv.crates) {          // у учителя всё есть, находки не переключают оружие
       if (q.back && q.back > time) continue;
       q.back = 0;
       if (Math.abs(q.x - p.x) < 28 && Math.abs(q.y - p.y) < 30) {
+        if (BY[q.kind]) {                        // оружие: просим у сервера — достанется только первому
+          const n = lv.crates.indexOf(q);
+          if (taken.has(n)) continue;
+          if (!canArm()) { locked(); continue; }
+          claim = n; q.back = time + 600; continue;
+        }
+        const gun = BY[cur].melee ? (WEAPONS.find(w => !w.melee && inv[w.id] !== undefined) || {}).id : cur;
+        if (q.kind === 'ammo' && !gun) continue;
         q.back = time + 30000; sfx('pickup');
         if (q.kind === 'med') { hp = Math.min(100, hp + 50); heal += 50; say(t('twHeal')); }
         else if (q.kind === 'armor') { q.back = time + 25000; armor = 3; armorNew = true; say(t('twArmor'), 1600); sfx('armor'); }
-        else if (q.kind === 'ammo') { q.back = time + 15000; const id = BY[cur].melee ? 'pistol' : cur; inv[id] = (inv[id] || 0) + AMMO; if (BY[cur].melee) cur = id; drawBar(); say(t('twAmmo') + ' ' + wname(BY[id]), 1400); sfx('reload'); }
-        else { const w = BY[q.kind]; give(w); say(`${t('twGot')}: ${wname(w)}`); }
+        else if (q.kind === 'ammo') { q.back = time + 15000; inv[gun] = (inv[gun] || 0) + AMMO; if (BY[cur].melee) cur = gun; drawBar(); say(t('twAmmo') + ' ' + wname(BY[gun]), 1400); sfx('reload'); }
       }
     }
     for (const m of lv.monsters) {
@@ -778,7 +874,8 @@ Engines.tower = () => {
 
   // каждые N секунд всем выдаётся новое случайное оружие
   function rotation() {
-    if (god || !cfg.rotate || E.over) return;
+    if (!god && !armed && canArm()) { armed = true; say(t('twUnlocked'), 3500); sfx('save'); drawBar(); }
+    if (god || !cfg.rotate || E.over || !canArm()) return;
     const idx = Math.floor(Math.max(0, nowS() - S.startAt) / (cfg.rotate * 1000));
     if (idx === rotIdx) return;
     rotIdx = idx;
@@ -820,7 +917,7 @@ Engines.tower = () => {
     if (item === 'armor') { armor = 3; sfx('armor'); say(`${t('twGift')}: ${t('twArmorGift')}`, 2500); }
     else if (item === 'energy') { energy += 500; sfx('pickup'); say(`${t('twGift')}: ${t('twEnergyGift')}`, 2500); }
     else if (item === 'med') { hp = 100; sfx('pickup'); say(`${t('twGift')}: ${t('twMedGift')}`, 2500); }
-    else if (item === 'ammo') { const id = BY[cur].melee ? 'pistol' : cur; inv[id] = (inv[id] || 0) + AMMO; drawBar(); sfx('reload'); say(`${t('twGift')}: ${t('twAmmoGift')}`, 2500); }
+    else if (item === 'ammo') { const id = BY[cur].melee ? 'pistol' : cur; inv[id] = (inv[id] || 0) + AMMO; if (cur === 'none') cur = id; drawBar(); sfx('reload'); say(`${t('twGift')}: ${t('twAmmoGift')}`, 2500); }
     else if (BY[item]) { give(BY[item]); sfx('pickup'); say(`${t('twGift')}: ${wname(BY[item])}`, 2500); }
   }
   // список получателей в панели учителя обновляется, когда входят новые ученики
@@ -980,7 +1077,9 @@ Engines.tower = () => {
   async function exchange() {
     if (busy || E.over) return;
     busy = true;
-    const body = { code: me.code, id: me.id, x: Math.round(p.x), y: Math.round(p.y), face: p.face, skin: skinNow(), w: cur, best, shots: outShots.splice(0, 12), hits: outHits.splice(0, 12), selfDmg, heal, support: request, armor: armorNew, power, give: gift };
+    const body = { code: me.code, id: me.id, x: Math.round(p.x), y: Math.round(p.y), face: p.face, skin: skinNow(), w: cur, best, shots: outShots.splice(0, 12), hits: outHits.splice(0, 12), selfDmg, heal, support: request, armor: armorNew, power, give: gift, finish: finishNow, take: claim === null ? undefined : claim };
+    claim = null;
+    finishNow = false;
     selfDmg = 0; heal = 0; request = null; armorNew = false; power = null; gift = null;
     try {
       const r = await api('/api/tower', body);
@@ -996,6 +1095,8 @@ Engines.tower = () => {
         if (boss && boss.hp <= 0 && !bossSaid) { bossSaid = true; say(t('twBossDead'), 5000); confetti(); sfx('save'); }
         for (const e of r.events || []) addSupport(e);
         drops = r.drops || [];
+        taken = new Set(r.taken || []);
+        for (const n of r.me.won || []) { const w = BY[(lv.crates[n] || {}).kind]; if (w) { give(w); sfx('pickup'); say(`${t('twGot')}: ${wname(w)}`); } }
         for (const g of r.me.gifts || []) receiveGift(g);
         for (const k of r.me.kb.filter(k => k.drop)) dropDown(k.drop);
         for (const k of r.me.kb.filter(k => !k.drop)) { p.vx += k.vx; p.vy = Math.max(p.vy, k.vy); p.ground = false; if (k.eff === 'ice') p.slow = time + 3000; burst(p.x, p.y + 20, k.eff === 'fire' ? '#ff6b1f' : '#ff3b3b', 6); }
@@ -1171,13 +1272,18 @@ Engines.tower = () => {
     }
     for (const k of lv.holes) {
       const y = sy(k.y);
-      if (y < -120 || y > HEIGHT + 120) continue;
-      c.save(); c.translate(k.x, y); c.rotate(time / 260);
-      c.strokeStyle = 'rgba(150,70,255,.75)'; c.lineWidth = 3;
-      for (let i = 0; i < 4; i++) { c.rotate(Math.PI / 2); c.beginPath(); c.arc(9, 0, 18, 0, 2.2); c.stroke(); }
-      c.fillStyle = '#12002b'; c.beginPath(); c.arc(0, 0, 15, 0, 7); c.fill(); c.restore();
-      const ring = 110 - (time / 12) % 90;           // кольцо показывает, откуда начинает тянуть
-      c.strokeStyle = 'rgba(150,70,255,.3)'; c.lineWidth = 2; c.beginPath(); c.arc(k.x, y, ring, 0, 7); c.stroke();
+      if (y < -HOLE.r - 20 || y > HEIGHT + HOLE.r + 20) continue;
+      c.fillStyle = 'rgba(120,40,210,.13)'; c.beginPath(); c.arc(k.x, y, HOLE.r, 0, 7); c.fill();    // докуда тянет
+      c.strokeStyle = 'rgba(170,90,255,.55)'; c.lineWidth = 2;
+      for (let i = 0; i < 3; i++) { const ring = HOLE.r * (1 - ((time / 900 + i / 3) % 1)) + 14; c.beginPath(); c.arc(k.x, y, ring, 0, 7); c.stroke(); }
+      for (let i = 0; i < 10; i++) {                  // искры по спирали внутрь
+        const u = (time / 1100 + i / 10) % 1, rr = HOLE.r * (1 - u), an = i * 2.4 + u * 7;
+        c.fillStyle = `rgba(215,170,255,${.35 + u * .6})`; c.fillRect(k.x + Math.cos(an) * rr - 2, y + Math.sin(an) * rr - 2, 4, 4);
+      }
+      c.save(); c.translate(k.x, y); c.rotate(time / 200);
+      c.strokeStyle = 'rgba(190,110,255,.9)'; c.lineWidth = 4;
+      for (let i = 0; i < 4; i++) { c.rotate(Math.PI / 2); c.beginPath(); c.arc(13, 0, 25, 0, 2.2); c.stroke(); }
+      c.fillStyle = '#0b001c'; c.beginPath(); c.arc(0, 0, 22, 0, 7); c.fill(); c.restore();
     }
     for (const w of lv.walls) {
       const top = sy(w.y + w.h);
@@ -1188,7 +1294,7 @@ Engines.tower = () => {
     }
     c.textAlign = 'center';
     for (const q of lv.crates) {
-      if (q.back > time) continue;
+      if (q.back > time || (BY[q.kind] && taken.has(lv.crates.indexOf(q)))) continue;
       const y = sy(q.y) - 16 + Math.sin(time / 300 + q.x) * 3;
       if (y < -30 || y > HEIGHT + 30) continue;
       ART.crate(c, q.x, y, q.kind, q.kind === 'med' ? '❤️' : q.kind === 'ammo' ? '📦' : q.kind === 'armor' ? '🛡️' : BY[q.kind].ico, time);
@@ -1227,7 +1333,7 @@ Engines.tower = () => {
     c.save(); c.translate(p.x, py - 22);
     const aim = mouse ? Math.atan2(sy(p.y + 20) - mouse.y, mouse.x + camX - p.x) : (p.face > 0 ? 0 : Math.PI);
     c.rotate(-aim); if (Math.cos(aim) < 0) c.scale(1, -1);
-    WART.draw(c, cur, 25 - (time - recoilAt < 90 ? 6 : 0), 0, 36); c.restore();
+    if (cur !== 'none') WART.draw(c, cur, 25 - (time - recoilAt < 90 ? 6 : 0), 0, 36); c.restore();
     name((god ? '👑 ' : '') + me.name, p.x, py - 76, god ? '#ffd23f' : teamsOn ? TEAM_COL[myTeam] : ''); bar(p.x, py - 72, hp / 100, '#3ddc5a'); shield(p.x, py, armor); if (god) vip(p.x, py);
     if (p.slow > time) { c.fillText('🧊', p.x, py - 86); }
     if (p.fly) { c.font = '24px Segoe UI Emoji'; c.fillText('🚀', p.x - p.face * 20, py - 10); }
@@ -1284,7 +1390,7 @@ Engines.tower = () => {
     text(`${t('twH')}: ${Math.max(0, Math.floor(p.y / PXM))} / ${H} м`, 22, 32); text(`❤️ ${Math.max(0, Math.ceil(hp))}`, 22, 52); text(`🛡️ ${armor}`, 80, 52); text(`⚔️ ${kills}`, 138, 52); text(`💾 ${cp.m} м`, 22, 71);
     panel(WIDTH - 202, 10, 190, 58);
     text(`⚡ ${t('twEnergy')}: ${god ? '∞' : Math.floor(energy)}`, WIDTH - 192, 32);
-    WART.draw(c, cur, WIDTH - 177, 51, 28); text(`        ${inv[cur] === Infinity ? '∞' : inv[cur] || 0}` + (cfg.rotate ? `    🔄 ${Math.ceil(cfg.rotate - (Math.max(0, nowS() - S.startAt) / 1000) % cfg.rotate)} с` : ''), WIDTH - 192, 56);
+    if (cur !== 'none') WART.draw(c, cur, WIDTH - 177, 51, 28); text(cur === 'none' ? '✋' : `        ${inv[cur] === Infinity ? '∞' : inv[cur] || 0}` + (cfg.rotate && !god ? `    🔄 ${Math.ceil(cfg.rotate - (Math.max(0, nowS() - S.startAt) / 1000) % cfg.rotate)} с` : ''), WIDTH - 192, 56);
     panel(WIDTH / 2 - 200, 10, 400, 28);
     c.textAlign = 'center'; c.fillStyle = '#fff'; c.font = 'bold 14px Segoe UI';
     c.fillText(t('p_' + places[Math.min(places.length - 1, Math.max(0, p.y / PXM / 250 | 0))]).split(' (')[0] + ' · ' + t(WNAME[wz]).split(' ').slice(0, 2).join(' ').replace(':', '') + (wz === 'wind' ? (gust() > 0 ? ' →' : ' ←') : ''), WIDTH / 2, 29);
@@ -1387,16 +1493,28 @@ Engines.tower = () => {
   function drawBoss() {
     c.textAlign = 'center';
     for (const f of fireballs) {
-      c.fillStyle = 'rgba(255,120,0,.45)'; c.beginPath(); c.arc(f.x, sy(f.y), 15, 0, 7); c.fill();
-      c.fillStyle = '#ffd23f'; c.beginPath(); c.arc(f.x, sy(f.y), 8, 0, 7); c.fill();
+      const y = sy(f.y);
+      if (f.bomb) {
+        c.fillStyle = INK; c.beginPath(); c.arc(f.x, y, 12, 0, 7); c.fill(); c.fillStyle = '#ffd23f'; c.beginPath(); c.arc(f.x + 8, y - 11, 4 + Math.sin(time / 40) * 1.5, 0, 7); c.fill();
+        continue;
+      }
+      c.fillStyle = 'rgba(255,90,0,.4)'; c.beginPath(); c.arc(f.x, y, 18, 0, 7); c.fill();
+      c.fillStyle = '#ff7a1a'; c.beginPath(); c.arc(f.x, y, 11, 0, 7); c.fill();
+      c.fillStyle = '#ffe66b'; c.beginPath(); c.arc(f.x, y, 6, 0, 7); c.fill();
     }
     if (!bossAlive()) return;
+    if (atk && !atk.done && atk.kind !== 'fire') {                  // куда сейчас ударит
+      const y = sy(atk.y), k = 1 - atk.t / DRAGON.warn;
+      c.strokeStyle = atk.kind === 'bolt' ? '#7df9ff' : atk.kind === 'dive' ? '#ffd23f' : '#ff1744'; c.lineWidth = 3; c.setLineDash([8, 6]);
+      for (const x of atk.kind === 'dive' ? [atk.x] : spots(atk.x)) { c.beginPath(); c.ellipse(x, y, (atk.kind === 'bolt' ? 55 : 90) * (1 + k * .5), 16 + k * 8, 0, 0, 7); c.stroke(); }
+      c.setLineDash([]);
+    }
     const q = bossPos(), y = sy(q.y);
-    if (y < -90 || y > HEIGHT + 90) return;
-    c.font = '86px Segoe UI Emoji'; c.fillStyle = '#000'; c.fillText('🐲', q.x, y + 30);
+    if (y < -120 || y > HEIGHT + 120) return;
+    ART.dragon(c, q.x, y, drg, time, atk && atk.t < DRAGON.warn + .35 ? atk.kind : drg.dive ? 'dive' : '', cfg.dragonLv === 'hell');
     const hpf = boss ? boss.hp / boss.max : 1;
-    c.fillStyle = INK; c.fillRect(q.x - 62, y - 66, 124, 12); c.fillStyle = '#ff3d5a'; c.fillRect(q.x - 60, y - 64, 120 * hpf, 8);
-    name(t('twBoss'), q.x, y - 72);
+    c.fillStyle = INK; c.fillRect(q.x - 62, y - 86, 124, 12); c.fillStyle = '#ff3d5a'; c.fillRect(q.x - 60, y - 84, 120 * hpf, 8);
+    name(t('twBoss'), q.x, y - 92);
   }
   function teamPanel() {
     if (!teamsOn) return;
@@ -1415,19 +1533,33 @@ Engines.tower = () => {
   /* --- окна: примеры, магазин, аватар --- */
   const rarity = w => w.cost >= 800 ? 'r4' : w.cost >= 450 ? 'r3' : w.cost >= 250 ? 'r2' : 'r1';
   const stat = (label, v) => `<div class="tw-stat"><span>${label}</span><u><s style="width:${Math.max(8, Math.min(100, v))}%"></s></u></div>`;
+  // на панели видно не больше 7 видов (страницами), остальное — в окне «Всё оружие»
+  const SLOTS = 7;
+  const myWeapons = () => WEAPONS.filter(w => inv[w.id] > 0);
+  function barPage() {
+    const have = myWeapons(), at = Math.max(0, have.findIndex(w => w.id === cur));
+    return { have, list: have.slice(Math.floor(at / SLOTS) * SLOTS, Math.floor(at / SLOTS) * SLOTS + SLOTS) };
+  }
+  const count = w => inv[w.id] === Infinity ? '∞' : String(inv[w.id]);
   function drawBar() {
     const el = $('#twBar'); if (!el) return;
-    const have = WEAPONS.filter(w => inv[w.id] > 0), key = have.map(w => w.id).join();
+    const { have, list } = barPage(), key = list.map(w => w.id).join() + '/' + have.length;
     if (el._k === key) {                              // набор тот же — меняем только числа и выделение
-      have.forEach((w, i) => {
-        const box = el.children[i], n = box.lastElementChild, v = inv[w.id] === Infinity ? '∞' : String(inv[w.id]);
+      list.forEach((w, i) => {
+        const box = el.children[i], n = box.querySelector('small'), v = count(w);
         if (n.textContent !== v) n.textContent = v;
         box.classList.toggle('on', w.id === cur);
       });
-      return;
+    } else {
+      el._k = key;
+      el.innerHTML = list.map((w, i) => `<div class="tw-w ${rarity(w)} ${w.id === cur ? 'on' : ''}" data-w="${w.id}" title="${esc(wname(w))}"><b>${i + 1}</b><i>${WART.img(w.id)}</i><small>${count(w)}</small></div>`).join('')
+        + `<button type="button" class="tw-more" data-open="inv">🎒<small>${have.length}</small></button><div class="tw-curname"></div>`;
     }
-    el._k = key;
-    el.innerHTML = have.map(w => `<div class="tw-w ${rarity(w)} ${w.id === cur ? 'on' : ''}" data-w="${w.id}" title="${esc(wname(w))}"><i>${WART.img(w.id)}</i><em>${esc(wname(w))}</em><small>${inv[w.id] === Infinity ? '∞' : inv[w.id]}</small></div>`).join('');
+    const name = el.querySelector('.tw-curname'), text = cur !== 'none' ? wname(BY[cur]) : canArm() ? t('twNoW') : t('twFrom10');
+    if (name && name.textContent !== text) name.textContent = text;
+  }
+  function invOpen() {
+    open('inv', `<h3>🎒 ${t('twAllW')}</h3><div class="tw-inv">${myWeapons().map(w => `<button type="button" class="tw-w ${rarity(w)} ${w.id === cur ? 'on' : ''}" data-pick="${w.id}"><i>${WART.img(w.id)}</i><em>${esc(wname(w))}</em><small>${count(w)}</small></button>`).join('')}</div>`);
   }
   function close() { overlay = null; const o = $('#twOv'); if (o) o.remove(); }
   function open(kind, html) {
@@ -1492,7 +1624,7 @@ Engines.tower = () => {
     close();
   }
   function onClick(ev) {
-    const el = ev.target.closest('[data-a],[data-buy],[data-skin],[data-close],[data-w],[data-open],[data-strike],[data-power],[data-fly],[data-gift]');
+    const el = ev.target.closest('[data-a],[data-buy],[data-skin],[data-close],[data-w],[data-pick],[data-open],[data-strike],[data-power],[data-fly],[data-gift]');
     if (!el || E.over) return;
     if (el.tagName === 'BUTTON') el.blur();
     const d = el.dataset;
@@ -1504,10 +1636,13 @@ Engines.tower = () => {
     else if (d.a !== undefined) reply(+d.a);
     else if (d.buy) {
       const w = BY[d.buy];
+      if (!canArm()) { close(); locked(); return; }
       if (energy < w.cost) { beep(160, .1, 'sawtooth', .04); return; }
       energy -= w.cost; give(w); close(); say(`${t('twBought')}: ${wname(w)}`);
     } else if (d.skin !== undefined) pickSkin(+d.skin);
     else if (d.w) { cur = d.w; drawBar(); }
+    else if (d.pick) { cur = d.pick; close(); drawBar(); }
+    else if (d.open === 'inv') invOpen();
     else if (d.open === 'ask') ask(); else if (d.open === 'shop') shop(); else if (d.open === 'ava') avatars();
   }
 
@@ -1515,6 +1650,7 @@ Engines.tower = () => {
   const KEYMAP = { KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right' };
   function cycle(step) {
     const have = WEAPONS.filter(w => inv[w.id] > 0).map(w => w.id);
+    if (!have.length) return;
     cur = have[(have.indexOf(cur) + step + have.length) % have.length]; drawBar();
   }
   function down(e) {
@@ -1531,11 +1667,12 @@ Engines.tower = () => {
     else if (e.code === 'KeyQ') cycle(-1);
     else if (e.code === 'KeyE') cycle(1);
     else if (e.code === 'KeyR') ask();
+    else if (e.code === 'KeyB') invOpen();
     else if (e.code === 'KeyZ') callStrike('art');
     else if (e.code === 'KeyX') callStrike('air');
     else if (e.code === 'KeyN') callStrike('nuke');
     else if (god && /^Digit[1-5]$/.test(e.code)) callPower(['lightning', 'tornado', 'thunder', 'ice', 'storm'][+e.code.slice(5) - 1]);
-    else if (/^Digit[1-9]$/.test(e.code)) { const have = WEAPONS.filter(w => inv[w.id] > 0); const w = have[+e.code.slice(5) - 1]; if (w) { cur = w.id; drawBar(); } }
+    else if (/^Digit[1-9]$/.test(e.code)) { const w = barPage().list[+e.code.slice(5) - 1]; if (w) { cur = w.id; drawBar(); } }
     else return;
     e.preventDefault();
   }
@@ -1544,9 +1681,9 @@ Engines.tower = () => {
   const release = () => { firing = false; keys = {}; };
 
   Object.assign(E, {
-    html: `<div class="tw"><canvas id="twc" width="${WIDTH}" height="${HEIGHT}"></canvas><div class="tw-bar ${god ? 'one' : ''}" id="twBar"></div><div class="tw-btns" id="twSup"></div>${god ? `<div class="tw-btns">${['lightning', 'tornado', 'thunder', 'ice', 'storm'].map((k, i) => `<button class="tw-card-btn nuke" data-power="${k}">${t('pw_' + k)} <small>${i + 1}</small></button>`).join('')}<button class="tw-card-btn air" data-fly="1">${t('twFly')} <small>V</small></button></div><div class="tw-btns"><select id="giftTo" style="width:auto"></select><select id="giftItem" style="width:auto"><option value="armor">${t('twArmorGift')}</option><option value="ammo">${t('twAmmoGift')}</option><option value="energy">${t('twEnergyGift')}</option><option value="med">${t('twMedGift')}</option>${WEAPONS.map(w => `<option value="${w.id}">${esc(wname(w))}</option>`).join('')}</select><button class="tw-card-btn art" data-gift="1">${t('twGive')}</button></div>` : ''}
+    html: `<div class="tw"><canvas id="twc" width="${WIDTH}" height="${HEIGHT}"></canvas><div class="tw-hud"><div class="tw-bar ${god ? 'one' : ''}" id="twBar"></div><div class="tw-btns" id="twSup"></div>${god ? `<div class="tw-btns">${['lightning', 'tornado', 'thunder', 'ice', 'storm'].map((k, i) => `<button class="tw-card-btn nuke" data-power="${k}">${t('pw_' + k)} <small>${i + 1}</small></button>`).join('')}<button class="tw-card-btn air" data-fly="1">${t('twFly')} <small>V</small></button></div><div class="tw-btns"><select id="giftTo" style="width:auto"></select><select id="giftItem" style="width:auto"><option value="armor">${t('twArmorGift')}</option><option value="ammo">${t('twAmmoGift')}</option><option value="energy">${t('twEnergyGift')}</option><option value="med">${t('twMedGift')}</option>${WEAPONS.map(w => `<option value="${w.id}">${esc(wname(w))}</option>`).join('')}</select><button class="tw-card-btn art" data-gift="1">${t('twGive')}</button></div>` : ''}
       <div class="tw-btns"><button class="lime" data-open="ask">${t('twAsk')}</button><button data-open="shop">${t('twShop')}</button><button class="gray" data-open="ava">${t('twAva')}</button></div>
-      <div class="tw-pad"><div><button class="gray" data-hold="left">◀</button><button class="gray" data-hold="right">▶</button></div><div><button class="pink" data-hold="fire">🔥</button><button class="lime" data-hold="jump">⬆</button>${god ? '<button class="gray" data-hold="down">⬇</button>' : ''}</div></div></div>`,
+      <div class="tw-pad"><div><button class="gray" data-hold="left">◀</button><button class="gray" data-hold="right">▶</button></div><div><button class="pink" data-hold="fire">🔥</button><button class="lime" data-hold="jump">⬆</button>${god ? '<button class="gray" data-hold="down">⬇</button>' : ''}</div></div></div></div>`,
     mount() {
       cv = $('#twc'); c = fastEmoji(cv.getContext('2d')); drawBar(); drawSupportButtons(); giftList(); draw();
       $('.tw').addEventListener('click', onClick);
@@ -1617,6 +1754,7 @@ function towerSettings() {
     <label>${t('twShopSkins')}</label><select id="fSkinShop"><option value="off">${t('twAllFree')}</option><option value="on">${t('twForCoins')}</option></select>
     <label>${t('twTeamsOn')}</label><select id="fTeamsT"><option value="off">${t('twNo')}</option><option value="on">${t('twYes')}</option></select>
     <label>${t('twBossOn')}</label><select id="fBossT"><option value="on">${t('twYes')}</option><option value="off">${t('twNo')}</option></select>
+    <label>${t('twDragonLv')}</label><select id="fDragon">${['easy', 'medium', 'hard', 'hell'].map(v => `<option value="${v}" ${v === 'medium' ? 'selected' : ''}>${t('twDr_' + v)}</option>`).join('')}</select>
     <label>${t('twPvp')}</label><select id="fPvp"><option value="on">${t('twOn')}</option><option value="off">${t('twOff')}</option></select></div>`);
   const isOn = () => !!document.querySelector('#modes .mode.on[data-m="tower"]');
   const toggle = () => { $('#towerBox').style.display = isOn() ? '' : 'none'; };
@@ -1625,8 +1763,8 @@ function towerSettings() {
   $('#fTDiff').onchange = () => { $('#fDiff').value = $('#fTDiff').value; };
   $('#fDiff').addEventListener('change', () => { $('#fTDiff').value = $('#fDiff').value; });
   $('#fNuke').onchange = () => { $('#nukeBox').style.display = $('#fNuke').value === 'on' ? '' : 'none'; };
-  window.getForm = () => Object.assign(get(), { bots: +$('#fBots').value, botStart: +$('#fBotStart').value, botGain: +$('#fBotGain').value, skinShop: $('#fSkinShop').value, towerTeams: $('#fTeamsT').value, towerBoss: $('#fBossT').value, nuke: $('#fNuke').value, nukeAt: +$('#fNukeAt').value, nukeR: +$('#fNukeR').value, nukeDrop: +$('#fNukeDrop').value, nukeN: +$('#fNukeN').value, mapw: +$('#fMapW').value, energy: +$('#fEnergy').value, gain: +$('#fGain').value, rotate: +$('#fRotate').value, place: $('#fPlace').value, height: +$('#fHeight').value, weather: $('#fWeather').value, pvp: $('#fPvp').value });
-  window.setForm = s => { set(s); if ([...dur.options].some(o => +o.value === s.duration)) dur.value = s.duration; $('#fHeight').value = s.height || 500; $('#fPlace').value = s.place || 'mix'; $('#fTDiff').value = s.diff || 'easy'; $('#fWeather').value = s.weather || 'mix'; $('#fPvp').value = s.pvp || 'on'; $('#fMapW').value = s.mapw || 2400; $('#fEnergy').value = s.energy ?? 600; $('#fGain').value = s.gain || 150; $('#fRotate').value = s.rotate ?? 20; $('#fSkinShop').value = s.skinShop || 'off'; $('#fBots').value = s.bots || 0; $('#fBotStart').value = s.botStart ?? 10; $('#fBotGain').value = s.botGain || 5; $('#fTeamsT').value = s.towerTeams || 'off'; $('#fBossT').value = s.towerBoss || 'on'; $('#fNuke').value = s.nuke || 'on'; $('#fNukeAt').value = s.nukeAt || 75; $('#fNukeR').value = s.nukeR || 200; $('#fNukeDrop').value = s.nukeDrop || 50; $('#fNukeN').value = s.nukeN || 1; $('#fNuke').onchange(); toggle(); };
+  window.getForm = () => Object.assign(get(), { dragonLv: $('#fDragon').value, bots: +$('#fBots').value, botStart: +$('#fBotStart').value, botGain: +$('#fBotGain').value, skinShop: $('#fSkinShop').value, towerTeams: $('#fTeamsT').value, towerBoss: $('#fBossT').value, nuke: $('#fNuke').value, nukeAt: +$('#fNukeAt').value, nukeR: +$('#fNukeR').value, nukeDrop: +$('#fNukeDrop').value, nukeN: +$('#fNukeN').value, mapw: +$('#fMapW').value, energy: +$('#fEnergy').value, gain: +$('#fGain').value, rotate: +$('#fRotate').value, place: $('#fPlace').value, height: +$('#fHeight').value, weather: $('#fWeather').value, pvp: $('#fPvp').value });
+  window.setForm = s => { set(s); if ([...dur.options].some(o => +o.value === s.duration)) dur.value = s.duration; $('#fHeight').value = s.height || 500; $('#fPlace').value = s.place || 'mix'; $('#fTDiff').value = s.diff || 'easy'; $('#fWeather').value = s.weather || 'mix'; $('#fPvp').value = s.pvp || 'on'; $('#fMapW').value = s.mapw || 2400; $('#fEnergy').value = s.energy ?? 600; $('#fGain').value = s.gain || 150; $('#fRotate').value = s.rotate ?? 20; $('#fSkinShop').value = s.skinShop || 'off'; $('#fDragon').value = s.dragonLv || 'medium'; $('#fBots').value = s.bots || 0; $('#fBotStart').value = s.botStart ?? 10; $('#fBotGain').value = s.botGain || 5; $('#fTeamsT').value = s.towerTeams || 'off'; $('#fBossT').value = s.towerBoss || 'on'; $('#fNuke').value = s.nuke || 'on'; $('#fNukeAt').value = s.nukeAt || 75; $('#fNukeR').value = s.nukeR || 200; $('#fNukeDrop').value = s.nukeDrop || 50; $('#fNukeN').value = s.nukeN || 1; $('#fNuke').onchange(); toggle(); };
   toggle();
 }
 const twPanelBase = adminPanel;

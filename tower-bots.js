@@ -56,7 +56,7 @@ function fresh(room, pl) {
   const x = (room.settings.mapw || 2400) / 2 - 150 + Math.random() * 300;
   return {
     x, y: 0, face: 1, i: 0, mode: 'wait', t: rnd(.3, 2), air: null, vx: 0, vy: 0, cp: { x, y: 0, i: 0, m: 0 }, best: 0,
-    energy: room.settings.energy ?? 600, hp: 100, deaths: 0, inv: { pistol: AMMO, sword: Infinity, grenade: AMMO }, cur: 'pistol',
+    energy: room.settings.energy ?? 600, hp: 100, deaths: 0, inv: {}, cur: 'none',
     taken: new Map(), rot: 0, rotId: '', shotAt: Date.now() + rnd(6000, 12000), slow: 0, solved: 0, out: { shots: [], hits: [], selfDmg: 0, heal: 0, armor: false, support: null }
   };
 }
@@ -68,9 +68,10 @@ const smart = (room, pl, b) => {
 
 function give(b, w) { b.inv[w.id] = w.melee ? Infinity : (b.inv[w.id] || 0) + AMMO; b.cur = w.id; }
 function nextWeapon(b) {
-  const have = WEAPONS.find(w => !w.melee && b.inv[w.id] > 0);
-  b.cur = have ? have.id : 'sword';
+  const have = WEAPONS.find(w => !w.melee && b.inv[w.id] > 0) || WEAPONS.find(w => b.inv[w.id] > 0);
+  b.cur = have ? have.id : 'none';
 }
+const NONE = { id: 'none', melee: true, cost: 0, cd: 1000 };
 
 function respawn(b) {
   Object.assign(b, { x: b.cp.x, y: b.cp.y, i: b.cp.i, mode: 'wait', t: rnd(.6, 1.6), air: null, vx: 0, vy: 0, hp: 100 });
@@ -91,11 +92,17 @@ function land(room, pl, b, q, iq) {
   // припасы на этой платформе
   for (const c of lv.crates) {
     if (c.y !== q.y || c.x < px(q) - 5 || c.x > px(q) + q.w + 5 || (b.taken.get(c) || 0) > now) continue;
+    if (BY[c.kind]) {                                  // оружие: с 10 м и только одно на всех
+      const n = lv.crates.indexOf(c);
+      if (b.best >= 10 && !(room.ttaken && room.ttaken.has(n))) { pl.score = Math.max(pl.score || 0, b.best); if (tower.takeCrate(room, pl, n)) give(b, BY[c.kind]); }
+      continue;
+    }
+    const gun = BY[b.cur] && !BY[b.cur].melee ? b.cur : (WEAPONS.find(w => !w.melee && b.inv[w.id] !== undefined) || {}).id;
+    if (c.kind === 'ammo' && !gun) continue;
     b.taken.set(c, now + 30000);
     if (c.kind === 'med') { b.out.heal = Math.min(100, b.out.heal + 50); }
     else if (c.kind === 'armor') b.out.armor = true;
-    else if (c.kind === 'ammo') { const id = BY[b.cur].melee ? 'pistol' : b.cur; b.inv[id] = (b.inv[id] || 0) + AMMO; b.cur = id; }
-    else if (BY[c.kind]) give(b, BY[c.kind]);
+    else if (c.kind === 'ammo') { b.inv[gun] = (b.inv[gun] || 0) + AMMO; b.cur = gun; }
   }
   // препятствие или монстр: чем бот глупее, тем чаще попадается
   const monster = lv.monsters.some(m => m.y === q.y && m.px === q.x);
@@ -205,16 +212,19 @@ function fight(room, pl, b, iq, others, strikes, nuke) {
     if (nuke) b.out.support = { kind: 'nuke', x: top.x, y: top.y };
     else if (strikes > 0) b.out.support = { kind: Math.random() < .5 ? 'art' : 'air', x: Math.round(top.x), y: Math.round(top.y) };
   }
+  if (s.towerBoss !== 'off' && room.tboss && !room.tboss.dead && b.y > s.height * PXM - 600 && Math.random() < .006 * (1.5 - iq)) b.out.selfDmg += { easy: 8, medium: 16, hard: 28, hell: 40 }[s.dragonLv] || 16;
   if (now < b.shotAt || b.mode === 'think') return;
   if (!(b.inv[b.cur] > 0)) {
+    if (b.best < 10) return;
     nextWeapon(b);
     // без патронов покупает оружие за энергию, как ученик
-    if (b.cur === 'sword' && iq > .3) {
+    if ((b.cur === 'none' || b.cur === 'sword') && iq > .3) {
       const can = WEAPONS.filter(w => !w.melee && w.cost <= b.energy - 100);
       if (can.length) { const w = can[Math.random() * can.length | 0]; b.energy -= w.cost; give(b, w); }
     }
   }
-  const w = BY[b.cur], range = w.melee ? 60 : 420;
+  const w = BY[b.cur] || NONE, range = w.melee ? 60 : 420;
+  if (w === NONE) { b.shotAt = now + 500; return; }
   let target = null, best = range;
   for (const o of foes) { const d = Math.hypot(o.x - b.x, o.y - b.y); if (d < best && Math.abs(o.y - b.y) < 220) { best = d; target = o; } }
   const boss = !target && s.towerBoss !== 'off' && room.tboss && !room.tboss.dead && b.y > s.height * PXM - 500;
@@ -237,7 +247,7 @@ function step(room, pl, dt) {
   const b = pl.b, iq = smart(room, pl, b);
   const bad = (room.tevents || []).some(e => /^pw_(tornado|thunder|ice|storm)$/.test(e.kind) && now - e.at < e.dur * 1000);
   // новое случайное оружие каждые N секунд, как у всех
-  if (s.rotate) {
+  if (s.rotate && b.best >= 10) {
     const idx = Math.floor((now - room.startAt) / (s.rotate * 1000));
     if (idx !== b.rot) {
       b.rot = idx;
@@ -257,7 +267,7 @@ function step(room, pl, dt) {
   if (r.me.deaths > b.deaths) { b.deaths = r.me.deaths; respawn(b); return; }
   for (const g of r.me.gifts || []) {
     if (g === 'energy') b.energy += 500;
-    else if (g === 'ammo') { const id = BY[b.cur].melee ? 'pistol' : b.cur; b.inv[id] = (b.inv[id] || 0) + AMMO; b.cur = id; }
+    else if (g === 'ammo') { const id = !BY[b.cur] || BY[b.cur].melee ? 'pistol' : b.cur; b.inv[id] = (b.inv[id] || 0) + AMMO; b.cur = id; }
     else if (BY[g]) give(b, BY[g]);
   }
   for (const k of r.me.kb) {

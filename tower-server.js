@@ -111,6 +111,15 @@ function pickDrops(room, pl) {
   });
 }
 
+// ящик с оружием достаётся только первому (с 10 м), после этого исчезает у всех
+const ARM_AT = 10;
+function takeCrate(room, pl, i) {
+  const taken = room.ttaken || (room.ttaken = new Set());
+  if (pl.god || !Number.isInteger(i) || i < 0 || i > 5000 || pl.score < ARM_AT || taken.has(i)) return false;
+  taken.add(i);
+  return true;
+}
+
 // один обмен с клиентом (примерно 10 раз в секунду)
 function sync(room, id, b) {
   const pl = room.players.get(id);
@@ -119,7 +128,7 @@ function sync(room, id, b) {
   const t = pl.tw || (pl.tw = fresh()), now = Date.now(), pvp = room.settings.pvp !== 'off';
   const dt = Math.min(2, (now - t.tick) / 1000); t.tick = now;
   t.x = num(b.x, 0, 4000); t.y = num(b.y, -200, 30000); t.face = b.face < 0 ? -1 : 1;
-  t.skin = num(b.skin, 0, 99) | 0; if (BY[b.w]) t.w = b.w;
+  t.skin = num(b.skin, 0, 99) | 0; t.w = BY[b.w] ? b.w : '';
 
   if (now >= room.startAt) {
     const best = Math.floor(num(b.best, 0, room.settings.height));
@@ -132,6 +141,7 @@ function sync(room, id, b) {
     if (b.power) callPower(room, pl, String(b.power));
     if (b.give) giveItem(room, pl, b.give);
     pickDrops(room, pl);
+    if (b.take !== undefined && takeCrate(room, pl, b.take)) (t.won || (t.won = [])).push(b.take);
     if (b.armor) t.armor = 3;                      // подобрал броню
 
     for (const s of (Array.isArray(b.shots) ? b.shots.slice(0, 12) : [])) {
@@ -139,7 +149,7 @@ function sync(room, id, b) {
       room.tshots.push({ n: ++room.tseq, at: now, from: id, w: s.w, x: num(s.x, -100, 4100), y: num(s.y, -200, 30000), a: num(s.a, -7, 7) });
     }
     // босс на вершине башни: здоровье общее, зависит от числа игроков
-    if (!room.tboss && room.settings.towerBoss !== 'off') { const max = 200 + 120 * Math.max(1, [...room.players.values()].filter(q => !q.god).length); room.tboss = { hp: max, max, dead: false, by: new Set() }; }
+    if (!room.tboss && room.settings.towerBoss !== 'off') { const max = Math.round((200 + 120 * Math.max(1, [...room.players.values()].filter(q => !q.god).length)) * ({ easy: .6, medium: 1, hard: 1.8, hell: 3 }[room.settings.dragonLv] || 1)); room.tboss = { hp: max, max, dead: false, by: new Set() }; }
     const boss = room.tboss;
     for (const h of (Array.isArray(b.hits) ? b.hits.slice(0, 12) : [])) {
       if (!h || h.to !== 'BOSS' || !boss || boss.dead) continue;
@@ -185,6 +195,7 @@ function sync(room, id, b) {
   const feed = room.tfeed.filter(f => f.n > t.seen);
   t.seen = room.tseq;
   const kb = t.kb; t.kb = [];
+  const won = t.won || []; t.won = [];
   const gifts = t.gifts || []; t.gifts = [];
   const others = [];
   for (const q of room.players.values()) {
@@ -192,7 +203,7 @@ function sync(room, id, b) {
     const o = q.tw;
     others.push({ bot: !!q.bot, iq: q.iq, think: !!q.think, god: !!q.god, team: q.team || 0, id: q.id, name: q.name, x: o.x, y: o.y, face: o.face, skin: o.skin, w: o.w, hp: Math.ceil(o.hp), armor: o.armor || 0, safe: now < o.safeUntil, best: q.score });
   }
-  return { ok: true, drops: room.drops, me: { gifts, armor: t.armor || 0, hp: Math.ceil(t.hp), deaths: t.deaths, kills: t.kills, kb, strikes: strikesLeft(pl), nuke: nukeReady(room, id) }, others, shots, feed, events, boss: room.tboss ? { hp: room.tboss.hp, max: room.tboss.max } : null };
+  return { ok: true, drops: room.drops, taken: [...(room.ttaken || [])], me: { won, gifts, armor: t.armor || 0, hp: Math.ceil(t.hp), deaths: t.deaths, kills: t.kills, kb, strikes: strikesLeft(pl), nuke: nukeReady(room, id) }, others, shots, feed, events, boss: room.tboss ? { hp: room.tboss.hp, max: room.tboss.max } : null };
 }
 
-module.exports = { sync };
+module.exports = { sync, takeCrate };
