@@ -162,7 +162,8 @@ document.addEventListener('click', ev => {
   beep(700, .05, 'triangle', .04);
   if (me && me.code && view === 'lobby') api('/api/skin', { code: me.code, id: me.id, skin: +b.dataset.ava }).catch(() => { });
 });
-function joinHeroes() { const box = $('#avas'); if (box && !box.querySelector('.avagrid')) { box.onclick = null; box.className = ''; box.innerHTML = avatarGrid(); } }
+// на входе героя не выбирают (игра ещё неизвестна): выбор есть только в ожидании «Башни»
+function joinHeroes() { const box = $('#avas'); if (!box) return; if (box.previousElementSibling && box.previousElementSibling.tagName === 'LABEL') box.previousElementSibling.remove(); box.remove(); }
 const heroJoin = joinScreen;
 joinScreen = function (msg) { heroJoin(msg); joinHeroes(); };
 if (!IS_ADMIN && view === 'join') joinHeroes();
@@ -170,7 +171,7 @@ const heroLobby = renderLobby;
 renderLobby = function () {
   heroLobby();
   const card = $('#root .card');
-  if (card && !(myRowSafe() || {}).god) card.insertAdjacentHTML('beforeend', `<h3 style="margin-top:14px">${t('avatar')}</h3>${avatarGrid()}`);
+  if (card && S.settings.mode === 'tower' && !(myRowSafe() || {}).god) card.insertAdjacentHTML('beforeend', `<h3 style="margin-top:14px">${t('avatar')}</h3>${avatarGrid()}`);
 };
 const myRowSafe = () => S && me && S.players.find(p => p.id === me.id);
 
@@ -207,6 +208,11 @@ api = function (path, body, pin) {
 function dress() {
   if (!S || S._dressed) return;
   S._dressed = true;
+  if (S.settings.mode !== 'tower') {                       // в других играх персонажей «Башни» нет
+    const own = myRowSafe();
+    if (own && me) me.emoji = own.emoji;
+    return;
+  }
   for (const q of S.players) if (q.skin !== null && q.skin !== undefined) q.emoji = avatarImg(q.skin);
   const mine = myRowSafe();
   if (mine && mine.skin !== null) me.emoji = mine.emoji;
@@ -323,3 +329,43 @@ function teacherDoor() {
 const doorJoin = joinScreen;
 joinScreen = function (msg) { doorJoin(msg); teacherDoor(); };
 if (!IS_ADMIN && view === 'join') teacherDoor();
+
+/* ---------- минус за ошибки ---------- */
+Object.assign(T.ru, { errPen: '➖ Минус очков за одну ошибку', errNone: 'Не вычитать', errLine: 'Ошибок: {n}, вычтено очков: {m}' });
+Object.assign(T.en, { errPen: '➖ Points taken per mistake', errNone: 'Do not subtract', errLine: 'Mistakes: {n}, points taken: {m}' });
+Object.assign(T.uz, { errPen: '➖ Bitta xato uchun ayiriladigan ochko', errNone: 'Ayirilmasin', errLine: 'Xatolar: {n}, ayirilgan ochko: {m}' });
+function penaltyField() {
+  const dur = $('#fDur'); if (!dur || $('#fErrPen')) return;
+  dur.parentElement.querySelector('#fCustom').insertAdjacentHTML('beforebegin', `<label>${t('errPen')}</label><select id="fErrPen">${[0, 1, 2, 5, 10].map(v => `<option value="${v}" ${v === 2 ? 'selected' : ''}>${v ? '−' + v : t('errNone')}</option>`).join('')}</select>`);
+  const get = window.getForm, set = window.setForm;
+  window.getForm = () => Object.assign(get(), { errPen: +$('#fErrPen').value });
+  window.setForm = s => { set(s); $('#fErrPen').value = s.errPen ?? 2; };
+}
+const penPanel = adminPanel;
+adminPanel = async function () { await penPanel(); penaltyField(); };
+// в результатах видно, сколько и за что вычтено
+const penCell = resultCell;
+resultCell = function (p) { return penCell(p) + (p.penalty ? ` <small style="color:#ff7a8a;font-weight:800" title="${esc(t('errLine', { n: p.err, m: p.penalty }))}">−${p.penalty}</small>` : ''); };
+const penResults = renderResults;
+renderResults = function () {
+  penResults();
+  const mine = myRowSafe(), card = $('#root .card');
+  if (mine && mine.err && card) card.querySelector('table').parentElement.insertAdjacentHTML('beforebegin', `<p style="text-align:center;color:#ff9aa8;font-weight:800">${t('errLine', { n: mine.err, m: mine.penalty })}</p>`);
+};
+
+/* ---------- темп игры: для всех игр, где что-то движется или исчезает ---------- */
+Object.assign(T.ru, { memTime: '⏳ Темп игры (и время на запоминание)', mem1: 'Быстрый', mem15: 'Спокойный', mem2: 'Медленный', mem3: 'Очень медленный' });
+Object.assign(T.en, { memTime: '⏳ Game pace (and time to memorise)', mem1: 'Fast', mem15: 'Calm', mem2: 'Slow', mem3: 'Very slow' });
+Object.assign(T.uz, { memTime: "⏳ O'yin sur'ati (va eslab qolish vaqti)", mem1: 'Tez', mem15: 'Sokin', mem2: 'Sekin', mem3: 'Juda sekin' });
+function memField() {
+  const pen = $('#fErrPen'); if (!pen || $('#memBox')) return;
+  pen.insertAdjacentHTML('afterend', `<div id="memBox"><label>${t('memTime')}</label><select id="fMem">${[[1, 'mem1'], [1.5, 'mem15'], [2, 'mem2'], [3, 'mem3']].map(([v, k]) => `<option value="${v}" ${v === 2 ? 'selected' : ''}>${t(k)}</option>`).join('')}</select></div>`);
+  const show = () => { $('#memBox').style.display = document.querySelector('#modes .mode.on[data-m="tower"]') ? 'none' : ''; };
+  document.querySelectorAll('#modes .mode').forEach(x => x.addEventListener('click', show));
+  const get = window.getForm, set = window.setForm;
+  window.getForm = () => Object.assign(get(), { memTime: +$('#fMem').value });
+  window.setForm = s => { set(s); $('#fMem').value = s.memTime || 2; show(); };
+  show();
+}
+const memPanel = adminPanel;
+adminPanel = async function () { await memPanel(); memField(); };

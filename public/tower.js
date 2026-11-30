@@ -1077,7 +1077,7 @@ Engines.tower = () => {
   async function exchange() {
     if (busy || E.over) return;
     busy = true;
-    const body = { code: me.code, id: me.id, x: Math.round(p.x), y: Math.round(p.y), face: p.face, skin: skinNow(), w: cur, best, shots: outShots.splice(0, 12), hits: outHits.splice(0, 12), selfDmg, heal, support: request, armor: armorNew, power, give: gift, finish: finishNow, take: claim === null ? undefined : claim };
+    const body = { code: me.code, id: me.id, x: Math.round(p.x), y: Math.round(p.y), face: p.face, skin: skinNow(), w: cur, best, shots: outShots.splice(0, 12), hits: outHits.splice(0, 12), selfDmg, heal, support: request, armor: armorNew, power, give: gift, err: god ? 0 : wrongSums, finish: finishNow, take: claim === null ? undefined : claim };
     claim = null;
     finishNow = false;
     selfDmg = 0; heal = 0; request = null; armorNew = false; power = null; gift = null;
@@ -1561,7 +1561,7 @@ Engines.tower = () => {
     $('.tw').insertAdjacentHTML('beforeend', `<div class="tw-ov" id="twOv">${html}<div style="margin-top:12px"><button class="gray" data-close="1">${t('twClose')}</button></div></div>`);
   }
   // простые примеры вроде 2 + 2
-  let answer = 0, lockUntil = 0, wrongRow = 0, lockText = '', lockTimer = 0;
+  let answer = 0, wrongSums = 0, lockUntil = 0, wrongRow = 0, lockText = '', lockTimer = 0;
   // после ошибки кнопки выключены: наугад энергию не набрать
   function lockView() {
     clearTimeout(lockTimer);
@@ -1588,7 +1588,7 @@ Engines.tower = () => {
     if (Date.now() < lockUntil) return;
     if (v === answer) { const gain = cfg.gain || 150; energy += gain; wrongRow = 0; beep(900, .1, 'triangle', .07); ask(t('twRight') + gain + ' ⚡'); }
     else {                                          // 3 с, при ошибках подряд 5 и 7 с
-      beep(160, .15, 'sawtooth', .05);
+      beep(160, .15, 'sawtooth', .05); wrongSums++;
       lockUntil = Date.now() + Math.min(7, 3 + 2 * wrongRow++) * 1000;
       const q = document.querySelector('#twOv .tw-q');
       lockText = `${t('twLock')} ${t('twAnswer')} ${q ? q.textContent.replace('?', answer) : answer}.`;

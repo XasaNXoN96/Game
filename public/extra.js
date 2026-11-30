@@ -193,15 +193,15 @@ Engines.recall = () => {
     wc.innerHTML = set.map((w, i) => `<div style="font-size:48px">${i < wi ? `<span class="ok">${esc(w)}</span>` : i === wi ? okSpans(w, pos, show ? '' : '•') : show ? `<span>${esc(w)}</span>` : '<span>• • •</span>'}</div>`).join('');
   }
   const peek = ms => { showUntil = performance.now() + ms; draw(); };
-  function next() { set = Array.from({ length: N }, () => words[at++ % L]); wi = 0; pos = 0; peek(2500 + N * 2200); }
+  function next() { set = Array.from({ length: N }, () => words[at++ % L]); wi = 0; pos = 0; peek((2500 + N * 2200) * memK()); }
   let shown = true;
   return {
     html: stdHud() + `<div class="simon-s" id="rh"></div><div class="word" id="wc" style="padding:16px"></div><div class="hint">${t('recall_d')}</div><div class="side" id="side"></div>`,
     mount() { wc = $('#wc'); head = $('#rh'); next(); liveBoard($('#side'), me.id); },
-    begin() { peek(2500 + N * 2200); }, onSnap() { liveBoard($('#side'), me.id); },
+    begin() { peek((2500 + N * 2200) * memK()); }, onSnap() { liveBoard($('#side'), me.id); },
     frame(dt, el) { st.tick(el); const s = performance.now() < showUntil; if (s !== shown) { shown = s; draw(); } },
     key(e) {
-      if (e.key === 'Escape') { st.combo = 0; st.hud(); peek(2000); return; }
+      if (e.key === 'Escape') { st.combo = 0; st.hud(); peek(2000 * memK()); return; }
       if (e.key.length !== 1 || e.key === ' ') return;
       const w = set[wi];
       if (e.key.toLowerCase() !== w[pos]) { st.bad(wc); return; }
@@ -257,7 +257,7 @@ Engines.dictation = () => {
   function fallback() {
     const v = voice();
     if (v) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(w); u.voice = v; u.lang = v.lang; u.rate = .8; speechSynthesis.speak(u); note.textContent = ''; }
-    else { flashUntil = performance.now() + 900 + w.length * 80; note.textContent = t('noVoice'); }
+    else { flashUntil = performance.now() + (900 + w.length * 80) * memK(); note.textContent = t('noVoice'); }
   }
   // сначала звук с компьютера учителя, затем голос браузера, в крайнем случае показываем слово
   function say() {
@@ -302,7 +302,7 @@ Engines.whatsgone = () => {
       seq.innerHTML = shufA(set.filter(x => x !== gone)).map(x => `<span>${x}</span>`).join('');
       opts.innerHTML = shufA([gone, ...all.slice(N, N + 3)]).map(x => `<button class="opt" data-v="${x}">${x}</button>`).join('');
       ready = true;
-    }, SHOW);
+    }, SHOW * memK());
   }
   const E = {
     html: clickHud(false) + `<div class="simon-s" id="wh"></div><div class="word" style="padding:20px 8px"><div class="seq" id="sq"></div></div><div class="opts" id="co"></div><div class="hint">${t('whatsgone_d')}</div><div class="side" id="side"></div>`,
@@ -330,7 +330,7 @@ Engines.places = () => {
     const n = Math.min(9, base + Math.floor(rounds / 2));
     lit = new Set(shufA([...Array(16).keys()]).slice(0, n)); found = 0; ready = false;
     cells.forEach((c, i) => c.className = lit.has(i) ? 'lit' : '');
-    timer = setTimeout(() => { cells.forEach(c => c.className = ''); ready = true; }, 2500 + n * 500);
+    timer = setTimeout(() => { cells.forEach(c => c.className = ''); ready = true; }, (2500 + n * 500) * memK());
   }
   const E = {
     html: clickHud(false) + `<div class="pgrid" id="pg">${'<div></div>'.repeat(16)}</div><div class="hint">${t('places_d')}</div><div class="side" id="side"></div>`,

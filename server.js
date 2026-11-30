@@ -54,6 +54,8 @@ function cleanSettings(s, prev) {
     bots: Math.round(clamp(s.bots ?? prev.bots ?? 0, 0, 10)),
     botStart: Math.round(clamp(s.botStart ?? prev.botStart ?? 10, 0, 100)),
     botGain: Math.round(clamp(+s.botGain || prev.botGain || 5, 1, 20)),
+    memTime: [1, 1.5, 2, 3].includes(+s.memTime) ? +s.memTime : (prev.memTime || 2),
+    errPen: Math.round(clamp(s.errPen ?? prev.errPen ?? 2, 0, 50)),
     teams: clamp(s.teams || prev.teams || 2, 2, 4),
     bossHp: clamp(s.bossHp || prev.bossHp || 120, 20, 1000),
     custom: String(s.custom != null ? s.custom : (prev.custom || ''))
@@ -106,7 +108,8 @@ const wallet = name => { const e = stats[skey(name)]; return { coins: (e && e.co
 function recordStats(room) {
   const mode = room.settings.mode;
   for (const p of room.players.values()) {
-    const sc = Math.round(roundScore(room, p) || 0);
+    let sc = Math.round(roundScore(room, p) || 0);
+    if (['race', 'team', 'boss', 'duo'].includes(mode)) sc -= p.penalty || 0;
     if (sc <= 0 || p.god || p.bot) { p.record = false; continue; }
     const k = skey(p.name);
     const e = stats[k] || (stats[k] = { name: p.name, emoji: p.emoji, games: {} });
@@ -227,7 +230,7 @@ function startRound(room) {
   bots.setup(room);
   let i = 0;
   for (const p of room.players.values()) {
-    Object.assign(p, { progress: 0, score: 0, wpm: 0, acc: 100, finished: false, finishAt: 0, dead: false, lives: 5, place: 0, gain: 0, record: false, miss: {}, tw: null, coinsWon: 0, idx: i++ });
+    Object.assign(p, { progress: 0, score: 0, wpm: 0, acc: 100, finished: false, finishAt: 0, dead: false, lives: 5, place: 0, gain: 0, record: false, miss: {}, tw: null, coinsWon: 0, err: 0, penalty: 0, idx: i++ });
   }
   room.teamFin = {}; room.teamPlace = {};
   room.teamCount = Math.min(s.teams, Math.max(1, room.players.size));
@@ -241,10 +244,21 @@ function startRound(room) {
   room.dirty = true;
 }
 
+// за каждую ошибку из результата вычитаются очки (сколько — выбирает учитель).
+// В гонках место зависит от времени или пройденного текста, поэтому там минус идёт только в рейтинг.
+function applyPenalty(room) {
+  const s = room.settings, per = s.errPen || 0;
+  for (const p of room.players.values()) {
+    const raw = roundScore(room, p) || 0;
+    p.penalty = p.god || p.bot ? 0 : Math.min(Math.round(raw), (p.err || 0) * per);
+    if (!['race', 'team', 'boss', 'duo'].includes(s.mode)) p.score -= p.penalty;
+  }
+}
 function endRound(room) {
   if (room.state !== 'playing') return;
   room.paused = false;
   room.state = 'finished';
+  applyPenalty(room);
   const order = ranked(room).filter(p => !p.god);
   for (const p of room.players.values()) if (p.god) { p.place = 0; p.gain = 0; }
   const table = [10, 7, 5, 4, 3, 2];
@@ -297,7 +311,7 @@ function snapshot(room) {
   const ps = [...room.players.values()].map(p => ({
     id: p.id, name: p.name, emoji: p.emoji, progress: p.progress, score: p.score, wpm: p.wpm, acc: p.acc,
     finished: p.finished, finishAt: p.finishAt, dead: p.dead, lives: p.lives, place: p.place, gain: p.gain, total: p.total, idx: p.idx || 0, team: p.team || 0,
-    kills: p.tw ? p.tw.kills : 0, god: !!p.god, bot: p.bot || undefined, iq: p.iq, skin: p.god ? 36 : (p.skin ?? null), record: !!p.record, sum: sumFor(p.name), best: bestFor(p.name, room.settings.mode), coinsWon: p.coinsWon || 0, ...wallet(p.name)
+    kills: p.tw ? p.tw.kills : 0, god: !!p.god, bot: p.bot || undefined, iq: p.iq, skin: p.god ? 36 : (p.skin ?? null), record: !!p.record, sum: sumFor(p.name), best: bestFor(p.name, room.settings.mode), coinsWon: p.coinsWon || 0, err: p.err || 0, penalty: p.penalty || 0, ...wallet(p.name)
   }));
   return {
     code: room.code, settings: room.settings, state: room.state, round: room.round,
@@ -428,6 +442,8 @@ async function handle(req, res) {
       if (!room || room.state !== 'playing' || room.settings.mode !== 'tower') return send(res, 200, { ok: false });
       if (room.paused) return send(res, 200, { ok: false });
       const out = tower.sync(room, b.id, b);
+      const who = room.players.get(b.id);
+      if (who && b.err !== undefined) who.err = Math.round(clamp(b.err, 0, 9999));
       if (b.finish && room.settings.towerBoss === 'off' && (room.players.get(b.id) || {}).god && Date.now() > room.startAt) { endRound(room); return send(res, 200, out); }
       const all = [...room.players.values()];
       const kids = all.filter(x => !x.god && !x.bot);
@@ -520,6 +536,7 @@ async function handle(req, res) {
         pl.progress = Math.max(pl.progress, clamp(b.progress, 0, 1e6));
       }
       pl.wpm = clamp(b.wpm, 0, 400); pl.acc = clamp(b.acc, 0, 100);
+      if (b.err !== undefined) pl.err = Math.round(clamp(b.err, 0, 9999));
       if (b.miss && typeof b.miss === 'object') pl.miss = Object.fromEntries(Object.entries(b.miss).filter(([k]) => k.length === 1 && k !== ' ').slice(0, 60).map(([k, v]) => [k, clamp(v, 0, 999)]));
       room.dirty = true;
       const all = [...room.players.values()];

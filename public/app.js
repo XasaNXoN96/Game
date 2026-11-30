@@ -325,10 +325,15 @@ function resultTable(meId, withKick) {
 let me = null, engine = null, view = '', pend = null, es = null, last = 0;
 const Engines = {};
 
-function push(d) { pend = Object.assign(pend || {}, d); }
+function push(d) { pend = Object.assign(pend || {}, d, { err: errCount }); }
 function flush() { if (!pend || !me) return; const b = Object.assign({ code: me.code, id: me.id }, pend); pend = null; api('/api/update', b).catch(() => { }); }
 setInterval(flush, 200);
-const calc = (correct, err, el) => ({ wpm: el > 2000 ? Math.round(correct / 5 / (el / 60000)) : 0, acc: correct + err ? Math.round(100 * correct / (correct + err)) : 100 });
+// во сколько раз дольше показывать то, что надо запомнить (выбирает учитель)
+const memK = () => (S && S.settings.memTime) || 2;
+// тот же выбор темпа замедляет всё, что падает, летит или исчезает (кроме «Башни»)
+const slow = () => S && S.settings.mode !== 'tower' ? .5 + .5 * memK() : 1;
+let errCount = 0;           // ошибки в этом раунде: уходят на сервер вместе с очками
+const calc = (correct, err, el) => ({ n: (errCount = err), wpm: el > 2000 ? Math.round(correct / 5 / (el / 60000)) : 0, acc: correct + err ? Math.round(100 * correct / (correct + err)) : 100 });
 
 function joinScreen(msg) {
   stopEngine(); view = 'join';
@@ -390,6 +395,7 @@ function renderResults() {
 }
 
 function startEngine() {
+  errCount = 0;
   const E = Engines[S.settings.mode]();
   E.round = S.round; E.started = false; E.over = false; engine = E;
   $('#root').innerHTML = header() + `<div class="stage"><div id="cd"></div>${E.html}</div>`;
@@ -407,7 +413,7 @@ function loop(ts) {
   if (el < 700) { cd.style.display = 'flex'; cd.textContent = t('go'); } else cd.style.display = 'none';
   if (!E.started) { E.started = true; E.begin(); beep(880, .2, 'triangle', .08); }
   if (el >= S.settings.duration * 1000) E.over = true;
-  E.frame(dt, el);
+  E.frame(dt / slow(), el);
 }
 requestAnimationFrame(loop);
 document.addEventListener('keydown', e => {
@@ -492,7 +498,7 @@ Engines.rain = () => {
     frame(dt, el) {
       $('#hT').textContent = fmtTime(S.settings.duration * 1000 - el);
       if (dead) return;
-      while (el >= nextSp && si < words.length) { spawn(); nextSp += Math.max(750, iv0 - si * 15); }
+      while (el >= nextSp && si < words.length) { spawn(); nextSp += Math.max(750, iv0 - si * 15) * slow(); }
       const H = field.clientHeight;
       for (const w of [...active]) {
         w.y += w.sp * dt / 1000;
@@ -741,7 +747,7 @@ Engines.balloon = () => {
         d.className = 'bl'; d.textContent = ch.toUpperCase(); d.style.background = COL[(rng() * COL.length) | 0];
         field.appendChild(d);
         active.push({ ch, el: d, x: rng() * Math.max(10, field.clientWidth - 70), y: H, sp: base + Math.min(25, si * .3) });
-        si++; nextSp += Math.max(550, iv0 - si * 25);
+        si++; nextSp += Math.max(550, iv0 - si * 25) * slow();
       }
       for (const w of [...active]) {
         w.y -= w.sp * dt / 1000;
@@ -786,7 +792,7 @@ function puzzleGame(kind) {
         if (a.join('') !== w || w.length < 2) break;
       }
       scr = a.join('');
-    } else { shownUntil = performance.now() + showMs + w.length * 120; peek = true; }
+    } else { shownUntil = performance.now() + (showMs + w.length * 120) * memK(); peek = true; }
     draw();
   }
   function draw() {
@@ -801,14 +807,14 @@ function puzzleGame(kind) {
     html: `<div class="hud"><div><small>${t('score')}</small><span id="hS">0</span></div><div><small>${t('combo')}</small><span id="hC">x0</span></div><div><small>${t('wpmH')}</small><span id="hW">0</span></div><div><small>${t('time')}</small><span id="hT"></span></div></div>
     ${kind === 'anagram' ? '<div class="tiles" id="tl"></div>' : '<div class="mbar"><i id="tl" style="width:100%"></i></div>'}<div class="word" id="wc"></div><div class="hint">${t(kind === 'anagram' ? 'anaHint' : 'memHint')}</div><div class="side" id="side"></div>`,
     mount() { wc = $('#wc'); tl = $('#tl'); board = $('#side'); newWord(); liveBoard(board, me.id); },
-    begin() { if (kind === 'memory') { shownUntil = performance.now() + showMs + w.length * 120; } },
+    begin() { if (kind === 'memory') { shownUntil = performance.now() + (showMs + w.length * 120) * memK(); } },
     onSnap() { liveBoard(board, me.id); },
     frame(dt, el) {
       $('#hT').textContent = fmtTime(S.settings.duration * 1000 - el);
       const c = calc(correct, err, el); $('#hW').textContent = c.wpm;
       push({ score, wpm: c.wpm, acc: c.acc, progress: correct });
       if (kind === 'memory') {
-        const left = shownUntil - performance.now(), total = showMs + w.length * 120;
+        const left = shownUntil - performance.now(), total = (showMs + w.length * 120) * memK();
         tl.style.width = Math.max(0, Math.min(100, left / total * 100)) + '%';
         if (peek && left <= 0) { peek = false; draw(); }
       }
@@ -816,7 +822,7 @@ function puzzleGame(kind) {
     key(e) {
       if (e.key === 'Escape') {
         combo = 0; hud();
-        if (kind === 'anagram') { n++; newWord(); } else { peek = true; shownUntil = performance.now() + 1100; draw(); }
+        if (kind === 'anagram') { n++; newWord(); } else { peek = true; shownUntil = performance.now() + 1100 * memK(); draw(); }
         return;
       }
       if (e.key.length !== 1 || e.key === ' ') return;
@@ -930,7 +936,7 @@ function targetGame(kind) {
       while (el >= nextSp) {
         if ((kind === 'bomb' && active.length >= 6) || (kind === 'ghost' && active.length >= 5)) { nextSp = el + 400; break; }
         if (!spawn()) { nextSp = el + 300; break; }
-        nextSp = el + Math.max(isMole ? 650 : 700, (isMole ? iv0 * .55 : iv0) - si * (isMole ? 12 : 22));
+        nextSp = el + Math.max(isMole ? 650 : 700, (isMole ? iv0 * .55 : iv0) - si * (isMole ? 12 : 22)) * slow();
       }
       for (const w of [...active]) {
         let lost = false;
@@ -1015,7 +1021,7 @@ Engines.hangman = () => {
         }
       } else {
         err++; bad.push(k); beep(160, .08, 'sawtooth', .04); combo = 0; hud();
-        if (bad.length >= MAXW) { lock = performance.now() + 1300; beep(110, .3, 'sawtooth', .07); }
+        if (bad.length >= MAXW) { lock = performance.now() + 1300 * memK(); beep(110, .3, 'sawtooth', .07); }
       }
       draw();
     }
@@ -1075,7 +1081,7 @@ Engines.chain = () => {
 /* ======================= ИГРЫ НА КЛИКИ (без печати) ======================= */
 const CLICK_MODES = ['aim', 'stars', 'pairs', 'reaction', 'colors', 'count', 'mathclick', 'odd', 'simon', 'order'];
 const clickHud = (lives) => `<div class="hud">${lives ? `<div><small>${t('lives')}</small><span id="hL"></span></div>` : ''}<div><small>${t('score')}</small><span id="hS">0</span></div><div><small>${t('combo')}</small><span id="hC">x0</span></div><div><small>${t('hits')}</small><span id="hW">0</span></div><div><small>${t('time')}</small><span id="hT"></span></div></div>`;
-const accOf = (ok, bad) => ok + bad ? Math.round(100 * ok / (ok + bad)) : 100;
+const accOf = (ok, bad) => { errCount = bad; return ok + bad ? Math.round(100 * ok / (ok + bad)) : 100; };
 
 /* ---------- Прицел ---------- */
 Engines.aim = () => {
@@ -1111,7 +1117,7 @@ Engines.aim = () => {
           d.remove(); active = active.filter(a => a !== w);
           beep(700 + Math.min(combo, 10) * 50, .08, 'triangle', .06); hud(); sync(); flush();
         });
-        field.appendChild(d); active.push(w); nextSp = el + iv;
+        field.appendChild(d); active.push(w); nextSp = el + iv * slow();
       }
       for (const w of [...active]) {
         w.age += dt;
@@ -1163,7 +1169,7 @@ Engines.stars = () => {
           }
           hud(); sync(); flush();
         });
-        field.appendChild(d); active.push(w); nextSp = el + Math.max(300, iv - el / 120);
+        field.appendChild(d); active.push(w); nextSp = el + Math.max(300, iv - el / 120) * slow();
       }
       for (const w of [...active]) {
         w.y += w.sp * dt / 1000;
@@ -1195,7 +1201,7 @@ Engines.pairs = () => {
       el.addEventListener('pointerdown', () => click(c));
       grid.appendChild(el); paint(c); return c;
     });
-    setTimeout(() => { if (E.over) return; cards.forEach(c => { c.up = false; paint(c); }); lock = false; }, PREVIEW);
+    setTimeout(() => { if (E.over) return; cards.forEach(c => { c.up = false; paint(c); }); lock = false; }, PREVIEW * memK());
   }
   function click(c) {
     if (lock || E.over || c.ok || c.up) return;
@@ -1209,7 +1215,7 @@ Engines.pairs = () => {
       hud(); sync(); flush();
     } else {
       lock = true; combo = 0; miss++; beep(160, .1, 'sawtooth', .04); hud(); sync();
-      setTimeout(() => { a.up = b.up = false; paint(a); paint(b); lock = false; }, 1800);
+      setTimeout(() => { a.up = b.up = false; paint(a); paint(b); lock = false; }, 1200 + 600 * memK());
     }
   }
   const E = {
@@ -1346,7 +1352,7 @@ Engines.odd = () => {
 /* ---------- Повтори узор ---------- */
 Engines.simon = () => {
   const diff = S.settings.diff, B = clickBits(), COL = ['#ff4d5e', '#27e1ff', '#3ddc5a', '#ffd23f'], TONE = [330, 440, 550, 660];
-  const flash = { easy: 760, medium: 520, hard: 360 }[diff], start = { easy: 2, medium: 3, hard: 3 }[diff];
+  const flash = { easy: 760, medium: 520, hard: 360 }[diff] * (.4 + .6 * memK()), start = { easy: 2, medium: 3, hard: 3 }[diff];
   let seq = [], pos = 0, accept = false, timers = [], pads, status;
   const later = (fn, ms) => timers.push(setTimeout(() => { if (!E.over) fn(); }, ms));
   const lit = (i, ms) => { const p = pads[i]; p.classList.add('lit'); beep(TONE[i], ms / 1000, 'sine', .09); setTimeout(() => p.classList.remove('lit'), ms); };
