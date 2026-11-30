@@ -403,6 +403,25 @@ function drawBeam(c, f, sy) {
   c.restore();
 }
 
+// эмодзи рисуются медленно, поэтому каждый значок один раз сохраняется картинкой
+const emojiCache = new Map();
+function fastEmoji(ctx) {
+  const plain = ctx.fillText.bind(ctx);
+  ctx.fillText = (text, x, y, max) => {
+    if (max !== undefined || ctx.textAlign !== 'center' || ctx.textBaseline !== 'alphabetic' || text.length > 4 || !/\p{Extended_Pictographic}/u.test(text)) return max === undefined ? plain(text, x, y) : plain(text, x, y, max);
+    const size = parseInt(ctx.font, 10) || 16, key = text + size;
+    let img = emojiCache.get(key);
+    if (!img) {
+      img = document.createElement('canvas'); img.width = img.height = size * 4;
+      const g = img.getContext('2d'); g.scale(2, 2); g.textAlign = 'center'; g.font = size + 'px Segoe UI Emoji'; g.fillStyle = '#000'; g.fillText(text, size, size * 1.4);
+      if (emojiCache.size > 200) emojiCache.clear();
+      emojiCache.set(key, img);
+    }
+    ctx.drawImage(img, x - size, y - size * 1.4, size * 2, size * 2);
+  };
+  return ctx;
+}
+
 /* ---------- игра ---------- */
 Engines.tower = () => {
   const cfg = S.settings, H = cfg.height, WORLD = cfg.mapw || 2400, AMMO = 20, lv = buildTower(S.content.seed, H, cfg.diff, WORLD), plan = weatherPlan(S.content.seed, H, cfg.weather);
@@ -433,7 +452,7 @@ Engines.tower = () => {
   const skinNow = () => god ? SUPER : mySkin();
   let cur = 'pistol', energy = cfg.energy ?? 600, hp = 100, deaths = null, cp = { x: p.x, y: 0, m: 0 }, best = 0, kills = 0;
   let armor = 0, armorNew = false, armorAt = -999;
-  let others = {}, bullets = [], booms = [], outShots = [], outHits = [], selfDmg = 0, heal = 0;
+  let frameDt = 1 / 60, others = {}, bullets = [], booms = [], outShots = [], outHits = [], selfDmg = 0, heal = 0;
   let beams = [], flashes = [], support = [], request = null, strikes = 0, nuke = false, shakeUntil = 0, whiteUntil = 0, recoilAt = -999;
   let cv, c, camY = -60, time = 0, lastShot = 0, firing = false, mouse = null, keys = {}, net = 0, busy = false, overlay = null;
   let msg = '', msgUntil = 0, feed = [], parts = [], reachedTop = false;
@@ -981,7 +1000,13 @@ Engines.tower = () => {
         for (const k of r.me.kb.filter(k => k.drop)) dropDown(k.drop);
         for (const k of r.me.kb.filter(k => !k.drop)) { p.vx += k.vx; p.vy = Math.max(p.vy, k.vy); p.ground = false; if (k.eff === 'ice') p.slow = time + 3000; burst(p.x, p.y + 20, k.eff === 'fire' ? '#ff6b1f' : '#ff3b3b', 6); }
         const next = {};
-        for (const o of r.others) { const old = others[o.id]; next[o.id] = Object.assign(o, { dx: old ? old.dx : o.x, dy: old ? old.dy : o.y }); }
+        const at = performance.now();
+        for (const o of r.others) {
+          const old = others[o.id], gap = old ? Math.max(.08, (at - old.at) / 1000) : 1;
+          const far = !old || Math.abs(o.x - old.x) > 300 || Math.abs(o.y - old.y) > 300;     // возрождение или телепорт
+          next[o.id] = Object.assign(o, { at, dx: far ? o.x : old.dx, dy: far ? o.y : old.dy, walk: old ? old.walk : 0,
+            vx: far ? 0 : Math.max(-450, Math.min(450, (o.x - old.x) / gap)), vy: far ? 0 : Math.max(-700, Math.min(700, (o.y - old.y) / gap)) });
+        }
         others = next;
         for (const s of r.shots) if (BY[s.w]) { spawnShot(BY[s.w], s.x, s.y, s.a, false, s.from); sfx(shotSound(BY[s.w]), Math.max(0, .6 - Math.hypot(s.x - p.x, s.y - p.y) / 1500)); }
         for (const f of r.feed) feed.push({ text: f.to === '🐲' ? `${f.by} ${t('twKilled')} 🐲` : f.by ? `${f.by} ${t('twKilled')} ${f.to}` : `💥 ${f.to}`, until: time + 4000 });
@@ -1003,10 +1028,21 @@ Engines.tower = () => {
     if (wz === 'rain') { c.fillStyle = '#6b4a2b'; c.fillRect(x, y - 3, w, 7); }
   }
   let sharp = 1;
-  function fit() {                                      // рисуем в настоящем разрешении экрана, без размытия
-    const w = cv.getBoundingClientRect().width * (window.devicePixelRatio || 1);
-    const k = Math.max(1, Math.min(2.5, Math.round(w / WIDTH * 4) / 4 || 1));
-    if (k !== sharp || cv.width !== WIDTH * k) { sharp = k; cv.width = WIDTH * k; cv.height = HEIGHT * k; }
+  // качество картинки подстраивается под компьютер: если кадры идут медленно, поле рисуется с меньшим разрешением
+  const LEVELS_Q = [.6, .75, 1, 1.25, 1.5];
+  let quality = 4, slowFor = 0, fastFor = 0, avgMs = 16, cvWidth = 0, measured = -1e9;
+  function tune(ms) {
+    if (!(ms > 0) || ms > 250) return;                // вкладку сворачивали — не считаем
+    avgMs += (ms - avgMs) * .08;
+    slowFor = avgMs > 23 ? slowFor + ms : 0;
+    fastFor = avgMs < 18 ? fastFor + ms : 0;
+    if (slowFor > 1200 && quality > 0) { quality--; slowFor = 0; }
+    if (fastFor > 15000 && quality < LEVELS_Q.length - 1) { quality++; fastFor = 0; }
+  }
+  function fit() {                                      // не крупнее настоящего экрана и не выше выбранного качества
+    if (time - measured > 500 || !cvWidth) { measured = time; cvWidth = cv.getBoundingClientRect().width * (window.devicePixelRatio || 1); }
+    const k = Math.min(LEVELS_Q[quality], Math.max(1, Math.round(cvWidth / WIDTH * 4) / 4 || 1));
+    if (k !== sharp || cv.width !== Math.round(WIDTH * k)) { sharp = k; cv.width = Math.round(WIDTH * k); cv.height = Math.round(HEIGHT * k); }
   }
   function draw() {
     fit(); c.setTransform(sharp, 0, 0, sharp, 0, 0); c.imageSmoothingQuality = 'high';
@@ -1170,7 +1206,9 @@ Engines.tower = () => {
     }
     drawGhost();
     for (const o of Object.values(others)) {
-      const mx = (o.x - o.dx) * .25, my = (o.y - o.dy) * .25;
+      // чуть заглядываем вперёд, чтобы не было рывков между обновлениями по сети
+      const ahead = Math.min(.12, (performance.now() - o.at) / 1000), ease = 1 - Math.exp(-frameDt * 14);
+      const mx = (o.x + o.vx * ahead - o.dx) * ease, my = (o.y + o.vy * ahead * .5 - o.dy) * ease;
       o.dx += mx; o.dy += my; o.walk = (o.walk || 0) + Math.abs(mx) / 11;
       const y = sy(o.dy);
       if (y < -60 || y > HEIGHT + 60) continue;
@@ -1379,7 +1417,17 @@ Engines.tower = () => {
   const stat = (label, v) => `<div class="tw-stat"><span>${label}</span><u><s style="width:${Math.max(8, Math.min(100, v))}%"></s></u></div>`;
   function drawBar() {
     const el = $('#twBar'); if (!el) return;
-    el.innerHTML = WEAPONS.filter(w => inv[w.id] > 0).map(w => `<div class="tw-w ${rarity(w)} ${w.id === cur ? 'on' : ''}" data-w="${w.id}" title="${esc(wname(w))}"><i>${WART.img(w.id)}</i><em>${esc(wname(w))}</em><small>${inv[w.id] === Infinity ? '∞' : inv[w.id]}</small></div>`).join('');
+    const have = WEAPONS.filter(w => inv[w.id] > 0), key = have.map(w => w.id).join();
+    if (el._k === key) {                              // набор тот же — меняем только числа и выделение
+      have.forEach((w, i) => {
+        const box = el.children[i], n = box.lastElementChild, v = inv[w.id] === Infinity ? '∞' : String(inv[w.id]);
+        if (n.textContent !== v) n.textContent = v;
+        box.classList.toggle('on', w.id === cur);
+      });
+      return;
+    }
+    el._k = key;
+    el.innerHTML = have.map(w => `<div class="tw-w ${rarity(w)} ${w.id === cur ? 'on' : ''}" data-w="${w.id}" title="${esc(wname(w))}"><i>${WART.img(w.id)}</i><em>${esc(wname(w))}</em><small>${inv[w.id] === Infinity ? '∞' : inv[w.id]}</small></div>`).join('');
   }
   function close() { overlay = null; const o = $('#twOv'); if (o) o.remove(); }
   function open(kind, html) {
@@ -1500,7 +1548,7 @@ Engines.tower = () => {
       <div class="tw-btns"><button class="lime" data-open="ask">${t('twAsk')}</button><button data-open="shop">${t('twShop')}</button><button class="gray" data-open="ava">${t('twAva')}</button></div>
       <div class="tw-pad"><div><button class="gray" data-hold="left">◀</button><button class="gray" data-hold="right">▶</button></div><div><button class="pink" data-hold="fire">🔥</button><button class="lime" data-hold="jump">⬆</button>${god ? '<button class="gray" data-hold="down">⬇</button>' : ''}</div></div></div>`,
     mount() {
-      cv = $('#twc'); c = cv.getContext('2d'); drawBar(); drawSupportButtons(); giftList(); draw();
+      cv = $('#twc'); c = fastEmoji(cv.getContext('2d')); drawBar(); drawSupportButtons(); giftList(); draw();
       $('.tw').addEventListener('click', onClick);
       cv.addEventListener('pointerdown', ev => { if (E.over || overlay || S.paused) return; mouse = toCanvas(ev); firing = true; });
       cv.addEventListener('pointermove', ev => { mouse = toCanvas(ev); });
@@ -1523,8 +1571,9 @@ Engines.tower = () => {
     },
     onSnap() { giftList(); },
     frame(dt) {
-      let left = Math.min(.05, dt / 1000);
-      while (left > 0) { const step = Math.min(1 / 90, left); time += step * 1000; physics(step); world(step); left -= step; }
+      tune(dt); frameDt = Math.min(.1, dt / 1000);
+      let left = frameDt;
+      while (left > .0005) { const step = Math.min(1 / 60, left); time += step * 1000; physics(step); world(step); left -= step; }
       if (firing && mouse) shoot(Math.atan2(sy(p.y + 20) - mouse.y, mouse.x + camX - p.x));
       else if (keys.fire) shoot(autoAngle());
       camY += (Math.max(-60, p.y - 200) - camY) * Math.min(1, dt / 120);

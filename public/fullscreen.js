@@ -39,6 +39,7 @@
   const changed = () => { if (b) b.innerHTML = current() ? ON : OFF; el.classList.toggle('fs', !!current()); place(); window.scrollTo(0, 0); };
   document.addEventListener('fullscreenchange', changed);
   document.addEventListener('webkitfullscreenchange', changed);
-  new MutationObserver(place).observe(document.body, { childList: true, subtree: true });
+  let waiting = false;
+  new MutationObserver(() => { if (waiting) return; waiting = true; setTimeout(() => { waiting = false; place(); }, 150); }).observe(document.body, { childList: true, subtree: true });
   place();
 })();
