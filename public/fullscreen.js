@@ -44,7 +44,7 @@
     const icon = isOn() ? ON : OFF;
     if (b._icon !== icon) { b._icon = icon; b.innerHTML = icon; }
     const row = big && [...document.querySelectorAll('.tw-hud > .tw-btns, .pz-bar')].pop();
-    const exit = document.querySelector('#root .top button:not(#fsBtn):not(.mute)');
+    const exit = document.querySelector('#root .top button:not(#fsBtn):not(.mute):not(#musicBtn)');
     const host = row || (exit && exit.parentElement) || document.body;
     const before = !row && exit ? exit : null;
     tools.className = host === document.body ? 'corner' : '';

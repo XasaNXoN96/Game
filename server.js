@@ -7,7 +7,12 @@ const tower = require('./tower-server');
 const bots = require('./tower-bots');
 
 const PORT = +process.env.PORT || 3000;
-const PIN = String(process.env.ADMIN_PIN || '1234');
+// PIN: переменная ADMIN_PIN, иначе файл config.json (его можно поменять в панели учителя), иначе 1234
+const CONFIG_FILE = path.join(__dirname, 'config.json');
+let config = {};
+try { config = JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf8')) || {}; } catch { config = {}; }
+let PIN = String(process.env.ADMIN_PIN || config.pin || '1234');
+const pinIsDefault = () => PIN === '1234';
 const EMOJI = ['🚗', '🚕', '🚙', '🏎️', '🚓', '🚑', '🚒', '🚌', '🛵', '🏍️', '🚜', '🛻', '🚲', '🛴', '🛸', '🚀', '🐢', '🐇', '🦄', '🐉', '🦊', '🐼', '🐸', '🦁'];
 const MODES = ['race', 'rain', 'sprint', 'boss', 'balloon', 'anagram', 'memory', 'math', 'team', 'letters', 'missing', 'reverse', 'numbers', 'finish', 'runaway', 'zombie', 'ufo', 'bomb', 'mole', 'hangman', 'ninja', 'fish', 'ghost', 'chain', 'perfect', 'aim', 'stars', 'pairs', 'reaction', 'colors', 'count', 'mathclick', 'odd', 'simon', 'order', 'duo', 'duel', 'whatsgone', 'places', 'recall', 'clicktype', 'keys', 'sentences', 'dictation', 'tower', 'plants'];
 const rooms = new Map();
@@ -55,6 +60,8 @@ function cleanSettings(s, prev) {
     botStart: Math.round(clamp(s.botStart ?? prev.botStart ?? 10, 0, 100)),
     botGain: Math.round(clamp(+s.botGain || prev.botGain || 5, 1, 20)),
     memTime: [1, 1.5, 2, 3].includes(+s.memTime) ? +s.memTime : (prev.memTime || 2),
+    plantTeams: ['off', '2', '3', '4'].includes(String(s.plantTeams)) ? String(s.plantTeams) : (prev.plantTeams || 'off'),
+    hints: ['on', 'off'].includes(s.hints) ? s.hints : (prev.hints || 'on'),
     errPen: Math.round(clamp(s.errPen ?? prev.errPen ?? 2, 0, 50)),
     teams: clamp(s.teams || prev.teams || 2, 2, 4),
     bossHp: clamp(s.bossHp || prev.bossHp || 120, 20, 1000),
@@ -111,8 +118,29 @@ const okPlant = v => PLANTS.includes(v) ? v : 'pea';
 const okSkin = v => Number.isInteger(+v) && +v >= 0 && +v < 36 && v !== null && v !== '' ? +v : null;
 const skinPrice = i => i < 8 ? 0 : i < 18 ? 40 : i < 28 ? 80 : 150;
 const wallet = name => { const e = stats[skey(name)]; return { coins: (e && e.coins) || 0, skins: (e && e.skins) || [] }; };
+// журнал уроков: каждый раунд записывается (кто, сколько очков, ошибок, скорость, какие буквы давались хуже всего)
+const LESSONS_FILE = path.join(__dirname, 'lessons.json');
+let lessons = [];
+try { lessons = JSON.parse(fs.readFileSync(LESSONS_FILE, 'utf8')) || []; if (!Array.isArray(lessons)) lessons = []; } catch { lessons = []; }
+let lessonTimer = null;
+function saveLessons() {
+  clearTimeout(lessonTimer);
+  lessonTimer = setTimeout(() => fs.writeFile(LESSONS_FILE, JSON.stringify(lessons), () => { }), 400);
+}
+function logRound(room) {
+  if (room.solo) return;
+  const ps = [...room.players.values()].filter(p => !p.god && !p.bot);
+  if (!ps.length) return;
+  lessons.push({
+    t: Date.now(), room: room.code, mode: room.settings.mode, lang: room.settings.lang, diff: room.settings.diff, secs: room.settings.duration,
+    players: ps.map(p => ({ name: p.name, place: p.place || 0, score: Math.round(roundScore(room, p) || 0), wpm: p.wpm || 0, acc: p.acc, err: p.err || 0, penalty: p.penalty || 0, miss: p.miss || {} }))
+  });
+  if (lessons.length > 400) lessons.splice(0, lessons.length - 400);
+  saveLessons();
+}
 function recordStats(room) {
   const mode = room.settings.mode;
+  logRound(room);
   for (const p of room.players.values()) {
     let sc = Math.round(roundScore(room, p) || 0);
     if (['race', 'team', 'boss', 'duo'].includes(mode)) sc -= p.penalty || 0;
@@ -133,6 +161,22 @@ function recordStats(room) {
   }
   saveStats();
 }
+// резервные копии рейтинга и журнала: при запуске и раз в сутки, хранится 14 последних
+const BACKUP_DIR = path.join(__dirname, 'backups');
+function makeBackup(force) {
+  try {
+    fs.mkdirSync(BACKUP_DIR, { recursive: true });
+    const day = new Date().toISOString().slice(0, 10), name = 'backup-' + day + '.json', file = path.join(BACKUP_DIR, name);
+    if (!force && fs.existsSync(file)) return null;
+    fs.writeFileSync(file, JSON.stringify({ at: Date.now(), stats, lessons }));
+    const all = fs.readdirSync(BACKUP_DIR).filter(f => /^backup-.*\.json$/.test(f)).sort();
+    for (const old of all.slice(0, Math.max(0, all.length - 14))) fs.unlink(path.join(BACKUP_DIR, old), () => { });
+    return name;
+  } catch (e) { logError('backup', e); return null; }
+}
+setTimeout(() => makeBackup(false), 3000);
+setInterval(() => makeBackup(false), 6 * 3600e3);
+
 function badges(e) {
   const h = e.history || [], plays = Object.values(e.games).reduce((a, g) => a + g.plays, 0), out = [];
   if (plays >= 10) out.push('b10');
@@ -236,11 +280,16 @@ function startRound(room) {
   bots.setup(room);
   let i = 0;
   for (const p of room.players.values()) {
-    Object.assign(p, { progress: 0, score: 0, wpm: 0, acc: 100, finished: false, finishAt: 0, dead: false, lives: 5, place: 0, gain: 0, record: false, miss: {}, tw: null, coinsWon: 0, err: 0, penalty: 0, idx: i++ });
+    Object.assign(p, { progress: 0, score: 0, wpm: 0, acc: 100, finished: false, finishAt: 0, dead: false, lives: 5, place: 0, gain: 0, record: false, miss: {}, tw: null, coinsWon: 0, err: 0, penalty: 0, pe: 0, ps: 0, idx: i++ });
   }
   room.teamFin = {}; room.teamPlace = {};
   room.teamCount = Math.min(s.teams, Math.max(1, room.players.size));
   if (s.mode === 'team') shuffle([...room.players.values()]).forEach((p, i) => { p.team = i % room.teamCount; });
+  if (s.mode === 'plants') {
+    const n = s.plantTeams === 'off' ? 1 : Math.min(+s.plantTeams, Math.max(1, [...room.players.values()].filter(p => !p.god).length));
+    room.teamCount = n;
+    shuffle([...room.players.values()].filter(p => !p.god)).forEach((p, i) => { p.team = s.plantTeams === 'off' ? 0 : i % n; });
+  }
   if (s.mode === 'tower' && s.towerTeams === 'on') shuffle([...room.players.values()].filter(p => !p.god)).forEach((p, i) => { p.team = i % 2; });
   room.pairs = PAIR_MODES.includes(s.mode) ? makePairs(room) : null;
   room.planAt = 0;
@@ -297,10 +346,20 @@ function endRound(room) {
     for (const p of order) sums[p.team ? 1 : 0] += p.score;
     room.result = { teams: sums, winner: sums[0] === sums[1] ? -1 : sums[0] > sums[1] ? 0 : 1 };
   }
+  // «Растения» командой: место зависит от суммы очков команды
+  let teamRank = null;
+  if (room.settings.mode === 'plants' && room.settings.plantTeams !== 'off') {
+    const sums = {};
+    for (const p of order) sums[p.team || 0] = (sums[p.team || 0] || 0) + p.score;
+    const ranking = Object.keys(sums).sort((a, b) => sums[b] - sums[a]);
+    teamRank = {}; ranking.forEach((tm, i) => { teamRank[tm] = i + 1; });
+    room.result = { plantTeams: sums };
+  }
   order.forEach((p, i) => {
-    p.place = i + 1;
+    const rank = teamRank ? teamRank[p.team || 0] : i + 1;
+    p.place = rank;
     const played = p.progress > 0 || p.score > 0;
-    p.gain = played ? (table[i] || 1) + (bossWin ? 5 : 0) : 0;
+    p.gain = played ? (table[rank - 1] || 1) + (bossWin ? 5 : 0) : 0;
     p.total += p.gain;
   });
   recordStats(room);
@@ -317,7 +376,7 @@ function snapshot(room) {
   const ps = [...room.players.values()].map(p => ({
     id: p.id, name: p.name, emoji: p.emoji, progress: p.progress, score: p.score, wpm: p.wpm, acc: p.acc,
     finished: p.finished, finishAt: p.finishAt, dead: p.dead, lives: p.lives, place: p.place, gain: p.gain, total: p.total, idx: p.idx || 0, team: p.team || 0,
-    plant: p.plant || 'pea', lives: p.lives, kills: p.tw ? p.tw.kills : 0, god: !!p.god, bot: p.bot || undefined, iq: p.iq, skin: p.god ? 36 : (p.skin ?? null), record: !!p.record, sum: sumFor(p.name), best: bestFor(p.name, room.settings.mode), coinsWon: p.coinsWon || 0, err: p.err || 0, penalty: p.penalty || 0, ...wallet(p.name)
+    plant: p.plant || 'pea', lives: p.lives, helper: !!p.helper, pe: p.pe || 0, ps: p.ps || 0, kills: p.tw ? p.tw.kills : 0, god: !!p.god, bot: p.bot || undefined, iq: p.iq, skin: p.god ? 36 : (p.skin ?? null), record: !!p.record, sum: sumFor(p.name), best: bestFor(p.name, room.settings.mode), coinsWon: p.coinsWon || 0, err: p.err || 0, penalty: p.penalty || 0, ...wallet(p.name)
   }));
   return {
     code: room.code, settings: room.settings, state: room.state, round: room.round,
@@ -504,7 +563,7 @@ async function handle(req, res) {
       }
       return send(res, 200, { ok: true, coins: e.coins || 0, skins: e.skins });
     }
-    if (p === '/api/login') return send(res, isAdmin ? 200 : 401, { ok: isAdmin });
+    if (p === '/api/login') return send(res, isAdmin ? 200 : 401, { ok: isAdmin, defaultPin: isAdmin && pinIsDefault() });
 
     if (p === '/api/join') {
       if (!room) return send(res, 404, { error: 'Комната с таким кодом не найдена' });
@@ -548,6 +607,8 @@ async function handle(req, res) {
       }
       pl.wpm = clamp(b.wpm, 0, 400); pl.acc = clamp(b.acc, 0, 100);
       if (b.err !== undefined) pl.err = Math.round(clamp(b.err, 0, 9999));
+      if (b.pe !== undefined) pl.pe = Math.round(clamp(b.pe, 0, 1e6));
+      if (b.ps !== undefined) pl.ps = Math.round(clamp(b.ps, 0, 1e6));
       if (b.miss && typeof b.miss === 'object') pl.miss = Object.fromEntries(Object.entries(b.miss).filter(([k]) => k.length === 1 && k !== ' ').slice(0, 60).map(([k, v]) => [k, clamp(v, 0, 999)]));
       room.dirty = true;
       const all = [...room.players.values()].filter(x => !x.god);      // учитель играет, но раунд не ждёт его
@@ -561,9 +622,35 @@ async function handle(req, res) {
       return send(res, 200, { ok: true });
     }
 
+    // помощник (ученик, которого выбрал учитель) может запускать, ставить на паузу и останавливать игру
+    if (p === '/api/hcmd') {
+      const hp = room && room.players.get(b.id);
+      if (!hp || !hp.helper) return send(res, 403, { error: 'Нет прав помощника' });
+      if (b.cmd === 'start') {
+        if (room.state === 'playing') return send(res, 400, { error: 'Игра уже идёт' });
+        startRound(room);
+      } else if (b.cmd === 'stop') { room.plan = null; room.planAt = 0; endRound(room); }
+      else if (b.cmd === 'pause' && room.state === 'playing') {
+        const now = Date.now();
+        if (!room.paused) { room.paused = true; room.pausedAt = now; } else { const d = now - room.pausedAt; room.startAt += d; room.endAt += d; room.paused = false; }
+        room.dirty = true;
+      }
+      return send(res, 200, { ok: true });
+    }
+
     // --- только для учителя ---
     if (!isAdmin) return send(res, 401, { error: 'Неверный PIN-код' });
 
+    if (p === '/api/setpin') {
+      const np = String(b.pin || '').trim();
+      if (!/^[A-Za-z0-9]{4,16}$/.test(np)) return send(res, 400, { error: 'PIN: от 4 до 16 букв или цифр' });
+      config.pin = np; PIN = np;
+      try { fs.writeFileSync(CONFIG_FILE, JSON.stringify(config)); } catch (e) { logError('config', e); }
+      return send(res, 200, { ok: true });
+    }
+    if (p === '/api/backup') { const f = makeBackup(true); return send(res, 200, { ok: !!f, file: f }); }
+    if (p === '/api/lessons') return send(res, 200, { lessons, defaultPin: pinIsDefault() });
+    if (p === '/api/lessons/clear') { lessons.length = 0; saveLessons(); return send(res, 200, { ok: true }); }
     if (p === '/api/stats/reset') { stats = Object.create(null); saveStats(); return send(res, 200, { ok: true }); }
     if (p === '/api/stats/remove') { delete stats[skey(b.name || '')]; saveStats(); return send(res, 200, { ok: true }); }
     if (p === '/api/stats/report') {
@@ -590,6 +677,11 @@ async function handle(req, res) {
       if (room.state === 'playing') return send(res, 400, { error: 'Игра уже идёт' });
       if (!room.players.size && !(room.settings.mode === 'tower' && room.settings.bots)) return send(res, 400, { error: 'Пока нет игроков' });
       startRound(room); return send(res, 200, { ok: true });
+    }
+    if (p === '/api/helper') {
+      const hp = room.players.get(b.id);
+      if (hp && !hp.god && !hp.bot) { hp.helper = !hp.helper; room.dirty = true; }
+      return send(res, 200, { ok: !!hp });
     }
     if (p === '/api/pick') {
       const all = [...room.players.values()].filter(q => !q.god);
@@ -662,7 +754,7 @@ server.on('error', e => {
 });
 server.on('listening', () => {
   console.log('\n  ⌨️  TYPING ARENA запущена!\n');
-  console.log('  Учитель (админ):  http://localhost:' + port + '/admin     PIN: ' + PIN);
+  console.log('  Учитель (админ):  http://localhost:' + port + '/admin     PIN: ' + (pinIsDefault() ? PIN + '  (стандартный: смените его в панели учителя)' : '(ваш)'));
   for (const ip of lanIPs()) console.log('  Ученики заходят:  http://' + ip + ':' + port);
   console.log('\n  (все должны быть в одной Wi-Fi сети). Остановить: Ctrl+C\n');
   if (process.env.OPEN_BROWSER) require('child_process').spawn('cmd', ['/c', 'start', '', 'http://localhost:' + port + '/admin'], { stdio: 'ignore', windowsHide: true }).on('error', () => { });

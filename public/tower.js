@@ -13,7 +13,9 @@ Object.assign(T.ru, {
   twShopSkins: 'Костюмы персонажей', twAllFree: 'Все бесплатные', twForCoins: 'Покупаются за монеты', twTeamsOn: 'Командная башня (красные против синих)', twBossOn: 'Босс на вершине', twYes: 'Да', twNo: 'Нет', twBoss: '🐲 ДРАКОН', twBossDead: '🐲 Дракон повержен! +30 монет участникам', twRed: '🔴 Красные', twBlue: '🔵 Синие', twRecord: '👻 Твой рекорд', twBeaten: '👻 Ты побил свой рекорд!', twCoins: 'Монеты', twNeed: 'Не хватает монет', twGod: '👑 Режим учителя: VIP-броня · всё оружие · тройной прыжок · 1-5 силы стихии', pw_lightning: '⚡ Молния', pw_tornado: '🌪️ Торнадо', pw_thunder: '⛈️ Гроза', pw_ice: '🧊 Лёд', pw_storm: '💨 Шторм', pwCalls: 'призывает', twFly: '🕊️ Летать', twFlyOn: '🕊️ Полёт: W вверх · S вниз · V приземлиться', twGive: '🎁 Подарить', twHere: '📍 Положить здесь (G)', twEnergyGift: '⚡ Энергия +500', twMedGift: '❤️ Аптечка', twAll: 'Всем ученикам', twArmorGift: '🛡️ Броня', twAmmoGift: '📦 Патроны', twGift: '🎁 Подарок от учителя', twGiven: 'Отдано', twArt: '💥 Артиллерия', twAir: '✈️ Авиация', twNuke: '☢️ Ядерная бомба', twArtCall: 'вызывает артиллерию!', twAirCall: 'вызывает авиацию!', twNukeCall: '☢️ ЯДЕРНАЯ БОМБА! Укройся!', twNukeGot: '☢️ Ты лидер: ядерная бомба твоя! (клавиша N)', twNukeHit: '☢️ Тебя отбросило на {n} м вниз', twNukeOn: '☢️ Супероружие: ядерная бомба', twNukeYes: 'Включено', twNukeNo: 'Выключено', twNukeAt: 'Даётся лидеру, когда он поднялся на (% высоты)', twNukeR: 'Радиус действия вверх и вниз (м)', twNukeDrop: 'На сколько метров сбрасывает', twNukeN: 'Сколько раз можно вызвать', twGotStrike: '🎖️ Поддержка доступна: Z артиллерия, X авиация',
   dmgS: 'Урон', rateS: 'Скорострельность', ammoS: 'Патроны',
   twH: 'Высота', twEnergy: 'Энергия', twAsk: '🧮 Решить примеры (R)', twShop: '🛒 Оружие', twAva: '🙂 Аватар', twClose: '▶ Играть дальше', twRight: 'Верно! +', twWrong: 'Неверно, попробуй ещё', twLock: '❌ Неверно, энергии нет.', twAnswer: 'Правильно:', twWait: 'Подожди {n} с',
-  twNoE: 'Нет энергии! Реши примеры 🧮', twSaved: '💾 Сохранено', twDied: '💥 Ты вернулся на сохранение', twFell: '⬇️ Упал! Возврат на сохранение', twTop: '🏁 ВЕРШИНА!', twKillBoss: '🐲 Победи дракона, чтобы закончить игру!', twAllW: 'Всё оружие (B)', twFrom10: '🔒 Оружие можно брать с 10 м', twNoW: 'Найди оружие или купи в магазине', twUnlocked: '🔓 10 м! Теперь можно брать оружие', twDragonLv: '🐲 Сила дракона', twDr_easy: 'Лёгкий', twDr_medium: 'Средний', twDr_hard: 'Жёсткий', twDr_hell: 'Очень жёсткий 🔥', twBuy: 'Купить', twBought: 'Взял', twGot: 'Найдено', twHeal: '❤️ Аптечка', twKilled: 'победил', twHint: 'A D бег · W W двойной прыжок · стена: прыгай от неё · мышь огонь · Q E оружие · R примеры'
+  twNoE: 'Нет энергии! Реши примеры 🧮', twSaved: '💾 Сохранено', twDied: '💥 Ты вернулся на сохранение', twFell: '⬇️ Упал! Возврат на сохранение', twTop: '🏁 ВЕРШИНА!', twKillBoss: '🐲 Победи дракона, чтобы закончить игру!', twAllW: 'Всё оружие (B)',
+  q_monsters: 'Победи монстров', q_meds: 'Найди аптечки', q_weapons: 'Найди оружие', q_sums: 'Реши примеры верно', q_height: 'Поднимись выше на {n} м', q_kills: 'Победи игроков', q_done: '✅ Задание выполнено!', q_reward: 'Награда', q_title: 'Задания',
+  qr_energy: '+300 ⚡', qr_armor: '🛡️ броня', qr_heal: '❤ полное здоровье', twFrom10: '🔒 Оружие можно брать с 10 м', twNoW: 'Найди оружие или купи в магазине', twUnlocked: '🔓 10 м! Теперь можно брать оружие', twDragonLv: '🐲 Сила дракона', twDr_easy: 'Лёгкий', twDr_medium: 'Средний', twDr_hard: 'Жёсткий', twDr_hell: 'Очень жёсткий 🔥', twBuy: 'Купить', twBought: 'Взял', twGot: 'Найдено', twHeal: '❤️ Аптечка', twKilled: 'победил', twHint: 'A D бег · W W двойной прыжок · стена: прыгай от неё · мышь огонь · Q E оружие · R примеры'
 });
 Object.assign(T.en, {
   tower_n: 'Tower', tower_d: 'Jump up the platforms! Solve a sum to get energy. Weapons, weather, checkpoints.', cat_arcade: 'Adventures',
@@ -27,7 +29,9 @@ Object.assign(T.en, {
   twShopSkins: 'Character costumes', twAllFree: 'All free', twForCoins: 'Bought with coins', twTeamsOn: 'Team tower (red vs blue)', twBossOn: 'Boss at the top', twYes: 'Yes', twNo: 'No', twBoss: '🐲 DRAGON', twBossDead: '🐲 The dragon is beaten! +30 coins for fighters', twRed: '🔴 Red', twBlue: '🔵 Blue', twRecord: '👻 Your record', twBeaten: '👻 You beat your record!', twCoins: 'Coins', twNeed: 'Not enough coins', twGod: '👑 Teacher mode: VIP armor · all weapons · triple jump · 1-5 powers', pw_lightning: '⚡ Lightning', pw_tornado: '🌪️ Tornado', pw_thunder: '⛈️ Thunderstorm', pw_ice: '🧊 Ice', pw_storm: '💨 Storm', pwCalls: 'summons', twFly: '🕊️ Fly', twFlyOn: '🕊️ Flying: W up · S down · V to land', twGive: '🎁 Give', twHere: '📍 Drop it here (G)', twEnergyGift: '⚡ Energy +500', twMedGift: '❤️ Medkit', twAll: 'All students', twArmorGift: '🛡️ Armor', twAmmoGift: '📦 Ammo', twGift: '🎁 A gift from the teacher', twGiven: 'Given', twArt: '💥 Artillery', twAir: '✈️ Air strike', twNuke: '☢️ Nuke', twArtCall: 'calls artillery!', twAirCall: 'calls an air strike!', twNukeCall: '☢️ NUCLEAR BOMB! Take cover!', twNukeGot: '☢️ You lead: the nuke is yours! (key N)', twNukeHit: '☢️ Blown {n} m down', twNukeOn: '☢️ Super weapon: nuclear bomb', twNukeYes: 'On', twNukeNo: 'Off', twNukeAt: 'Given to the leader on reaching (% of height)', twNukeR: 'Radius up and down (m)', twNukeDrop: 'How many metres it throws down', twNukeN: 'How many times it can be called', twGotStrike: '🎖️ Support ready: Z artillery, X air strike',
   dmgS: 'Damage', rateS: 'Fire rate', ammoS: 'Ammo',
   twH: 'Height', twEnergy: 'Energy', twAsk: '🧮 Solve sums (R)', twShop: '🛒 Weapons', twAva: '🙂 Avatar', twClose: '▶ Keep playing', twRight: 'Correct! +', twWrong: 'Wrong, try again', twLock: '❌ Wrong, no energy.', twAnswer: 'The answer was:', twWait: 'Wait {n} s',
-  twNoE: 'No energy! Solve sums 🧮', twSaved: '💾 Saved', twDied: '💥 Back to the checkpoint', twFell: '⬇️ You fell! Back to checkpoint', twTop: '🏁 THE TOP!', twKillBoss: '🐲 Beat the dragon to finish the game!', twAllW: 'All weapons (B)', twFrom10: '🔒 Weapons unlock at 10 m', twNoW: 'Find a weapon or buy one in the shop', twUnlocked: '🔓 10 m! You can take weapons now', twDragonLv: '🐲 Dragon strength', twDr_easy: 'Easy', twDr_medium: 'Medium', twDr_hard: 'Hard', twDr_hell: 'Very hard 🔥', twBuy: 'Buy', twBought: 'Got', twGot: 'Found', twHeal: '❤️ Medkit', twKilled: 'beat', twHint: 'A D run · W W double jump · jump off walls · mouse fire · Q E weapon · R sums'
+  twNoE: 'No energy! Solve sums 🧮', twSaved: '💾 Saved', twDied: '💥 Back to the checkpoint', twFell: '⬇️ You fell! Back to checkpoint', twTop: '🏁 THE TOP!', twKillBoss: '🐲 Beat the dragon to finish the game!', twAllW: 'All weapons (B)',
+  q_monsters: 'Defeat monsters', q_meds: 'Find medkits', q_weapons: 'Find weapons', q_sums: 'Solve sums correctly', q_height: 'Climb {n} m higher', q_kills: 'Defeat players', q_done: '✅ Quest complete!', q_reward: 'Reward', q_title: 'Quests',
+  qr_energy: '+300 ⚡', qr_armor: '🛡️ armor', qr_heal: '❤ full health', twFrom10: '🔒 Weapons unlock at 10 m', twNoW: 'Find a weapon or buy one in the shop', twUnlocked: '🔓 10 m! You can take weapons now', twDragonLv: '🐲 Dragon strength', twDr_easy: 'Easy', twDr_medium: 'Medium', twDr_hard: 'Hard', twDr_hell: 'Very hard 🔥', twBuy: 'Buy', twBought: 'Got', twGot: 'Found', twHeal: '❤️ Medkit', twKilled: 'beat', twHint: 'A D run · W W double jump · jump off walls · mouse fire · Q E weapon · R sums'
 });
 Object.assign(T.uz, {
   tower_n: 'Minora', tower_d: "Platformalardan tepaga sakra! Misol yech — energiya ol. Qurollar, ob-havo, saqlash.", cat_arcade: 'Sarguzashtlar',
@@ -41,7 +45,9 @@ Object.assign(T.uz, {
   twShopSkins: 'Qahramon kostyumlari', twAllFree: 'Hammasi bepul', twForCoins: 'Tangaga sotib olinadi', twTeamsOn: "Jamoaviy minora (qizillar va ko'klar)", twBossOn: "Cho'qqida boss", twYes: 'Ha', twNo: "Yo'q", twBoss: '🐲 AJDAR', twBossDead: "🐲 Ajdar yengildi! Qatnashchilarga +30 tanga", twRed: '🔴 Qizillar', twBlue: "🔵 Ko'klar", twRecord: '👻 Sening rekording', twBeaten: "👻 Rekordingni yangilading!", twCoins: 'Tangalar', twNeed: 'Tanga yetmaydi', twGod: "👑 O'qituvchi rejimi: VIP zirh · barcha qurollar · uch marta sakrash · 1-5 tabiat kuchlari", pw_lightning: '⚡ Chaqmoq', pw_tornado: '🌪️ Tornado', pw_thunder: '⛈️ Momaqaldiroq', pw_ice: '🧊 Muz', pw_storm: "💨 Bo'ron", pwCalls: 'chaqirdi:', twFly: '🕊️ Uchish', twFlyOn: '🕊️ Uchish: W tepaga · S pastga · V qo\'nish', twGive: '🎁 Berish', twHere: "📍 Shu yerga qo'yish (G)", twEnergyGift: '⚡ Energiya +500', twMedGift: '❤️ Dori qutisi', twAll: "Barcha o'quvchilarga", twArmorGift: '🛡️ Zirh', twAmmoGift: "📦 O'qlar", twGift: "🎁 O'qituvchidan sovg'a", twGiven: 'Berildi', twArt: '💥 Artilleriya', twAir: '✈️ Aviatsiya', twNuke: '☢️ Yadro bombasi', twArtCall: 'artilleriya chaqirdi!', twAirCall: 'aviatsiya chaqirdi!', twNukeCall: "☢️ YADRO BOMBASI! Yashirin!", twNukeGot: "☢️ Sen yetakchisan: yadro bombasi seniki! (N tugmasi)", twNukeHit: "☢️ {n} m pastga uloqtirildi", twNukeOn: "☢️ Super qurol: yadro bombasi", twNukeYes: "Yoqilgan", twNukeNo: "O'chirilgan", twNukeAt: "Yetakchiga beriladi (balandlikning %)", twNukeR: "Ta'sir radiusi yuqoriga va pastga (m)", twNukeDrop: "Necha metr pastga uloqtiradi", twNukeN: "Necha marta chaqirish mumkin", twGotStrike: "🎖️ Yordam tayyor: Z artilleriya, X aviatsiya",
   dmgS: 'Zarba', rateS: 'Tezlik', ammoS: "O'qlar",
   twH: 'Balandlik', twEnergy: 'Energiya', twAsk: '🧮 Misol yechish (R)', twShop: '🛒 Qurollar', twAva: '🙂 Avatar', twClose: "▶ Davom etish", twRight: "To'g'ri! +", twWrong: "Noto'g'ri, yana urin", twLock: "❌ Noto'g'ri, energiya yo'q.", twAnswer: "To'g'ri javob:", twWait: '{n} s kuting',
-  twNoE: "Energiya yo'q! Misol yech 🧮", twSaved: '💾 Saqlandi', twDied: '💥 Saqlash nuqtasiga qaytding', twFell: "⬇️ Yiqilding! Saqlash nuqtasiga", twTop: "🏁 CHO'QQI!", twKillBoss: "🐲 O'yinni tugatish uchun ajdarni yeng!", twAllW: 'Barcha qurollar (B)', twFrom10: '🔒 Qurol 10 m dan olinadi', twNoW: "Qurol toping yoki do'kondan oling", twUnlocked: '🔓 10 m! Endi qurol olsa bo\'ladi', twDragonLv: '🐲 Ajdar kuchi', twDr_easy: 'Oson', twDr_medium: "O'rtacha", twDr_hard: 'Qattiq', twDr_hell: 'Juda qattiq 🔥', twBuy: 'Olish', twBought: 'Olindi', twGot: 'Topildi', twHeal: '❤️ Dori qutisi', twKilled: "yengdi", twHint: "A D yugurish · W W qo'sh sakrash · devordan sakra · sichqoncha o'q · Q E qurol · R misol"
+  twNoE: "Energiya yo'q! Misol yech 🧮", twSaved: '💾 Saqlandi', twDied: '💥 Saqlash nuqtasiga qaytding', twFell: "⬇️ Yiqilding! Saqlash nuqtasiga", twTop: "🏁 CHO'QQI!", twKillBoss: "🐲 O'yinni tugatish uchun ajdarni yeng!", twAllW: 'Barcha qurollar (B)',
+  q_monsters: 'Maxluqlarni yeng', q_meds: 'Dori qutilarini toping', q_weapons: 'Qurol toping', q_sums: "Misollarni to'g'ri yeching", q_height: "{n} m balandroqqa chiqing", q_kills: "O'yinchilarni yeng", q_done: '✅ Topshiriq bajarildi!', q_reward: 'Mukofot', q_title: 'Topshiriqlar',
+  qr_energy: '+300 ⚡', qr_armor: '🛡️ zirh', qr_heal: "❤ to'liq sog'liq", twFrom10: '🔒 Qurol 10 m dan olinadi', twNoW: "Qurol toping yoki do'kondan oling", twUnlocked: '🔓 10 m! Endi qurol olsa bo\'ladi', twDragonLv: '🐲 Ajdar kuchi', twDr_easy: 'Oson', twDr_medium: "O'rtacha", twDr_hard: 'Qattiq', twDr_hell: 'Juda qattiq 🔥', twBuy: 'Olish', twBought: 'Olindi', twGot: 'Topildi', twHeal: '❤️ Dori qutisi', twKilled: "yengdi", twHint: "A D yugurish · W W qo'sh sakrash · devordan sakra · sichqoncha o'q · Q E qurol · R misol"
 });
 MODE_ICO.tower = '🗼';
 MODE_KEYS.push('tower');
@@ -490,6 +496,30 @@ Engines.tower = () => {
   let msg = '', msgUntil = 0, feed = [], parts = [], reachedTop = false, finishSent = false, finishNow = false;
   const say = (text, ms) => { msg = text; msgUntil = time + (ms || 2200); };
   let flying = false, gift = null, drops = [];
+  // задания: три сразу, после выполнения приходит новое; награда — энергия, броня или здоровье
+  const QDEF = [['monsters', 3], ['meds', 2], ['weapons', 2], ['sums', 4], ['height', 40], ['kills', 1]];
+  const qr = mulberry((S.content.seed | 0) + (mineRow.idx || 0) * 131);
+  let quests = [], qDone = 0, qFlash = 0;
+  const newQuest = () => {
+    const have = new Set(quests.map(q => q.k)), pool = QDEF.filter(d => !have.has(d[0]) && (d[0] !== 'kills' || cfg.pvp !== 'off'));
+    const d = pool[(qr() * pool.length) | 0]; if (!d) return;
+    const n = d[0] === 'height' ? Math.min(60, d[1] + qDone * 5) : d[1] + (d[0] === 'kills' ? 0 : Math.floor(qDone / 3));
+    quests.push({ k: d[0], n, have: 0, base: d[0] === 'height' ? best : 0, rw: ['energy', 'armor', 'heal'][(qr() * 3) | 0] });
+  };
+  function quest(kind, add) {
+    if (god) return;
+    for (const q of quests) {
+      if (q.k !== kind) continue;
+      q.have = kind === 'height' ? Math.max(0, add - q.base) : q.have + add;
+      if (q.have >= q.n) {
+        quests = quests.filter(x => x !== q); qDone++; qFlash = time + 2500;
+        if (q.rw === 'energy') energy += 300; else if (q.rw === 'armor') { armor = 3; armorNew = true; } else { hp = 100; heal += 100; }
+        say(`${t('q_done')} ${t('qr_' + q.rw)}`, 2600); sfx('save'); newQuest();
+      }
+    }
+  }
+  const qText = q => q.k === 'height' ? t('q_height', { n: q.n }) : t('q_' + q.k);
+  for (let i = 0; i < 3; i++) newQuest();
   let forced = null, tornado = null, bolts = [], power = null;      // то, что вызвал учитель
   const zone = () => (forced && forced.until > time) ? forced.weather : plan[Math.min(plan.length - 1, Math.max(0, p.y / PXM / 250 | 0))];
   const physZone = () => (typeof god !== 'undefined' && god ? 'calm' : zone());     // для движения; картинка погоды остаётся
@@ -599,7 +629,7 @@ Engines.tower = () => {
   };
   function hurtMonster(m, dmg) {
     m.hp -= dmg;
-    if (m.hp <= 0 && !m.back) { m.back = time + 20000; energy += 80; say('👾 +80 ' + t('twEnergy'), 1200); burst(m.x, m.y + 12, '#b66bff', 14); }
+    if (m.hp <= 0 && !m.back) { m.back = time + 20000; energy += 80; quest('monsters', 1); say('👾 +80 ' + t('twEnergy'), 1200); burst(m.x, m.y + 12, '#b66bff', 14); }
   }
   function hitThings(b, radius, dir) {
     for (const m of lv.monsters) if (!m.back && !b.hit.has(m) && Math.hypot(m.x - b.x, m.y + 14 - b.y) < radius + 14) { b.hit.add(m); hurtMonster(m, b.w.dmg); }
@@ -723,7 +753,7 @@ Engines.tower = () => {
     // упал ниже последнего сохранения
     if (!god && cp.m && p.y < cp.y - 360) respawn(t('twFell'));
     const m = Math.min(H, Math.floor(p.y / PXM + .01));
-    if (p.ground && m > best) best = m;
+    if (p.ground && m > best) { best = m; quest('height', best); }
     if (record > 20 && best > record && !beaten) { beaten = true; say(t('twBeaten'), 3500); sfx('save'); }
     if (best >= H && !reachedTop) { reachedTop = true; say(bossAlive() ? t('twKillBoss') : t('twTop'), 6000); confetti(); }
     if (god && !bossOn && !flying && p.ground && p.on && p.on.top && !finishSent) { finishSent = true; finishNow = true; say(t('twTop'), 6000); confetti(); }   // учитель дошёл до флага
@@ -808,7 +838,7 @@ Engines.tower = () => {
         const gun = BY[cur].melee ? (WEAPONS.find(w => !w.melee && inv[w.id] !== undefined) || {}).id : cur;
         if (q.kind === 'ammo' && !gun) continue;
         q.back = time + 30000; sfx('pickup');
-        if (q.kind === 'med') { hp = Math.min(100, hp + 50); heal += 50; say(t('twHeal')); }
+        if (q.kind === 'med') { hp = Math.min(100, hp + 50); heal += 50; say(t('twHeal')); quest('meds', 1); }
         else if (q.kind === 'armor') { q.back = time + 25000; armor = 3; armorNew = true; say(t('twArmor'), 1600); sfx('armor'); }
         else if (q.kind === 'ammo') { q.back = time + 15000; inv[gun] = (inv[gun] || 0) + AMMO; if (BY[cur].melee) cur = gun; drawBar(); say(t('twAmmo') + ' ' + wname(BY[gun]), 1400); sfx('reload'); }
       }
@@ -1085,7 +1115,7 @@ Engines.tower = () => {
       const r = await api('/api/tower', body);
       if (r.ok) {
         if (r.me.hp < hp) sfx('hurt'); else if (r.me.armor < armor && time - armorAt > 400) sfx('clang');
-        hp = r.me.hp; kills = r.me.kills; if (!armorNew) armor = r.me.armor;
+        hp = r.me.hp; if (r.me.kills > kills) quest('kills', r.me.kills - kills); kills = r.me.kills; if (!armorNew) armor = r.me.armor;
         if (deaths !== null && r.me.deaths > deaths) respawn(t('twDied'));
         deaths = r.me.deaths;
         if (!god && r.me.strikes > strikes) say(t('twGotStrike'), 3000);
@@ -1096,7 +1126,7 @@ Engines.tower = () => {
         for (const e of r.events || []) addSupport(e);
         drops = r.drops || [];
         taken = new Set(r.taken || []);
-        for (const n of r.me.won || []) { const w = BY[(lv.crates[n] || {}).kind]; if (w) { give(w); sfx('pickup'); say(`${t('twGot')}: ${wname(w)}`); } }
+        for (const n of r.me.won || []) { const w = BY[(lv.crates[n] || {}).kind]; if (w) { quest('weapons', 1); give(w); sfx('pickup'); say(`${t('twGot')}: ${wname(w)}`); } }
         for (const g of r.me.gifts || []) receiveGift(g);
         for (const k of r.me.kb.filter(k => k.drop)) dropDown(k.drop);
         for (const k of r.me.kb.filter(k => !k.drop)) { p.vx += k.vx; p.vy = Math.max(p.vy, k.vy); p.ground = false; if (k.eff === 'ice') p.slow = time + 3000; burst(p.x, p.y + 20, k.eff === 'fire' ? '#ff6b1f' : '#ff3b3b', 6); }
@@ -1386,6 +1416,16 @@ Engines.tower = () => {
     // погода
     drawWeather(wz);
     // панель
+    if (!god && quests.length) {                                    // задания под счётчиками
+      const qh = 22 + quests.length * 20;
+      panel(12, 82, 232, qh); c.textAlign = 'left'; c.font = 'bold 12px Segoe UI'; c.fillStyle = '#ffd23f'; c.fillText(`🎯 ${t('q_title')} · ${qDone}`, 22, 98);
+      quests.forEach((q, i) => {
+        const y = 118 + i * 20, f = Math.min(1, q.have / q.n);
+        c.font = 'bold 12px Segoe UI'; c.fillStyle = '#fff'; c.fillText(qText(q), 22, y);
+        c.textAlign = 'right'; c.fillStyle = '#9dffb0'; c.fillText(`${Math.min(q.have, q.n)}/${q.n}`, 236, y); c.textAlign = 'left';
+        c.fillStyle = 'rgba(255,255,255,.2)'; c.fillRect(22, y + 4, 208, 3); c.fillStyle = '#ffd23f'; c.fillRect(22, y + 4, 208 * f, 3);
+      });
+    }
     panel(12, 10, 190, 66);
     text(`${t('twH')}: ${Math.max(0, Math.floor(p.y / PXM))} / ${H} м`, 22, 32); text(`❤️ ${Math.max(0, Math.ceil(hp))}`, 22, 52); text(`🛡️ ${armor}`, 80, 52); text(`⚔️ ${kills}`, 138, 52); text(`💾 ${cp.m} м`, 22, 71);
     panel(WIDTH - 202, 10, 190, 58);
@@ -1586,7 +1626,7 @@ Engines.tower = () => {
   }
   function reply(v) {
     if (Date.now() < lockUntil) return;
-    if (v === answer) { const gain = cfg.gain || 150; energy += gain; wrongRow = 0; beep(900, .1, 'triangle', .07); ask(t('twRight') + gain + ' ⚡'); }
+    if (v === answer) { const gain = cfg.gain || 150; energy += gain; quest('sums', 1); wrongRow = 0; beep(900, .1, 'triangle', .07); ask(t('twRight') + gain + ' ⚡'); }
     else {                                          // 3 с, при ошибках подряд 5 и 7 с
       beep(160, .15, 'sawtooth', .05); wrongSums++;
       lockUntil = Date.now() + Math.min(7, 3 + 2 * wrongRow++) * 1000;

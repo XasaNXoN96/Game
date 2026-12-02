@@ -349,6 +349,17 @@ html.big .stage{animation:none;transform:none}
 .pz-card.on{border-color:var(--lime);box-shadow:0 0 0 3px #b7ff3d55}
 .pz-card img{width:84px;height:84px;display:block;margin:0 auto}
 .pz-card b{display:block;font-size:15px}.pz-card small{display:block;font-size:11px;color:#cfc8ff;line-height:1.25;min-height:42px}
+#hintChip{position:fixed;left:50%;bottom:74px;transform:translateX(-50%);z-index:90;background:#ffd23f;color:#1b1b2e;font-weight:800;font-size:20px;padding:10px 22px;border-radius:16px;box-shadow:0 8px 24px #0008;pointer-events:none}
+#hintChip b{display:inline-block;min-width:30px;text-align:center;background:#1b1b2e;color:#ffd23f;border-radius:8px;padding:0 8px;margin-left:6px}
+#helpBar{position:fixed;left:12px;top:12px;z-index:70;display:flex;gap:6px;align-items:center;background:#241a5ee6;border:2px solid #ffd23f;border-radius:14px;padding:6px 10px}
+#helpBar small{font-weight:800;color:#ffe27a;margin-right:4px}
+#musicBtn{width:40px;height:36px;padding:0;margin:0;border-radius:11px;font-size:17px;opacity:.6}
+#musicBtn.on{opacity:1;background:#3ddc5a;box-shadow:0 0 0 2px #fff6}
+#mobKeys{position:fixed;left:-200px;bottom:0;width:20px;height:20px;opacity:0;font-size:16px;border:0;padding:0}
+#mobKbd{display:none;position:fixed;right:14px;bottom:14px;z-index:80;width:60px;height:60px;border-radius:18px;font-size:30px;padding:0;align-items:center;justify-content:center;box-shadow:0 8px 22px #0009}
+button,select,.opt,.sp,.pc,.tg,.mode,.pz-card{touch-action:manipulation}
+@media(pointer:coarse){button{min-height:44px}.sm{min-height:38px}#fsBtn,#musicBtn{min-width:44px}.pz-bar button{font-size:16px;padding:10px 14px}.pz-info{min-width:0!important}}
+@media(max-width:640px){.pz-bar{gap:6px}.pz-pick{grid-template-columns:repeat(2,1fr)}.hud div{min-width:60px}#tools{flex-wrap:wrap}}
 </style>
 </head>
 <body>
@@ -365,5 +376,7 @@ html.big .stage{animation:none;transform:none}
 <script src="/plants.js"></script>
 <script src="/more.js"></script>
 <script src="/fullscreen.js"></script>
+<script src="/music.js"></script>
+<script src="/mobile.js"></script>
 </body>
 </html>

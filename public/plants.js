@@ -20,6 +20,7 @@ Object.assign(T.ru, {
   zn_normal: 'Обычный', zn_cone: 'Конус', zn_bucket: 'Ведро', zn_runner: 'Бегун — быстрый', zn_flag: 'Флаг — волна', zn_giant: 'Великан',
   zn_jock: 'Качок — силач, не мёрзнет', zn_koschei: 'Кощей — оживает', zn_dancer: 'Танцор — то стоит, то бежит', zn_jumper: 'Прыгун — скачет', zn_thief: 'Вор — крадёт монеты', zn_doctor: 'Лекарь — лечит других',
   pzTwin: '🌱🌱 Второе растение! Одно слово — два выстрела', pzDies: 'Растение выдерживает 10 укусов',
+  zn_boss: 'КОРОЛЬ зомби', pzRevive: '💀 оживает!', pzBoss: '👑 Идёт король зомби!', pzBossDead: '👑 Король повержен! +2 ❤', pzTeam: 'Команда {n} · общие монеты', pzTeamsLbl: '👥 Играть командами', pzTeamsOff: 'Каждый сам за себя', pzTeamsN: '{n} команды(а)',
   pzChoose: 'Выбери своё растение', pzCoins: 'Монеты', pzUp: '⬆ Усилить', pzLevel: 'Уровень', pzMax: 'Самый сильный!', pzNeed: 'Нужно {n} монет', pzSpeed: '⏩ Зомби быстрее', pzSpeedTip: 'Зомби идут быстрее, а монет за них больше (Tab)',
   pzInfo: 'Атака {d} · слова до {n} букв', pzWave: 'Волна', pzHint: 'Печатай слово из облачка над растением: оно выстрелит в ближайшего зомби. Enter — усилить растение за монеты.', pzNew: 'Новая волна!', pzLvUp: 'Уровень {n}!'
 });
@@ -40,6 +41,7 @@ Object.assign(T.en, {
   zn_normal: 'Plain', zn_cone: 'Cone', zn_bucket: 'Bucket', zn_runner: 'Runner — fast', zn_flag: 'Flag — a wave', zn_giant: 'Giant',
   zn_jock: 'Jock — strong, never freezes', zn_koschei: 'Koschei — comes back', zn_dancer: 'Dancer — stops, then dashes', zn_jumper: 'Jumper — hops', zn_thief: 'Thief — steals coins', zn_doctor: 'Medic — heals others',
   pzTwin: '🌱🌱 A second plant! One word — two shots', pzDies: 'The plant survives 10 bites',
+  zn_boss: 'ZOMBIE KING', pzRevive: '💀 rises again!', pzBoss: '👑 The zombie king is coming!', pzBossDead: '👑 The king is down! +2 ❤', pzTeam: 'Team {n} · shared coins', pzTeamsLbl: '👥 Play in teams', pzTeamsOff: 'Everyone for themselves', pzTeamsN: '{n} teams',
   pzChoose: 'Choose your plant', pzCoins: 'Coins', pzUp: '⬆ Upgrade', pzLevel: 'Level', pzMax: 'Fully grown!', pzNeed: 'Need {n} coins', pzSpeed: '⏩ Faster zombies', pzSpeedTip: 'Zombies walk faster and give more coins (Tab)',
   pzInfo: 'Attack {d} · words up to {n} letters', pzWave: 'Wave', pzHint: 'Type the word in the bubble above your plant: it shoots the nearest zombie. Enter upgrades the plant for coins.', pzNew: 'New wave!', pzLvUp: 'Level {n}!'
 });
@@ -60,6 +62,7 @@ Object.assign(T.uz, {
   zn_normal: 'Oddiy', zn_cone: 'Konus', zn_bucket: 'Chelak', zn_runner: 'Yuguruvchi — tez', zn_flag: "Bayroq — to'lqin", zn_giant: 'Devqomat',
   zn_jock: 'Polvon — kuchli, muzlamaydi', zn_koschei: 'Koshchey — tiriladi', zn_dancer: "Raqqos — to'xtaydi, keyin chopadi", zn_jumper: 'Sakraguvchi — sakraydi', zn_thief: "O'g'ri — tanga o'g'irlaydi", zn_doctor: 'Shifokor — boshqalarni davolaydi',
   pzTwin: "🌱🌱 Ikkinchi o'simlik! Bitta so'z — ikki o'q", pzDies: 'O\'simlik 10 ta tishlashga dosh beradi',
+  zn_boss: 'ZOMBI QIROL', pzRevive: '💀 qayta tiriladi!', pzBoss: '👑 Zombi qirol kelyapti!', pzBossDead: '👑 Qirol yengildi! +2 ❤', pzTeam: '{n}-jamoa · umumiy tangalar', pzTeamsLbl: "👥 Jamoalar bilan o'ynash", pzTeamsOff: "Har kim o'zi uchun", pzTeamsN: '{n} jamoa',
   pzChoose: "O'simligingni tanla", pzCoins: 'Tangalar', pzUp: '⬆ Kuchaytirish', pzLevel: 'Daraja', pzMax: 'Eng kuchli!', pzNeed: '{n} tanga kerak', pzSpeed: '⏩ Tezroq zombilar', pzSpeedTip: "Zombilar tezroq yuradi, tangalar ko'proq (Tab)",
   pzInfo: "Zarba {d} · so'zlar {n} harfgacha", pzWave: "To'lqin", pzHint: "O'simlik ustidagi bulutchadagi so'zni yoz: u eng yaqin zombiga otadi. Enter — tanga evaziga kuchaytirish.", pzNew: "Yangi to'lqin!", pzLvUp: '{n}-daraja!'
 });
@@ -84,7 +87,8 @@ const PZ = (() => {
     flag: { hp: 12, sp: 1.1, len: [3, 5], bonus: 0, coins: 4 }, giant: { hp: 80, sp: .55, len: [8, 11], bonus: 4, coins: 18 },
     jock: { hp: 45, sp: .8, len: [6, 8], bonus: 3, coins: 12 }, koschei: { hp: 26, sp: .9, len: [5, 7], bonus: 2, coins: 14 },
     dancer: { hp: 14, sp: 1, len: [4, 5], bonus: 0, coins: 6 }, jumper: { hp: 15, sp: 1, len: [4, 6], bonus: 1, coins: 7 },
-    thief: { hp: 9, sp: 1.3, len: [3, 4], bonus: 0, coins: 6 }, doctor: { hp: 14, sp: .75, len: [5, 6], bonus: 1, coins: 9 }
+    thief: { hp: 9, sp: 1.3, len: [3, 4], bonus: 0, coins: 6 }, doctor: { hp: 14, sp: .75, len: [5, 6], bonus: 1, coins: 9 },
+    boss: { hp: 120, sp: .5, len: [8, 10], bonus: 6, coins: 30 }
   };
   const dmgOf = (id, l) => Math.round(PLANTS[id].dmg * (1 + .4 * (l - 1)));
   const lenOf = (id, l) => Math.max(3, PLANTS[id].len - (l - 1));
@@ -244,11 +248,11 @@ const PZ = (() => {
 
   // зомби смотрит влево; x, y — земля между ногами; dying: 0..1 падение
   function drawZombie(c, kind, x, y, t, o = {}) {
-    const big = kind === 'giant', run = kind === 'runner', jock = kind === 'jock', skel = kind === 'koschei', danc = kind === 'dancer', jump = kind === 'jumper', thief = kind === 'thief', doc = kind === 'doctor';
-    const s = (o.scale || 1) * (big ? 1.55 : jock ? 1.28 : run ? .92 : 1);
+    const big = kind === 'giant' || kind === 'boss', crown = kind === 'boss', run = kind === 'runner', jock = kind === 'jock', skel = kind === 'koschei', danc = kind === 'dancer', jump = kind === 'jumper', thief = kind === 'thief', doc = kind === 'doctor';
+    const s = (o.scale || 1) * (crown ? 1.75 : big ? 1.55 : jock ? 1.28 : run ? .92 : 1);
     const ph = t / (run ? 150 : big ? 520 : 330) + (o.seed || 0), bob = Math.abs(Math.sin(ph)) * (run ? 4 : 3), swing = Math.sin(ph);
-    const skin = big ? '#9a86c4' : skel ? '#ece6d2' : jock ? '#b7cf85' : run ? '#a5c26b' : '#9dc27d';
-    const shirt = big ? '#6a4a7c' : run ? '#c9423f' : kind === 'flag' ? '#4a6fa5' : jock ? '#e8553d' : danc ? '#a53fd6' : thief ? '#2b2b3a' : doc ? '#f4f7fb' : skel ? '#3b2a55' : '#8e9aa8';
+    const skin = crown ? '#c77dd9' : big ? '#9a86c4' : skel ? '#ece6d2' : jock ? '#b7cf85' : run ? '#a5c26b' : '#9dc27d';
+    const shirt = crown ? '#8c1f4f' : big ? '#6a4a7c' : run ? '#c9423f' : kind === 'flag' ? '#4a6fa5' : jock ? '#e8553d' : danc ? '#a53fd6' : thief ? '#2b2b3a' : doc ? '#f4f7fb' : skel ? '#3b2a55' : '#8e9aa8';
     c.save(); c.translate(x, y); c.scale(s, s);
     oval(c, 0, 2, 26, 7, 'rgba(0,0,0,.25)');
     if (o.hop) c.translate(0, -o.hop);
@@ -299,6 +303,7 @@ const PZ = (() => {
     if (thief) { rr(c, -18, -106, 38, 14, 6, '#1b1b2e'); rr(c, -17, -95, 36, 10, 4, '#1b1b2e'); c.fillStyle = '#fff'; c.beginPath(); c.arc(-9, -90, 4, 0, 7); c.arc(3, -91, 3.5, 0, 7); c.fill(); c.fillStyle = INK; c.beginPath(); c.arc(-10, -90, 1.8, 0, 7); c.arc(2, -91, 1.6, 0, 7); c.fill(); poly(c, [[-18, -112], [-6, -126], [8, -112]], '#2b2b3a'); }
     if (doc) { rr(c, -15, -81, 30, 12, 5, '#d8f0ff'); c.strokeStyle = '#9ec9e8'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(-8, -78); c.lineTo(8, -78); c.moveTo(-8, -74); c.lineTo(8, -74); c.stroke(); circ(c, -10, -106, 8, '#e8f4ff'); circ(c, -10, -106, 4, '#7dd3ff'); rr(c, -20, -108, 30, 5, 2, '#e8f4ff'); }
     if (jock) { rr(c, -18, -100, 36, 7, 3, '#ff7a5c'); c.strokeStyle = INK; c.lineWidth = 2; c.beginPath(); c.moveTo(-17, -86); c.lineTo(-4, -84); c.stroke(); }
+    if (crown) { poly(c, [[-16, -106], [-18, -128], [-9, -117], [0, -132], [9, -117], [18, -128], [16, -106]], '#ffd23f'); circ(c, 0, -118, 3.5, '#e8334a'); c.strokeStyle = INK; c.lineWidth = 2.4; c.beginPath(); c.moveTo(-12, -98); c.lineTo(12, -98); c.stroke(); }
     if (kind === 'cone') { poly(c, [[-17, -104], [-3, -140], [11, -104]], '#ff8a1f'); poly(c, [[-12, -113], [-3, -129], [6, -113]], '#fff'); poly(c, [[-15, -106], [-3, -104], [11, -106], [13, -101], [-17, -101]], '#ff6a00'); }
     if (kind === 'bucket') { poly(c, [[-18, -104], [-14, -130], [10, -130], [14, -104]], '#9aa7b5'); c.strokeStyle = '#6c7a89'; c.lineWidth = 2; c.beginPath(); c.moveTo(-16, -114); c.lineTo(12, -114); c.moveTo(-17, -122); c.lineTo(13, -122); c.stroke(); rr(c, -21, -106, 36, 6, 3, '#7e8b99'); }
     if (run) { rr(c, -19, -105, 38, 7, 3, '#ff2d4d'); poly(c, [[19, -102], [32, -96], [22, -94]], '#ff2d4d'); }
@@ -371,6 +376,9 @@ const PZ = (() => {
     for (const w of words) (byLen[w.length] || (byLen[w.length] = [])).push(w);
     const lens = Object.keys(byLen).map(Number).sort((a, b) => a - b);
     const baseSpeed = { easy: 9, medium: 12, hard: 16 }[diff], baseGap = { easy: 12000, medium: 9500, hard: 7500 }[diff], MAXZ = { easy: 4, medium: 5, hard: 6 }[diff];
+    const teamOn = S.settings.plantTeams && S.settings.plantTeams !== 'off', myTeam = mine.team || 0;
+    let earned = 0, spent = 0, bossWave = 0, bossT = 0;
+    const poolNow = () => S.players.filter(p => (p.team || 0) === myTeam && !p.god && !p.bot).reduce((a, p) => a + (p.id === me.id ? earned - spent : (p.pe || 0) - (p.ps || 0)), 0);
     let boost = 1, kAt = 0, cv, c, k = 1, T = 0, level = 1, coins = 0, hpMax = PLANTS[kind].hp, lives = hpMax, score = 0, kills = 0, combo = 0, err = 0, correct = 0, dead = false;
     let zs = [], shots = [], fx = [], buf = '', nextSp = 2500, wave = 0, sunT = 0, fire = 0, hurtFx = 0, shake = 0, banner = { t: 0, text: '' }, lastPush = 0;
     const clouds = [[120, 50, 1], [420, 34, .8], [700, 62, 1.1]];
@@ -427,8 +435,9 @@ const PZ = (() => {
     }
 
     function kill(z) {
+      if (z.kind === 'boss') { lives = Math.min(hpMax, lives + 2); say(t('pzBossDead')); puff(z.x, z.y - 100, '#ffd23f', 30); beep(1200, .3, 'triangle', .08); }
       const gain = Math.max(1, Math.round(z.coins * ({ 1: 1, 2: 1.5, 3: 2 }[boost])));            // чем быстрее зомби, тем больше монет
-      z.dying = 1; kills++; combo++; coins += gain;
+      z.dying = 1; kills++; combo++; coins += gain; earned += gain;
       score += gain * 10 + Math.min(combo, 10) * 2;
       puff(z.x, z.y - 60, '#9dc27d', 10); floatText(z.x, z.y - 120, '+' + gain + ' 🪙', '#ffd23f');
       for (let i = 0; i < Math.min(6, gain); i++) fx.push({ k: 'coin', x: z.x, y: z.y - 80, age: -i * 60, life: 700, sx: z.x, sy: z.y - 80 });
@@ -439,7 +448,7 @@ const PZ = (() => {
       z.flash = 160;
       if (d >= z.hp && z.kind === 'koschei' && !z.revived) {              // Кощей бессмертен: оживает с половиной здоровья
         z.revived = true; z.hp = Math.ceil(z.max / 2); z.word = ''; if (z === cur) buf = ''; z.burnUntil = 0;
-        puff(z.x, z.y - 60, '#b57bff', 14); floatText(z.x, z.y - 130, '💀 оживает!', '#d9b3ff'); beep(300, .2, 'sine', .05);
+        puff(z.x, z.y - 60, '#b57bff', 14); floatText(z.x, z.y - 130, t('pzRevive'), '#d9b3ff'); beep(300, .2, 'sine', .05);
       } else if (d >= z.hp) kill(z); else { z.hp -= d; z.word = ''; if (z === cur) buf = ''; floatText(z.x, z.y - 130, '-' + d, '#fff'); beep(500, .06, 'square', .04); }
     }
     // slot 0 — первое растение, slot 1 — второе (с 3-го уровня)
@@ -477,7 +486,7 @@ const PZ = (() => {
       if (dead || level >= MAXLV) return;
       const cost = costOf(level);
       if (coins < cost) { say(t('pzNeed', { n: cost })); beep(160, .1, 'sawtooth', .04); return; }
-      coins -= cost; level++; beep(1000, .15, 'triangle', .07); beep(1400, .2, 'triangle', .05);
+      coins -= cost; spent += cost; level++; beep(1000, .15, 'triangle', .07); beep(1400, .2, 'triangle', .05);
       say(level === 3 ? t('pzTwin') : t('pzLvUp', { n: level })); puff(PLANT_X, LANE - 70, '#ffd23f', 18);
       if (level === 3) { puff(PLANT_X + 62, LANE - 50, '#7dffb0', 18); beep(1700, .25, 'triangle', .06); }
       if (!buf) for (const z of queue()) if (z.word.length > cap() + ZOMBIES[z.kind].bonus) z.word = pickWord(z);   // слова становятся короче
@@ -495,7 +504,7 @@ const PZ = (() => {
     }
     function sync(el) {
       const cc = calc(correct, err, el);
-      push({ score, lives, wpm: cc.wpm, acc: cc.acc, progress: kills });
+      push({ score, lives, wpm: cc.wpm, acc: cc.acc, progress: kills, pe: earned, ps: spent });
     }
     function die() {
       dead = true; push({ dead: true, lives: 0 }); flush();
@@ -511,7 +520,7 @@ const PZ = (() => {
       c.fillStyle = 'rgba(0,0,0,.5)'; c.beginPath(); c.roundRect ? c.roundRect(20, 20, 280, 22, 11) : c.rect(20, 20, 280, 22); c.fill();
       if (frac > 0) { c.fillStyle = frac > .5 ? '#4cd964' : frac > .25 ? '#ffcc00' : '#ff3b30'; c.beginPath(); c.roundRect ? c.roundRect(22, 22, Math.max(14, 276 * frac), 18, 9) : c.rect(22, 22, 276 * frac, 18); c.fill(); }
       c.font = 'bold 15px Segoe UI'; c.textAlign = 'center'; c.fillStyle = '#fff'; c.lineWidth = 3; c.strokeStyle = 'rgba(0,0,0,.6)'; c.strokeText(`❤ ${lives} / ${hpMax}`, 160, 32); c.fillText(`❤ ${lives} / ${hpMax}`, 160, 32); c.textAlign = 'left';
-      c.font = 'bold 20px Segoe UI'; c.fillStyle = '#ffd23f'; c.textAlign = 'left'; c.fillText('🪙 ' + coins, 20, 59); c.fillStyle = '#fff'; c.fillText('⭐ ' + score, 125, 59); c.fillStyle = '#9dffb0'; c.fillText('x' + combo, 245, 59);
+      c.font = 'bold 20px Segoe UI'; c.fillStyle = teamOn ? '#7dffb0' : '#ffd23f'; c.textAlign = 'left'; c.fillText((teamOn ? '👥🪙 ' : '🪙 ') + coins, 20, 59); c.fillStyle = '#fff'; c.fillText('⭐ ' + score, 125, 59); c.fillStyle = '#9dffb0'; c.fillText('x' + combo, 245, 59);
       panel(W - 190, 10, 180, 64); c.textAlign = 'right'; c.fillStyle = '#fff'; c.fillText('⏱ ' + fmtTime(S.settings.duration * 1000 - el), W - 22, 30); c.fillStyle = '#ffb3c1'; c.fillText(`🧟 ${t('pzWave')} ${wave}`, W - 22, 58);
       c.restore();
     }
@@ -536,7 +545,7 @@ const PZ = (() => {
     }
     // над зомби — номер очереди, у раненых полоска здоровья
     function mark(z, i) {
-      const top = z.y - (z.kind === 'giant' ? 190 : z.kind === 'jock' ? 168 : 140), hi = i === 0 || (i === 1 && level >= 3);      // со 2-м растением бьются сразу двое
+      const top = z.y - (z.kind === 'giant' ? 190 : z.kind === 'boss' ? 215 : z.kind === 'jock' ? 168 : 140), hi = i === 0 || (i === 1 && level >= 3);      // со 2-м растением бьются сразу двое
       if (i >= 0) {
         const bob = hi ? Math.sin(T / 160) * 4 : 0;
         circ(c, z.x - 22, top - 16 + bob, hi ? 14 : 11, hi ? '#ffd23f' : '#fff'); c.fillStyle = INK; c.font = 'bold ' + (hi ? 17 : 14) + 'px Segoe UI'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(i + 1), z.x - 22, top - 15 + bob);
@@ -576,6 +585,7 @@ const PZ = (() => {
       c.restore();
       bubble();
       hud(el);
+      if (teamOn) { c.save(); c.font = 'bold 16px Segoe UI'; c.textAlign = 'center'; c.lineWidth = 4; c.strokeStyle = INK; const tt = t('pzTeam', { n: myTeam + 1 }); c.strokeText(tt, W / 2, 24); c.fillStyle = ['#ff7a8a', '#7dc8ff', '#7dffb0', '#ffe27a'][myTeam % 4]; c.fillText(tt, W / 2, 24); c.restore(); }
       if (banner.t > 0) { c.save(); c.globalAlpha = Math.min(1, banner.t / 400); c.font = 'bold 40px Segoe UI'; const bw0 = c.measureText(banner.text).width; if (bw0 > W - 60) c.font = 'bold ' + Math.floor(40 * (W - 60) / bw0) + 'px Segoe UI'; c.textAlign = 'center'; c.lineWidth = 8; c.strokeStyle = INK; c.strokeText(banner.text, W / 2, 130); c.fillStyle = '#ffd23f'; c.fillText(banner.text, W / 2, 130); c.restore(); }
       if (buf) { c.font = 'bold 26px Segoe UI'; c.textAlign = 'center'; c.lineWidth = 6; c.strokeStyle = INK; c.strokeText(buf, W / 2, H - 22); c.fillStyle = '#fff'; c.fillText(buf, W / 2, H - 22); }
     }
@@ -589,6 +599,7 @@ const PZ = (() => {
         $('#pzSpeed').onclick = () => { faster(); $('#pzSpeed').blur(); };
         bar(); liveBoard($('#side'), me.id); draw(0);
       },
+      hint: () => cur && cur.word ? cur.word[buf.length] : '',
       begin() { wave = 1; say(t('pzNew')); },
       onSnap() { liveBoard($('#side'), me.id); },
       stop() { },
@@ -598,8 +609,14 @@ const PZ = (() => {
           // новая волна каждые 45 секунд: первым идёт зомби с флагом
           const w = 1 + Math.floor(el / 45000);
           if (w > wave) { wave = w; say(t('pzNew')); if (kind === 'pumpkin' && lives < hpMax) { lives++; floatText(PLANT_X, LANE - 140, '+1 ❤', '#ff8fa3'); } addZombie('flag'); for (let i = 0; i < Math.min(2, wave - 1); i++) setTimeout(() => { if (!dead && !E.over) addZombie(Math.random() < .5 ? 'normal' : 'runner'); }, 2500 * (i + 1)); }
+          // король зомби выходит в конце каждой волны
+          const inWave = el % 45000;
+          if (inWave > 34000 && bossWave !== wave && !zs.some(z => z.kind === 'boss' && !z.dying)) {
+            bossWave = wave; say(t('pzBoss')); beep(110, .5, 'sawtooth', .08);
+            addZombie('boss'); const bz = zs[zs.length - 1]; bz.hp = bz.max = Math.round(ZOMBIES.boss.hp * (1 + .4 * (wave - 1)) * (S.players.length > 6 ? 1.3 : 1)); bz.callT = 0;
+          }
           if (el >= nextSp) spawn(el);
-          if (kind === 'sunflower') { sunT += dt; if (sunT >= 4500 / (1 + .2 * (level - 1))) { sunT = 0; coins++; floatText(PLANT_X, LANE - 130, '+1 🪙', '#ffd23f'); bar(); } }
+          if (kind === 'sunflower') { sunT += dt; if (sunT >= 4500 / (1 + .2 * (level - 1))) { sunT = 0; coins++; earned++; floatText(PLANT_X, LANE - 130, '+1 🪙', '#ffd23f'); bar(); } }
         }
         for (const z of zs) {
           if (z.flash > 0) z.flash -= dt;
@@ -615,6 +632,10 @@ const PZ = (() => {
               if (healed) beep(740, .08, 'triangle', .03);
             }
           }
+          if (z.kind === 'boss') {                                                                        // король зовёт подмогу
+            z.callT += dt;
+            if (z.callT >= 7000) { z.callT = 0; addZombie('normal'); addZombie('runner'); puff(z.x, z.y - 80, '#c77dd9', 12); beep(220, .2, 'sawtooth', .05); }
+          }
           z.sleeping = z.stunUntil > T;
           if (z.sleeping) continue;
           let mult = z.slowUntil > T && z.kind !== 'jock' ? .45 : 1;                                    // качка не заморозить
@@ -623,7 +644,7 @@ const PZ = (() => {
           if (z.kind === 'jumper') { z.hopT += dt; const ph = z.hopT % 2400; if (ph < 520) { mult *= 3.3; z.hop = Math.sin(ph / 520 * Math.PI) * 36; } else mult *= .45; }
           if (z.x > stopX()) z.x -= z.sp * boost * mult * dt / 1000;
           else if (z.kind === 'thief') {
-            const take = Math.min(coins, 8); coins -= take; if (take) floatText(PLANT_X, LANE - 130, '-' + take + ' 🪙', '#ff7a8a');
+            const take = Math.min(coins, 8); coins -= take; spent += take; if (take) floatText(PLANT_X, LANE - 130, '-' + take + ' 🪙', '#ff7a8a');
             z.fleeing = true; z.word = ''; beep(200, .15, 'sawtooth', .05); bar();
           } else {
             z.bite += dt;
@@ -642,6 +663,7 @@ const PZ = (() => {
         shots = shots.filter(s => !s.done);
         for (const f of fx) { f.age += dt; if (f.k === 'dot') { f.x += f.vx * dt / 1000; f.y += f.vy * dt / 1000; f.vy += 600 * dt / 1000; } }
         fx = fx.filter(f => f.age < f.life);
+        if (teamOn) coins = Math.max(0, poolNow());                                  // монеты команды общие
         if (!dead && T - lastPush > 250) { lastPush = T; sync(el); bar(); }
         if (T - kAt > 500) {
           kAt = T; const nk = sharpK(cv);

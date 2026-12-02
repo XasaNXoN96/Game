@@ -2,5 +2,8 @@ TypingArena-data/
 stats.json
 rooms.json
 errors.log
+config.json
+lessons.json
+backups/
 *.exe
 *.zip

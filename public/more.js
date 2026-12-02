@@ -403,3 +403,130 @@ adminPanel = async function () {
     const b = $('#bSelf'); if (b) b.style.display = ['team', 'duo', 'duel'].includes(x.dataset.m) ? 'none' : '';
   }));
 };
+
+/* ---------- итоги урока, резервная копия, смена PIN ---------- */
+Object.assign(T.ru, { lesBtn: '📊 Итоги урока', bakBtn: '💾 Копия данных', pinBtn: '🔑 Сменить PIN', lesTitle: 'Итоги урока', lesToday: 'Сегодня', lesAll: 'За всё время', lesName: 'Ученик', lesRounds: 'Раундов', lesPts: 'Очки', lesErr: 'Ошибок', lesAcc: 'Точность', lesHard: 'Трудные буквы класса', lesList: 'Раунды', lesCsv: '⬇ Скачать таблицу', lesClear: 'Очистить журнал', lesEmpty: 'Пока нет сыгранных раундов', bakDone: 'Копия сохранена в папке backups: {f}', pinNew: 'Новый PIN (4–16 букв или цифр)', pinDone: 'PIN изменён. Входите с новым PIN.', pinWarn: '⚠ Стоит стандартный PIN 1234. Смените его кнопкой «Сменить PIN».', lesClearQ: 'Очистить журнал уроков?' });
+Object.assign(T.en, { lesBtn: '📊 Lesson summary', bakBtn: '💾 Back up data', pinBtn: '🔑 Change PIN', lesTitle: 'Lesson summary', lesToday: 'Today', lesAll: 'All time', lesName: 'Student', lesRounds: 'Rounds', lesPts: 'Points', lesErr: 'Mistakes', lesAcc: 'Accuracy', lesHard: 'Hardest letters of the class', lesList: 'Rounds', lesCsv: '⬇ Download table', lesClear: 'Clear log', lesEmpty: 'No rounds played yet', bakDone: 'Backup saved in the backups folder: {f}', pinNew: 'New PIN (4–16 letters or digits)', pinDone: 'PIN changed. Use the new PIN to sign in.', pinWarn: '⚠ The default PIN 1234 is set. Change it with the “Change PIN” button.', lesClearQ: 'Clear the lesson log?' });
+Object.assign(T.uz, { lesBtn: '📊 Dars yakunlari', bakBtn: "💾 Nusxa saqlash", pinBtn: "🔑 PIN ni o'zgartirish", lesTitle: 'Dars yakunlari', lesToday: 'Bugun', lesAll: 'Hamma vaqt', lesName: "O'quvchi", lesRounds: 'Raundlar', lesPts: 'Ochko', lesErr: 'Xatolar', lesAcc: 'Aniqlik', lesHard: 'Sinfning qiyin harflari', lesList: 'Raundlar', lesCsv: '⬇ Jadvalni yuklash', lesClear: 'Jurnalni tozalash', lesEmpty: "Hali o'ynalgan raund yo'q", bakDone: 'Nusxa backups papkasida saqlandi: {f}', pinNew: 'Yangi PIN (4–16 harf yoki raqam)', pinDone: "PIN o'zgardi. Yangi PIN bilan kiring.", pinWarn: "⚠ Standart PIN 1234 turibdi. «PIN ni o'zgartirish» tugmasi bilan o'zgartiring.", lesClearQ: 'Dars jurnali tozalansinmi?' });
+function lessonModal(list) {
+  const day0 = new Date(); day0.setHours(0, 0, 0, 0);
+  const build = rows => {
+    const by = {}, miss = {};
+    for (const r of rows) for (const p of r.players) {
+      const o = by[p.name] || (by[p.name] = { n: 0, pts: 0, err: 0, acc: 0, accN: 0 });
+      o.n++; o.pts += p.score; o.err += p.err; if (p.acc != null) { o.acc += p.acc; o.accN++; }
+      for (const [ch, v] of Object.entries(p.miss || {})) miss[ch] = (miss[ch] || 0) + v;
+    }
+    const names = Object.entries(by).sort((a, b) => b[1].pts - a[1].pts);
+    const hard = Object.entries(miss).sort((a, b) => b[1] - a[1]).slice(0, 10);
+    return `<table><tr><th>${t('lesName')}</th><th>${t('lesRounds')}</th><th>${t('lesPts')}</th><th>${t('lesErr')}</th><th>${t('lesAcc')}</th></tr>${names.map(([n, o]) => `<tr><td>${esc(n)}</td><td>${o.n}</td><td><b>${o.pts}</b></td><td>${o.err}</td><td>${o.accN ? Math.round(o.acc / o.accN) + '%' : '-'}</td></tr>`).join('')}</table>`
+      + (hard.length ? `<p class="muted" style="margin-top:10px">${t('lesHard')}: ${hard.map(([c, v]) => `<b style="color:var(--yel)">${esc(c)}</b> ×${v}`).join(' &nbsp; ')}</p>` : '');
+  };
+  const today = list.filter(r => r.t >= day0.getTime());
+  const m = document.createElement('div'); m.className = 'modal';
+  m.innerHTML = `<div class="card" style="max-width:860px;width:100%;max-height:92vh;overflow:auto"><div class="row" style="justify-content:space-between"><h3>${t('lesTitle')}</h3><button class="sm gray" id="lesX">✖</button></div>
+    ${list.length ? `<h4>${t('lesToday')}</h4>${today.length ? build(today) : `<p class="muted">${t('lesEmpty')}</p>`}<h4 style="margin-top:14px">${t('lesAll')}</h4>${build(list)}
+    <h4 style="margin-top:14px">${t('lesList')}</h4><table><tr><th></th><th>${t('lesName')}</th><th>${t('lesPts')}</th><th>${t('lesErr')}</th></tr>${[...list].reverse().slice(0, 40).map(r => `<tr class="grp"><td colspan="4"><b>${new Date(r.t).toLocaleString()}</b> · ${esc((MODE_ICO[r.mode] || '') + ' ' + t(r.mode + '_n'))}</td></tr>${r.players.sort((a, b) => b.score - a.score).map(p => `<tr><td>${p.place || ''}</td><td>${esc(p.name)}</td><td>${p.score}${p.penalty ? ` <small style="color:#ff7a8a">−${p.penalty}</small>` : ''}</td><td>${p.err}</td></tr>`).join('')}`).join('')}</table>` : `<p class="muted">${t('lesEmpty')}</p>`}
+    <div class="row" style="margin-top:14px"><button class="lime" id="lesCsv" ${list.length ? '' : 'disabled'}>${t('lesCsv')}</button><button class="sm gray" id="lesClr">${t('lesClear')}</button></div></div>`;
+  document.body.appendChild(m);
+  m.querySelector('#lesX').onclick = () => m.remove();
+  m.querySelector('#lesCsv').onclick = () => {
+    const q = v => '"' + String(v).replace(/"/g, '""') + '"', rows = [['Date', 'Game', 'Place', 'Name', 'Points', 'Mistakes', 'Penalty', 'WPM', 'Accuracy'].map(q).join(',')];
+    for (const r of list) for (const p of r.players) rows.push([new Date(r.t).toLocaleString(), r.mode, p.place, p.name, p.score, p.err, p.penalty, p.wpm, p.acc].map(q).join(','));
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.join('\r\n')], { type: 'text/csv' })); a.download = 'lessons.csv'; a.click();
+  };
+  m.querySelector('#lesClr').onclick = async () => { if (confirm(t('lesClearQ'))) { await api('/api/lessons/clear', {}, pin); m.remove(); } };
+}
+async function lessonOpen() { try { const r = await api('/api/lessons', {}, pin); lessonModal(r.lessons || []); } catch (e) { alert(e.message); } }
+async function backupNow() { try { const r = await api('/api/backup', {}, pin); alert(t('bakDone', { f: r.file || '' })); } catch (e) { alert(e.message); } }
+async function changePin() {
+  const np = prompt(t('pinNew')); if (!np) return;
+  try { await api('/api/setpin', { pin: np }, pin); pin = np; sessionStorage.setItem('pin', np); alert(t('pinDone')); const w = $('#pinWarn'); if (w) w.remove(); } catch (e) { alert(e.message); }
+}
+const toolsPanel = adminPanel;
+adminPanel = async function () {
+  await toolsPanel();
+  const head = $('#lbCard .row .row'); if (!head || $('#lesBtn')) return;
+  head.insertAdjacentHTML('afterbegin', `<button class="sm" id="lesBtn" onclick="lessonOpen()">${t('lesBtn')}</button><button class="sm gray" onclick="backupNow()">${t('bakBtn')}</button><button class="sm gray" onclick="changePin()">${t('pinBtn')}</button>`);
+  try { const r = await api('/api/login', {}, pin); if (r.defaultPin && !$('#pinWarn')) $('#lbCard').insertAdjacentHTML('beforebegin', `<div id="pinWarn" class="card" style="margin-top:14px;border-color:#ffb300;color:#ffe27a;font-weight:800">${t('pinWarn')}</div>`); } catch { }
+};
+
+/* ---------- подсказка слабым ---------- */
+Object.assign(T.ru, { hintNext: 'Следующая буква', hintsOn: '💡 Подсказка после 3 ошибок подряд', hintYes: 'Включена', hintNo: 'Выключена' });
+Object.assign(T.en, { hintNext: 'Next letter', hintsOn: '💡 Hint after 3 mistakes in a row', hintYes: 'On', hintNo: 'Off' });
+Object.assign(T.uz, { hintNext: 'Keyingi harf', hintsOn: "💡 Ketma-ket 3 xatodan keyin maslahat", hintYes: 'Yoqilgan', hintNo: "O'chirilgan" });
+function hintField() {
+  const pen = $('#fErrPen'); if (!pen || $('#fHints')) return;
+  pen.insertAdjacentHTML('afterend', `<label>${t('hintsOn')}</label><select id="fHints"><option value="on">${t('hintYes')}</option><option value="off">${t('hintNo')}</option></select>`);
+  const get = window.getForm, set = window.setForm;
+  window.getForm = () => Object.assign(get(), { hints: $('#fHints').value });
+  window.setForm = s => { set(s); $('#fHints').value = s.hints || 'on'; };
+}
+const hintPanel = adminPanel;
+adminPanel = async function () { await hintPanel(); hintField(); };
+
+/* ---------- ученик-помощник ---------- */
+Object.assign(T.ru, { helperOn: '⭐ Назначить помощником', helperOff: '⭐ Снять помощника', hStart: '▶ Старт', hStop: '⏹ Стоп', hPause: '⏸ Пауза', hLabel: 'Ты помощник учителя' });
+Object.assign(T.en, { helperOn: '⭐ Make helper', helperOff: '⭐ Remove helper', hStart: '▶ Start', hStop: '⏹ Stop', hPause: '⏸ Pause', hLabel: "You are the teacher's helper" });
+Object.assign(T.uz, { helperOn: "⭐ Yordamchi qilish", helperOff: "⭐ Yordamchilikdan olish", hStart: '▶ Boshlash', hStop: "⏹ To'xtatish", hPause: '⏸ Pauza', hLabel: "Sen o'qituvchining yordamchisisan" });
+async function helperToggle(id) { try { await A('/api/helper', { id }); } catch (e) { $('#aErr').textContent = e.message; } }
+const helperAdmin = adminSnap;
+adminSnap = function () {
+  helperAdmin();
+  // звёздочка рядом с кнопкой «выгнать»
+  document.querySelectorAll('#aTable button[onclick^="kick("]').forEach(b => {
+    if (b.previousElementSibling && b.previousElementSibling.dataset && b.previousElementSibling.dataset.helper) return;
+    const id = (b.getAttribute('onclick').match(/'([^']+)'/) || [])[1], p = S.players.find(x => x.id === id);
+    if (!p || p.god || p.bot) return;
+    b.insertAdjacentHTML('beforebegin', `<button class="sm ${p.helper ? 'lime' : 'gray'}" data-helper="1" title="${esc(t(p.helper ? 'helperOff' : 'helperOn'))}" onclick="helperToggle('${id}')">⭐</button>`);
+  });
+};
+// у помощника на экране появляются кнопки управления
+setInterval(() => {
+  if (IS_ADMIN || !S || !me) return;
+  const mine = S.players.find(p => p.id === me.id), bar = $('#helpBar');
+  if (!mine || !mine.helper) { if (bar) bar.remove(); return; }
+  const playing = S.state === 'playing', key = S.state + ':' + S.paused + ':' + LANG;
+  let el = bar; if (!el) { el = document.createElement('div'); el.id = 'helpBar'; document.body.appendChild(el); }
+  if (el._k === key) return; el._k = key;
+  el.innerHTML = `<small>${t('hLabel')}</small>` + (playing ? `<button class="sm pink" data-hc="stop">${t('hStop')}</button><button class="sm gray" data-hc="pause">${t('hPause')}</button>` : `<button class="sm lime" data-hc="start">${t('hStart')}</button>`);
+}, 500);
+document.addEventListener('click', async ev => {
+  const b = ev.target.closest('[data-hc]'); if (!b || !me) return;
+  try { await api('/api/hcmd', { code: me.code, id: me.id, cmd: b.dataset.hc }); } catch (e) { alert(e.message); }
+  b.blur();
+});
+
+/* ---------- слова из файла ---------- */
+Object.assign(T.ru, { fileWords: '📄 Загрузить слова из файла (.txt, .csv)', fileDone: 'Загружено слов: {n}' });
+Object.assign(T.en, { fileWords: '📄 Load words from a file (.txt, .csv)', fileDone: 'Words loaded: {n}' });
+Object.assign(T.uz, { fileWords: "📄 So'zlarni fayldan yuklash (.txt, .csv)", fileDone: "Yuklangan so'zlar: {n}" });
+function fileField() {
+  const ta = $('#fCustom'); if (!ta || $('#fFile')) return;
+  ta.insertAdjacentHTML('afterend', `<label class="fileBtn gray sm" style="display:inline-block;margin-top:6px;cursor:pointer">${t('fileWords')}<input type="file" id="fFile" accept=".txt,.csv,text/plain" style="display:none"></label><div class="muted" id="fFileInfo" style="font-size:13px"></div>`);
+  $('#fFile').onchange = ev => {
+    const f = ev.target.files[0]; if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      const text = String(rd.result).replace(/^\ufeff/, '').split(/[\r\n,;\t]+/).map(x => x.trim()).filter(Boolean).join(' ').slice(0, 3000);
+      ta.value = text; $('#fFileInfo').textContent = t('fileDone', { n: text.split(/\s+/).filter(Boolean).length });
+    };
+    rd.readAsText(f, 'utf-8');
+  };
+}
+const filePanel = adminPanel;
+adminPanel = async function () { await filePanel(); fileField(); };
+
+/* ---------- «Растения»: игра командами ---------- */
+function plantTeamField() {
+  const pen = $('#fErrPen'); if (!pen || $('#fPlantTeams')) return;
+  pen.insertAdjacentHTML('afterend', `<div id="plantTeamBox" style="display:none"><label>${t('pzTeamsLbl')}</label><select id="fPlantTeams"><option value="off">${t('pzTeamsOff')}</option>${[2, 3, 4].map(n => `<option value="${n}">${t('pzTeamsN', { n })}</option>`).join('')}</select></div>`);
+  const show = () => { $('#plantTeamBox').style.display = document.querySelector('#modes .mode.on[data-m="plants"]') ? '' : 'none'; };
+  document.querySelectorAll('#modes .mode').forEach(x => x.addEventListener('click', show));
+  const get = window.getForm, set = window.setForm;
+  window.getForm = () => Object.assign(get(), { plantTeams: $('#fPlantTeams').value });
+  window.setForm = s => { set(s); $('#fPlantTeams').value = s.plantTeams || 'off'; show(); };
+  show();
+}
+const plantTeamPanel = adminPanel;
+adminPanel = async function () { await plantTeamPanel(); plantTeamField(); };

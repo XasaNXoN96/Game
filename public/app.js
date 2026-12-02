@@ -60,7 +60,7 @@ const T = {
     ready: 'Готовься!', go: 'СТАРТ!', time: 'ВРЕМЯ', wpmH: 'СЛОВ/МИН', accH: 'ТОЧНОСТЬ', lives: 'ЖИЗНИ', score: 'ОЧКИ', combo: 'КОМБО', myDmg: 'МОЙ УРОН',
     raceHint: 'Нажимай правильную букву — и машинка поедет. Не смотри на клавиши! 👀', finish: '🏁 Финиш! Ждём остальных…',
     gameOver: '💥 Игра окончена', watchOthers: 'Смотри, как играют другие',
-    adminTitle: 'Учитель', adminPanel: 'Панель учителя', pin: 'PIN-код', login: 'Войти', wrongPin: 'Неверный PIN', pinHint: 'По умолчанию 1234. Поменять: запуск с ADMIN_PIN=новый',
+    adminTitle: 'Учитель', adminPanel: 'Панель учителя', pin: 'PIN-код', login: 'Войти', wrongPin: 'Неверный PIN', pinHint: 'Сначала 1234. После входа смените PIN кнопкой «Сменить PIN»',
     settings: '⚙️ Настройки игры', chooseGame: 'Выбери игру', lang: 'Язык слов', diff: 'Сложность', easy: 'Лёгкая (короткие слова)', medium: 'Средняя', hard: 'Сложная (длинные слова)',
     duration: 'Длительность (секунды)', bossHp: 'Здоровье босса на 1 игрока', custom: 'Свой текст / слова (необязательно)',
     customPh: 'Вставьте свой текст из учебника. Для гонки — это текст, для остальных игр — набор слов.', create: 'Создать комнату',
@@ -127,7 +127,7 @@ const T = {
     ready: 'Get ready!', go: 'GO!', time: 'TIME', wpmH: 'WORDS/MIN', accH: 'ACCURACY', lives: 'LIVES', score: 'SCORE', combo: 'COMBO', myDmg: 'MY DAMAGE',
     raceHint: 'Press the right key and your car moves. Don\'t look at the keys! 👀', finish: '🏁 Finish! Waiting for the others…',
     gameOver: '💥 Game over', watchOthers: 'Watch how the others play',
-    adminTitle: 'Teacher', adminPanel: 'Teacher panel', pin: 'PIN code', login: 'Log in', wrongPin: 'Wrong PIN', pinHint: 'Default is 1234. To change: start with ADMIN_PIN=new',
+    adminTitle: 'Teacher', adminPanel: 'Teacher panel', pin: 'PIN code', login: 'Log in', wrongPin: 'Wrong PIN', pinHint: 'It starts as 1234. After signing in, change it with “Change PIN”',
     settings: '⚙️ Game settings', chooseGame: 'Choose a game', lang: 'Words language', diff: 'Difficulty', easy: 'Easy (short words)', medium: 'Medium', hard: 'Hard (long words)',
     duration: 'Duration (seconds)', bossHp: 'Boss health per player', custom: 'Custom text / words (optional)',
     customPh: 'Paste your own text from the textbook. For Race it is the text, for other games it is a set of words.', create: 'Create room',
@@ -194,7 +194,7 @@ const T = {
     ready: 'Tayyorlan!', go: 'BOSHLA!', time: 'VAQT', wpmH: "SO'Z/DAQ", accH: 'ANIQLIK', lives: 'JONLAR', score: 'OCHKO', combo: 'KOMBO', myDmg: 'MENING ZARBAM',
     raceHint: "To'g'ri harfni bos — mashina yuradi. Klavishlarga qarama! 👀", finish: "🏁 Marra! Boshqalarni kutamiz…",
     gameOver: "💥 O'yin tugadi", watchOthers: "Boshqalar qanday o'ynayotganini ko'r",
-    adminTitle: "O'qituvchi", adminPanel: "O'qituvchi paneli", pin: 'PIN-kod', login: 'Kirish', wrongPin: "PIN noto'g'ri", pinHint: "Odatda 1234. O'zgartirish: ADMIN_PIN=yangi bilan ishga tushiring",
+    adminTitle: "O'qituvchi", adminPanel: "O'qituvchi paneli", pin: 'PIN-kod', login: 'Kirish', wrongPin: "PIN noto'g'ri", pinHint: "Avval 1234. Kirgach, «PIN ni o'zgartirish» tugmasi bilan o'zgartiring",
     settings: "⚙️ O'yin sozlamalari", chooseGame: "O'yinni tanlang", lang: "So'zlar tili", diff: 'Qiyinlik', easy: "Oson (qisqa so'zlar)", medium: "O'rtacha", hard: "Qiyin (uzun so'zlar)",
     duration: 'Davomiyligi (soniya)', bossHp: "Har bir o'yinchiga boss sog'ligi", custom: "O'z matningiz / so'zlar (ixtiyoriy)",
     customPh: "Darslikdan o'z matningizni joylang. Poyga uchun bu matn, boshqa o'yinlar uchun so'zlar to'plami.", create: 'Xona yaratish',
@@ -230,7 +230,7 @@ const modePicker = () => MODE_CATS.map(c => `<div class="cat">${t('cat_' + c.id)
 const TEAM_EMO = ['🔴', '🔵', '🟢', '🟡'];
 const teamName = i => TEAM_EMO[i] + ' ' + t('team' + i);
 const isBoss = () => S.settings.mode === 'boss';
-const teamDot = p => S.settings.mode === 'team' ? TEAM_EMO[p.team || 0] + ' ' : '';
+const teamDot = p => (S.settings.mode === 'team' || (S.settings.mode === 'plants' && S.settings.plantTeams && S.settings.plantTeams !== 'off')) ? TEAM_EMO[p.team || 0] + ' ' : '';
 function teamLanes() { return (S.teams || []).map(x => ({ id: 't' + x.id, name: teamName(x.id), emoji: '🏎️', progress: Math.min(100, x.frac * 100) })); }
 function teamSummary() {
   const ts = [...(S.teams || [])].sort((a, b) => (a.place || 99) - (b.place || 99));
@@ -421,8 +421,22 @@ document.addEventListener('keydown', e => {
   if (e.target && e.target.id === 'langSel') return;
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key.length === 1 || e.key === 'Backspace' || e.key === 'Escape') e.preventDefault();
+  const want = E.hint && e.key.length === 1 && e.key !== ' ' ? String(E.hint() || '') : '';
   if (!E.over) E.key(e);
+  if (want) trackHint(E, e.key.toLowerCase() === want.toLowerCase());
 });
+// подсказка: после трёх ошибок подряд игра показывает следующую букву (учитель может выключить)
+let wrongRun = 0;
+function trackHint(E, ok) {
+  const chip = $('#hintChip');
+  wrongRun = ok ? 0 : wrongRun + 1;
+  if (!S || S.settings.hints === 'off' || wrongRun < 3) { if (chip && ok) chip.remove(); return; }
+  const next = String(E.hint() || '');
+  let c = chip;
+  if (!c) { c = document.createElement('div'); c.id = 'hintChip'; document.body.appendChild(c); }
+  c.innerHTML = `💡 ${t('hintNext')}: <b>${next === ' ' ? '␣' : esc(next.toUpperCase())}</b>`;
+}
+setInterval(() => { if (!engine || engine.over) { const c = $('#hintChip'); if (c) c.remove(); wrongRun = 0; } }, 1000);
 
 /* ---------- Гонка ---------- */
 Engines.race = () => {
@@ -437,6 +451,7 @@ Engines.race = () => {
       spans = [...box.children]; spans[0].classList.add('cur');
       renderLanes(lanes, players(), text.length, me.id);
     },
+    hint: () => text[pos],
     begin() { }, onSnap() { renderLanes(lanes, players(), text.length, me.id); },
     frame() {
       el = nowS() - S.startAt;
@@ -559,6 +574,7 @@ function wordGame(boss, perfect) {
     html: (boss ? `<div class="boss"><div class="face" id="face">👾</div><div class="hp"><i id="hp" style="width:100%"></i></div><div class="muted" id="hpT"></div></div>` : '') +
       `<div class="hud"><div><small>${boss ? t('myDmg') : t('score')}</small><span id="hS">0</span></div><div><small>${t('combo')}</small><span id="hC">x0</span></div><div><small>${t('wpmH')}</small><span id="hW">0</span></div><div><small>${t('time')}</small><span id="hT"></span></div></div>
       <div class="word" id="wc"></div><div class="next" id="nx"></div><div class="side" id="side"></div>`,
+    hint: () => words[idx % L][pos],
     mount() { wc = $('#wc'); nx = $('#nx'); board = $('#side'); face = $('#face'); hpEl = $('#hp'); drawWord(); liveBoard(board, me.id); bossUi(); },
     begin() { }, onSnap() { liveBoard(board, me.id); bossUi(); },
     frame(dt, el) {
