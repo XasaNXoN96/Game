@@ -6,12 +6,14 @@ const tts = require('./tts');
 const tower = require('./tower-server');
 const bots = require('./tower-bots');
 
+// Внутри exe файлы программы лежат «внутри» и только читаются, а данные (рейтинг, комнаты, PIN) пишутся рядом с exe
+const HOME = process.pkg ? path.dirname(process.execPath) : __dirname;
 const BASE_PORT = +process.env.PORT || 3000;
 // Несколько учителей / несколько запусков: каждый запуск занимает свой «слот» (порт и папка данных),
 // поэтому комнаты, рейтинг и сохранения разных запусков не мешают друг другу.
 function claimSlot() {
   for (let i = 0; i < 30; i++) {
-    const lock = path.join(__dirname, '.lock-' + i);
+    const lock = path.join(HOME, '.lock-' + i);
     try {
       const pid = +fs.readFileSync(lock, 'utf8');
       if (pid && pid !== process.pid) { try { process.kill(pid, 0); continue; } catch (e) { if (e.code === 'EPERM') continue; } }
@@ -24,13 +26,13 @@ function claimSlot() {
 }
 const SLOT = claimSlot();
 const PORT = BASE_PORT + SLOT;
-const DATA = SLOT === 0 ? __dirname : path.join(__dirname, 'data-' + SLOT);
+const DATA = SLOT === 0 ? HOME : path.join(HOME, 'data-' + SLOT);
 if (SLOT) { try { fs.mkdirSync(DATA, { recursive: true }); } catch { } }
 process.on('SIGINT', () => process.exit(0)); process.on('SIGTERM', () => process.exit(0));
 // PIN: переменная ADMIN_PIN, иначе файл config.json (его можно поменять в панели учителя), иначе 1234
 const CONFIG_FILE = path.join(DATA, 'config.json');
 let config = {};
-try { config = JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf8')) || {}; } catch { try { config = JSON.parse(fs.readFileSync(path.join(__dirname, 'config.json'), 'utf8')) || {}; } catch { config = {}; } }
+try { config = JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf8')) || {}; } catch { try { config = JSON.parse(fs.readFileSync(path.join(HOME, 'config.json'), 'utf8')) || {}; } catch { config = {}; } }
 let PIN = String(process.env.ADMIN_PIN || config.pin || '1234');
 const pinIsDefault = () => PIN === '1234';
 const EMOJI = ['🚗', '🚕', '🚙', '🏎️', '🚓', '🚑', '🚒', '🚌', '🛵', '🏍️', '🚜', '🛻', '🚲', '🛴', '🛸', '🚀', '🐢', '🐇', '🦄', '🐉', '🦊', '🐼', '🐸', '🦁'];
@@ -788,6 +790,6 @@ server.on('listening', () => {
   console.log('  Учитель (админ):  http://localhost:' + port + '/admin     PIN: ' + (pinIsDefault() ? PIN + '  (стандартный: смените его в панели учителя)' : '(ваш)'));
   for (const ip of lanIPs()) console.log('  Ученики заходят:  http://' + ip + ':' + port);
   console.log('\n  (все должны быть в одной Wi-Fi сети). Остановить: Ctrl+C\n');
-  if (process.env.OPEN_BROWSER) require('child_process').spawn('cmd', ['/c', 'start', '', 'http://localhost:' + port + '/admin'], { stdio: 'ignore', windowsHide: true }).on('error', () => { });
+  if (process.env.OPEN_BROWSER || process.pkg) require('child_process').spawn('cmd', ['/c', 'start', '', 'http://localhost:' + port + '/admin'], { stdio: 'ignore', windowsHide: true }).on('error', () => { });
 });
 server.listen(port, '0.0.0.0');
