@@ -161,7 +161,7 @@ const PZ = (() => {
       const ice = id === 'snow', body = ice ? '#9fe3ff' : '#5fd35a', barrel = ice ? '#6fc7f2' : '#46bb44', stem = ice ? '#4fb4d8' : '#3fae3f';
       line(c, [[0, 0], [sway, -30], [sway * 1.5, -52]], stem, 9);
       leaf(c, -3, -20, Math.PI + .5, 34, stem); leaf(c, 3, -14, -.5, 34, stem);
-      c.save(); c.translate(sway * 1.5 - kick, -74);
+      c.save(); c.translate(sway * 1.5 - kick, -78); c.scale(1.2, 1.2);
       leaf(c, -4, -22, -2.3, 24, stem); leaf(c, 2, -23, -1.2, 22, stem); leaf(c, 6, -21, -.5, 18, stem);
       rr(c, 12, -11, 36, 24, 10, barrel); oval(c, 48, 1, 7, 13, ice ? '#4fb4d8' : '#2f922f'); oval(c, 50, 1, 4, 8, '#0e2a0e');
       circ(c, 0, 0, 27, body);
@@ -189,7 +189,7 @@ const PZ = (() => {
     } else if (id === 'sunflower') {
       line(c, [[0, 0], [sway, -34], [sway * 1.4, -60]], '#3fae3f', 9);
       leaf(c, -3, -22, Math.PI + .4, 38, '#3fae3f'); leaf(c, 3, -16, -.4, 38, '#3fae3f');
-      c.save(); c.translate(sway * 1.4, -82); c.rotate(Math.sin(t / 700) * .05);
+      c.save(); c.translate(sway * 1.4, -90); c.scale(1.22, 1.22); c.rotate(Math.sin(t / 700) * .05);
       for (let i = 0; i < 14; i++) { c.save(); c.rotate(i * Math.PI * 2 / 14); oval(c, 0, -32, 8, 15, i % 2 ? '#ffd23f' : '#ffc400'); c.restore(); }
       circ(c, 0, 0, 22, '#8b5a2b');
       c.fillStyle = '#5e3a1a'; for (let i = 0; i < 12; i++) { const a = i * 2.4, r = 4 + (i % 4) * 4; c.beginPath(); c.arc(Math.cos(a) * r, Math.sin(a) * r + 2, 1.6, 0, 7); c.fill(); }
@@ -259,7 +259,7 @@ const PZ = (() => {
     const big = kind === 'giant' || kind === 'boss', crown = kind === 'boss', run = kind === 'runner', jock = kind === 'jock', skel = kind === 'koschei', danc = kind === 'dancer', jump = kind === 'jumper', thief = kind === 'thief', doc = kind === 'doctor';
     const s = (o.scale || 1) * (crown ? 1.75 : big ? 1.55 : jock ? 1.28 : run ? .92 : 1);
     const ph = t / (run ? 150 : big ? 520 : 330) + (o.seed || 0), bob = Math.abs(Math.sin(ph)) * (run ? 4 : 3), swing = Math.sin(ph);
-    const skin = crown ? '#c77dd9' : big ? '#9a86c4' : skel ? '#ece6d2' : jock ? '#b7cf85' : run ? '#a5c26b' : '#a9bf93';
+    const skin = crown ? '#c77dd9' : big ? '#9a86c4' : skel ? '#ece6d2' : jock ? '#b7cf85' : run ? '#b0c87a' : '#b6c8a6';
     const shirt = crown ? '#8c1f4f' : big ? '#6a4a7c' : run ? '#c9423f' : kind === 'flag' ? '#4a6fa5' : jock ? '#e8553d' : danc ? '#a53fd6' : thief ? '#2b2b3a' : doc ? '#f4f7fb' : skel ? '#3b2a55' : '#8b7762';
     c.save(); c.translate(x, y); c.scale(s, s);
     oval(c, 0, 2, 26, 7, 'rgba(0,0,0,.25)');
@@ -272,13 +272,14 @@ const PZ = (() => {
     // ноги
     for (const [d, sg] of [[-9, 1], [8, -1]]) {
       const fx = d + sg * swing * (run ? 13 : 8) * (o.eating ? 0 : 1), fy = -Math.max(0, -sg * swing) * 5;
-      line(c, [[d, -36], [fx, fy - 2]], skel ? '#ece6d2' : '#56688a', skel ? 6 : jock ? 14 : 11); oval(c, fx - 4, fy, 11, 5.5, '#3b2f2f');
+      line(c, [[d, -38], [fx, fy - 2]], skel ? '#ece6d2' : '#5d6f93', skel ? 8 : jock ? 19 : 16); oval(c, fx - 6, fy, 14, 7, '#3b2f2f');
       if (jump) { c.strokeStyle = '#8a95a5'; c.lineWidth = 3; c.beginPath(); for (let q = 0; q < 4; q++) { c.moveTo(fx - 9, fy + 2 + q * 2); c.lineTo(fx + 1, fy + 3 + q * 2); } c.stroke(); }
     }
     // туловище
-    c.save(); c.translate(0, -bob);
-    const tw = jock ? 25 : 17;
-    rr(c, -tw, -74, tw * 2, 40, 8, shirt);
+    c.save(); c.translate(0, -bob); c.translate(0, -36); c.rotate(-.13); c.translate(0, 36);          // сутулится вперёд
+    const tw = jock ? 29 : 22;
+    rr(c, -tw, -78, tw * 2, 46, 9, shirt);
+    if (!skel && !jock && !doc && !thief && !danc && kind !== 'flag') { poly(c, [[-tw, -78], [-tw + 9, -78], [-tw + 3, -62]], tone(shirt, -.25)); poly(c, [[tw, -78], [tw - 9, -78], [tw - 3, -62]], tone(shirt, -.25)); c.fillStyle = tone(shirt, -.3); c.beginPath(); c.arc(-9, -50, 3, 0, 7); c.arc(10, -44, 2.4, 0, 7); c.fill(); }   // воротник и дырки
     if (jock) { circ(c, -22, -60, 9, skin); circ(c, 22, -60, 9, skin); rr(c, -18, -72, 36, 10, 5, '#ff7a5c'); }                       // мускулы и майка
     if (skel) { c.strokeStyle = '#ece6d2'; c.lineWidth = 3; c.beginPath(); for (let q = 0; q < 4; q++) { c.moveTo(-12, -68 + q * 8); c.lineTo(12, -68 + q * 8); } c.moveTo(0, -72); c.lineTo(0, -36); c.stroke(); }
     if (danc) { c.fillStyle = '#ffd23f'; for (let q = 0; q < 5; q++) { c.beginPath(); c.arc(-10 + q * 5, -64 + Math.abs(q - 2) * 2, 2.5, 0, 7); c.fill(); } }
@@ -287,9 +288,9 @@ const PZ = (() => {
     if (kind !== 'flag' && !doc && !thief && !danc && !skel && !jock) poly(c, [[-3, -70], [4, -70], [6, -50], [0, -42], [-5, -50]], big ? '#c9a227' : '#b5303f');
     c.strokeStyle = 'rgba(0,0,0,.35)'; c.lineWidth = 2; c.beginPath(); c.moveTo(-17, -40); c.lineTo(-12, -34); c.lineTo(-6, -40); c.lineTo(0, -34); c.lineTo(6, -40); c.lineTo(12, -34); c.lineTo(17, -40); c.stroke();
     // руки вперёд
-    const aw = jock ? 15 : skel ? 5 : 9, up = o.dance ? -46 : 0;
-    line(c, [[-12, -64], [-34, -60 + swing * 3 + eating + up], [-52, -58 + swing * 2 + up * 1.6]], skin, aw); circ(c, -53, -58 + swing * 2 + up * 1.6, jock ? 9 : 6, skin);
-    line(c, [[-6, -56], [-28, -50 - swing * 3 + up * .6], [-46, -46 - swing * 2 + eating + up]], skel ? '#d8d2bd' : '#8fb36f', aw); circ(c, -47, -46 - swing * 2 + up, jock ? 9 : 6, skel ? '#d8d2bd' : '#8fb36f');
+    const aw = jock ? 19 : skel ? 7 : 14, up = o.dance ? -46 : 0;
+    line(c, [[-12, -64], [-34, -60 + swing * 3 + eating + up], [-52, -58 + swing * 2 + up * 1.6]], skin, aw); circ(c, -54, -58 + swing * 2 + up * 1.6, jock ? 11 : 8, skin);
+    line(c, [[-6, -56], [-28, -50 - swing * 3 + up * .6], [-46, -46 - swing * 2 + eating + up]], skel ? '#d8d2bd' : '#9db98a', aw); circ(c, -48, -46 - swing * 2 + up, jock ? 11 : 8, skel ? '#d8d2bd' : '#9db98a');
     if (thief) { rr(c, -60, -44, 22, 24, 6, '#8a5a2b'); c.fillStyle = '#ffd23f'; c.font = 'bold 14px Segoe UI'; c.textAlign = 'center'; c.fillText('$', -49, -26); }
     if (doc) { rr(c, -62, -52, 26, 6, 3, '#cfe8ff'); poly(c, [[-62, -53], [-70, -49], [-62, -45]], '#cfe8ff'); }
     if (kind === 'flag') {
@@ -297,7 +298,7 @@ const PZ = (() => {
       c.beginPath(); c.moveTo(-47, -124); c.quadraticCurveTo(-30, -130 + swing * 4, -10, -122 + swing * 5); c.quadraticCurveTo(-28, -112 - swing * 3, -47, -106); c.closePath(); c.fillStyle = '#e8334a'; c.fill(); c.strokeStyle = INK; c.lineWidth = 2.2; c.stroke();
     }
     // голова
-    c.translate(-4, 0);
+    c.translate(-4, 0); c.save(); c.translate(0, -88); c.scale(1.34, 1.34); c.translate(0, 88);
     circ(c, 0, -90, 19, skin);
     c.strokeStyle = '#2b2b3a'; c.lineWidth = 2.4; c.lineCap = 'round';
     if (kind === 'normal' || kind === 'flag' || run) { c.beginPath(); c.moveTo(-8, -108); c.lineTo(-10, -116); c.moveTo(0, -109); c.lineTo(1, -118); c.moveTo(8, -107); c.lineTo(12, -113); c.stroke(); }
@@ -316,6 +317,7 @@ const PZ = (() => {
     if (kind === 'cone') { poly(c, [[-17, -104], [-3, -140], [11, -104]], '#ff8a1f'); poly(c, [[-12, -113], [-3, -129], [6, -113]], '#fff'); poly(c, [[-15, -106], [-3, -104], [11, -106], [13, -101], [-17, -101]], '#ff6a00'); }
     if (kind === 'bucket') { poly(c, [[-18, -104], [-14, -130], [10, -130], [14, -104]], '#9aa7b5'); c.strokeStyle = '#6c7a89'; c.lineWidth = 2; c.beginPath(); c.moveTo(-16, -114); c.lineTo(12, -114); c.moveTo(-17, -122); c.lineTo(13, -122); c.stroke(); rr(c, -21, -106, 36, 6, 3, '#7e8b99'); }
     if (run) { rr(c, -19, -105, 38, 7, 3, '#ff2d4d'); poly(c, [[19, -102], [32, -96], [22, -94]], '#ff2d4d'); }
+    c.restore();
     if (big) { c.fillStyle = '#e8e0c8'; for (let i = -2; i <= 2; i++) { c.beginPath(); c.arc(i * 6, -70 + Math.abs(i) * 2, 3, 0, 7); c.fill(); c.stroke(); } }
     c.restore();
     if (o.flash > 0) { c.globalAlpha = Math.min(1, o.flash / 120) * .4; c.fillStyle = '#fff'; c.beginPath(); c.ellipse(-8, -70, 42, 70, 0, 0, 7); c.fill(); }
