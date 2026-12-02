@@ -80,7 +80,7 @@ function plantPlan(sec, diff, zk) {
   return { waves, waveLen, perWave, gap: waveLen * .72 / perWave, total: perWave * waves + waves * 2 };       // + король и зомби с флагом в каждой волне
 }
 const PZ = (() => {
-  const INK = '#1b1b2e', W = 960, H = 420, LANE = 322, PLANT_X = 150, MAXLV = 8;
+  const INK = '#1b1b2e', W = 960, H = 520, LANE = 408, PLANT_X = 150, MAXLV = 8;
   // hp: сколько укусов выдерживает растение (10 — и оно погибает)
   const PLANTS = {
     pea: { dmg: 10, len: 6, hp: 10 }, snow: { dmg: 8, len: 6, hp: 10 }, cactus: { dmg: 16, len: 8, hp: 10 },
@@ -115,7 +115,7 @@ const PZ = (() => {
     if (!isHex(col)) return col;
     const g = c.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, tone(col, .3)); g.addColorStop(.5, col); g.addColorStop(1, tone(col, -.28)); return g;
   };
-  const edge = c => { c.strokeStyle = INK; c.lineWidth = 2.3; c.lineJoin = 'round'; c.stroke(); };
+  const edge = c => { c.strokeStyle = INK; c.lineWidth = 3; c.lineJoin = 'round'; c.stroke(); };
   const shine = (c, x, y, rx, ry, rot = -.6) => { c.fillStyle = 'rgba(255,255,255,.4)'; c.beginPath(); c.ellipse(x, y, rx, ry, rot, 0, 7); c.fill(); };
   const circ = (c, x, y, r, col) => {
     c.beginPath(); c.arc(x, y, r, 0, 7);
@@ -155,7 +155,6 @@ const PZ = (() => {
     const sway = Math.sin(t / 520) * 2.2, kick = fire * 7;
     c.save(); c.translate(x, y); c.scale(s, s);
     c.fillStyle = 'rgba(0,0,0,.22)'; c.beginPath(); c.ellipse(4, 8, 50, 12, 0, 0, 7); c.fill();
-    oval(c, 0, 3, 42, 11, '#7b4a26'); oval(c, 0, 0, 30, 7, '#9a6234');                                    // грядка
     for (const d of [-26, 20, 34]) { c.strokeStyle = '#3fae3f'; c.lineWidth = 2.5; c.lineCap = 'round'; c.beginPath(); c.moveTo(d, 2); c.lineTo(d - 3, -9); c.moveTo(d, 2); c.lineTo(d + 4, -8); c.stroke(); }
     c.translate(sway * .4, 0);
     if (id === 'pea' || id === 'snow') {
@@ -260,8 +259,8 @@ const PZ = (() => {
     const big = kind === 'giant' || kind === 'boss', crown = kind === 'boss', run = kind === 'runner', jock = kind === 'jock', skel = kind === 'koschei', danc = kind === 'dancer', jump = kind === 'jumper', thief = kind === 'thief', doc = kind === 'doctor';
     const s = (o.scale || 1) * (crown ? 1.75 : big ? 1.55 : jock ? 1.28 : run ? .92 : 1);
     const ph = t / (run ? 150 : big ? 520 : 330) + (o.seed || 0), bob = Math.abs(Math.sin(ph)) * (run ? 4 : 3), swing = Math.sin(ph);
-    const skin = crown ? '#c77dd9' : big ? '#9a86c4' : skel ? '#ece6d2' : jock ? '#b7cf85' : run ? '#a5c26b' : '#9dc27d';
-    const shirt = crown ? '#8c1f4f' : big ? '#6a4a7c' : run ? '#c9423f' : kind === 'flag' ? '#4a6fa5' : jock ? '#e8553d' : danc ? '#a53fd6' : thief ? '#2b2b3a' : doc ? '#f4f7fb' : skel ? '#3b2a55' : '#8e9aa8';
+    const skin = crown ? '#c77dd9' : big ? '#9a86c4' : skel ? '#ece6d2' : jock ? '#b7cf85' : run ? '#a5c26b' : '#a9bf93';
+    const shirt = crown ? '#8c1f4f' : big ? '#6a4a7c' : run ? '#c9423f' : kind === 'flag' ? '#4a6fa5' : jock ? '#e8553d' : danc ? '#a53fd6' : thief ? '#2b2b3a' : doc ? '#f4f7fb' : skel ? '#3b2a55' : '#8b7762';
     c.save(); c.translate(x, y); c.scale(s, s);
     oval(c, 0, 2, 26, 7, 'rgba(0,0,0,.25)');
     if (o.hop) c.translate(0, -o.hop);
@@ -302,7 +301,8 @@ const PZ = (() => {
     circ(c, 0, -90, 19, skin);
     c.strokeStyle = '#2b2b3a'; c.lineWidth = 2.4; c.lineCap = 'round';
     if (kind === 'normal' || kind === 'flag' || run) { c.beginPath(); c.moveTo(-8, -108); c.lineTo(-10, -116); c.moveTo(0, -109); c.lineTo(1, -118); c.moveTo(8, -107); c.lineTo(12, -113); c.stroke(); }
-    oval(c, -9, -92, 6.5, 7.5, '#fff'); circ(c, -10.5, -91, 2.6, INK); oval(c, 3, -93, 5, 6, '#fff'); circ(c, 2, -92, 2.2, INK);
+    c.fillStyle = 'rgba(70,50,90,.35)'; c.beginPath(); c.ellipse(-9, -87, 8, 4, 0, 0, 7); c.ellipse(4, -88, 6, 3.4, 0, 0, 7); c.fill();
+    oval(c, -9, -92, 8.5, 9.5, '#fff'); circ(c, -10.5, -90, 3.1, INK); oval(c, 4, -93, 6.5, 8, '#fff'); circ(c, 3, -92, 2.7, INK);
     c.strokeStyle = INK; c.lineWidth = 2.4; c.beginPath(); c.moveTo(-14, -98); c.lineTo(-4, -96); c.moveTo(0, -99); c.lineTo(8, -97); c.stroke();
     c.fillStyle = '#4a1020'; c.beginPath(); c.ellipse(-4, -80 + eating * .3, 8, 4 + Math.max(0, eating * .5), 0, 0, 7); c.fill();
     c.fillStyle = '#fff'; c.fillRect(-9, -83, 3, 3); c.fillRect(-2, -83, 3, 3);
@@ -343,25 +343,35 @@ const PZ = (() => {
   function background(dusk) {
     if (bgCache && bgCache.dusk === dusk) return bgCache.cv;
     const cv = document.createElement('canvas'); cv.width = W * 2; cv.height = H * 2; const c = cv.getContext('2d'); c.scale(2, 2);
-    const sky = c.createLinearGradient(0, 0, 0, 220); sky.addColorStop(0, dusk ? '#5b5ea6' : '#7fd0ff'); sky.addColorStop(1, dusk ? '#f2b6a0' : '#e6f8ff'); c.fillStyle = sky; c.fillRect(0, 0, W, 230);
-    c.fillStyle = dusk ? '#4b5a8a' : '#a7dcb0'; c.beginPath(); c.moveTo(0, 190); for (let x = 0; x <= W; x += 20) c.lineTo(x, 175 + Math.sin(x / 90) * 16 + Math.sin(x / 33) * 4); c.lineTo(W, 230); c.lineTo(0, 230); c.fill();
-    c.fillStyle = dusk ? '#3a4672' : '#86cc8f'; c.beginPath(); c.moveTo(0, 210); for (let x = 0; x <= W; x += 20) c.lineTo(x, 200 + Math.sin(x / 70 + 2) * 12); c.lineTo(W, 240); c.lineTo(0, 240); c.fill();
-    for (const [tx, ty, r] of [[430, 190, 34], [560, 196, 28], [770, 188, 36]]) { c.fillStyle = dusk ? '#2f5a45' : '#3fae5a'; c.beginPath(); c.arc(tx, ty, r, 0, 7); c.arc(tx - r * .8, ty + 8, r * .7, 0, 7); c.arc(tx + r * .8, ty + 8, r * .7, 0, 7); c.fill(); c.fillStyle = '#7a4a26'; c.fillRect(tx - 5, ty + 20, 10, 26); }
-    // забор
-    c.fillStyle = '#f5e9d2'; c.strokeStyle = INK; c.lineWidth = 2;
-    for (let x = 6; x < W; x += 34) { c.beginPath(); c.moveTo(x, 232); c.lineTo(x, 206); c.lineTo(x + 11, 198); c.lineTo(x + 22, 206); c.lineTo(x + 22, 232); c.closePath(); c.fill(); c.stroke(); }
-    c.fillStyle = '#e0cfae'; c.fillRect(0, 216, W, 6); c.strokeRect(0, 216, W, 6);
-    // газон
-    const lawn = c.createLinearGradient(0, 232, 0, H); lawn.addColorStop(0, '#7ddc5f'); lawn.addColorStop(1, '#4fb446'); c.fillStyle = lawn; c.fillRect(0, 232, W, H - 232);
-    for (let i = 0; i < 14; i++) { c.fillStyle = i % 2 ? 'rgba(255,255,255,.06)' : 'rgba(0,60,0,.06)'; c.fillRect(i * 70, 232, 70, H - 232); }
-    c.fillStyle = 'rgba(255,255,170,.22)'; c.fillRect(0, LANE - 44, W, 62);                               // дорожка зомби
-    c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 2; c.setLineDash([12, 12]); c.beginPath(); c.moveTo(70, LANE + 20); c.lineTo(W - 70, LANE + 20); c.stroke(); c.setLineDash([]);
-    for (let i = 0; i < 40; i++) { const fx = (i * 197 + 31) % W, fy = 340 + (i * 61) % 70; c.fillStyle = ['#fff', '#ffd23f', '#ff8fc0'][i % 3]; c.beginPath(); c.arc(fx, fy, 3, 0, 7); c.fill(); c.fillStyle = '#3fae3f'; c.fillRect(fx - 1, fy + 3, 2, 5); }
-    // дом слева
-    c.fillStyle = '#f2d8a7'; c.fillRect(0, 150, 72, 150); c.strokeRect(0, 150, 72, 150);
-    poly(c, [[-6, 154], [36, 104], [80, 154]], '#c8503f'); rr(c, 14, 222, 34, 78, 5, '#7a4a26'); circ(c, 40, 262, 3, '#ffd23f'); rr(c, 10, 176, 26, 26, 3, '#bfeaff');
-    // кладбище справа
-    for (const [gx, gy] of [[900, 296], [936, 340], [872, 360]]) { c.fillStyle = '#9aa3ad'; c.beginPath(); c.moveTo(gx - 14, gy + 30); c.lineTo(gx - 14, gy); c.arc(gx, gy, 14, Math.PI, 0); c.lineTo(gx + 14, gy + 30); c.closePath(); c.fill(); c.stroke(); c.strokeStyle = '#5b636c'; c.beginPath(); c.moveTo(gx - 5, gy + 2); c.lineTo(gx + 5, gy + 2); c.moveTo(gx, gy - 5); c.lineTo(gx, gy + 9); c.stroke(); c.strokeStyle = INK; }
+    const X0 = 104, Y0 = 100, P = 80;                                           // газон: 5 дорожек по 80, клетки как в шахматах
+    c.fillStyle = dusk ? '#274a2c' : '#3f9a35'; c.fillRect(0, 0, W, H);
+    // верх: живая изгородь и забор
+    c.fillStyle = dusk ? '#1f3d2a' : '#2f7d2f'; c.fillRect(0, 0, W, 64);
+    for (let x = 0; x < W; x += 46) { c.fillStyle = dusk ? '#27503a' : '#3aa23a'; c.beginPath(); c.arc(x + 20, 62, 30, Math.PI, 0); c.fill(); }
+    c.fillStyle = '#f5ead2'; c.strokeStyle = INK; c.lineWidth = 2.5;
+    for (let x = 112; x < W; x += 30) { c.beginPath(); c.moveTo(x, 100); c.lineTo(x, 76); c.lineTo(x + 8, 68); c.lineTo(x + 16, 76); c.lineTo(x + 16, 100); c.closePath(); c.fill(); c.stroke(); }
+    // клетки газона
+    for (let r = 0; r < 5; r++) for (let i = 0; X0 + i * P < W; i++) {
+      const dark = (r + i) % 2 === 0;
+      c.fillStyle = dusk ? (dark ? '#2f6a35' : '#37773d') : (dark ? '#5bb83e' : '#6cca4b'); c.fillRect(X0 + i * P, Y0 + r * P, P, P);
+    }
+    c.fillStyle = dusk ? '#2a5c30' : '#4aa335'; c.fillRect(X0, Y0 + 5 * P, W - X0, H - Y0 - 5 * P);
+    c.strokeStyle = 'rgba(0,50,0,.25)'; c.lineWidth = 1.5; for (let r = 0; r <= 5; r++) { c.beginPath(); c.moveTo(X0, Y0 + r * P); c.lineTo(W, Y0 + r * P); c.stroke(); }
+    for (let i = 0; i < 160; i++) { const fx = X0 + ((i * 197 + 31) % (W - X0)), fy = Y0 + ((i * 71 + 13) % (5 * P)); c.fillStyle = 'rgba(255,255,255,.07)'; c.fillRect(fx, fy, 2, 6); c.fillStyle = 'rgba(0,70,0,.12)'; c.fillRect(fx + 5, fy + 3, 2, 5); }
+    for (let i = 0; i < 26; i++) { const fx = X0 + 20 + ((i * 233 + 17) % (W - X0 - 40)), fy = Y0 + 8 + ((i * 97 + 29) % (5 * P - 16)); c.fillStyle = ['#fff', '#ffe36b', '#ff9ccf'][i % 3]; c.beginPath(); c.arc(fx, fy, 3, 0, 7); c.fill(); }
+    // дорожка и дом слева
+    c.fillStyle = dusk ? '#8a7f6a' : '#d8c9a2'; c.fillRect(0, 0, X0, H); c.strokeStyle = INK; c.lineWidth = 3; c.beginPath(); c.moveTo(X0, 0); c.lineTo(X0, H); c.stroke();
+    c.fillStyle = dusk ? '#9c6a4a' : '#e9d3a6'; c.fillRect(0, 0, 56, H); c.strokeRect(0, 0, 56, H);
+    poly(c, [[-4, 0], [-4, 96], [56, 96], [56, 30], [30, 0]], dusk ? '#7a3a2f' : '#c8503f');
+    for (let r = 0; r < 5; r++) { c.fillStyle = 'rgba(0,0,0,.12)'; c.fillRect(56, Y0 + r * P + 4, X0 - 56, P - 8); }
+    for (const wy of [Y0 + 10, Y0 + 3 * P + 10]) rr(c, 12, wy, 30, 34, 4, '#bfeaff');
+    rr(c, 10, Y0 + 2 * P + 6, 36, 60, 5, '#7a4a26'); circ(c, 38, Y0 + 2 * P + 36, 3, '#ffd23f');
+    for (let r = 0; r < 5; r++) for (let q = 0; q < 3; q++) { c.fillStyle = 'rgba(120,100,70,.45)'; c.beginPath(); c.ellipse(70 + q * 11, Y0 + r * P + 20 + q * 12, 6, 3, 0, 0, 7); c.fill(); }
+    // надгробия в правом верхнем углу
+    for (const [gx, gy] of [[900, 66], [936, 84]]) { c.fillStyle = '#9aa3ad'; c.beginPath(); c.moveTo(gx - 13, gy + 28); c.lineTo(gx - 13, gy); c.arc(gx, gy, 13, Math.PI, 0); c.lineTo(gx + 13, gy + 28); c.closePath(); c.fill(); c.stroke(); c.fillStyle = '#6b737c'; c.fillRect(gx - 2, gy - 4, 4, 14); c.fillRect(gx - 7, gy, 14, 4); }
+    c.fillStyle = 'rgba(255,255,170,.18)'; c.fillRect(X0, Y0 + 3 * P, W - X0, P);                      // дорожка игрока
+    c.strokeStyle = 'rgba(255,240,120,.8)'; c.lineWidth = 3; c.setLineDash([14, 10]); c.strokeRect(X0 + 2, Y0 + 3 * P + 2, W - X0 - 4, P - 4); c.setLineDash([]);
+    if (dusk) { c.fillStyle = 'rgba(20,10,60,.28)'; c.fillRect(0, 0, W, H); }
     bgCache = { dusk, cv };
     return cv;
   }
@@ -546,7 +556,7 @@ const PZ = (() => {
     /* --- рисование кадра --- */
     function hud(el) {
       c.save(); c.font = 'bold 20px Segoe UI'; c.textBaseline = 'middle';
-      const panel = (x, y, w, h) => { c.fillStyle = 'rgba(20,14,50,.78)'; c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, 14) : c.rect(x, y, w, h); c.fill(); c.strokeStyle = 'rgba(255,255,255,.3)'; c.lineWidth = 1.5; c.stroke(); };
+      const panel = (x, y, w, h) => { const g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#a8703a'); g.addColorStop(.5, '#7d4d24'); g.addColorStop(1, '#5a3517'); c.fillStyle = g; c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, 12) : c.rect(x, y, w, h); c.fill(); c.strokeStyle = '#2c1809'; c.lineWidth = 3; c.stroke(); c.strokeStyle = 'rgba(255,214,140,.55)'; c.lineWidth = 1.5; c.beginPath(); c.roundRect ? c.roundRect(x + 3, y + 3, w - 6, h - 6, 9) : c.rect(x + 3, y + 3, w - 6, h - 6); c.stroke(); };
       panel(10, 10, 300, 64);
       const frac = Math.max(0, lives / hpMax);                                      // жизни растения
       c.fillStyle = 'rgba(0,0,0,.5)'; c.beginPath(); c.roundRect ? c.roundRect(20, 20, 280, 22, 11) : c.rect(20, 20, 280, 22); c.fill();
@@ -561,7 +571,7 @@ const PZ = (() => {
       const q = queue(); if (!q.length || !q[0].word || dead) return;
       const word = q[0].word, next = q.slice(1).map(z => z.word).filter(Boolean);
       c.save(); c.font = 'bold 40px Segoe UI'; c.textBaseline = 'middle'; c.textAlign = 'left';
-      const ww = c.measureText(word).width, bw = Math.max(210, ww + 56), bh = 92, bx = Math.min(W - bw - 10, Math.max(86, PLANT_X + 70 - bw / 2)), by = 92;
+      const ww = c.measureText(word).width, bw = Math.max(210, ww + 56), bh = 92, bx = Math.min(W - bw - 10, Math.max(86, PLANT_X + 70 - bw / 2)), by = Math.max(74, LANE - 236);
       if (bubbleShake > 0) c.translate((Math.random() - .5) * 8, 0);
       c.fillStyle = 'rgba(0,0,0,.2)'; c.beginPath(); c.roundRect ? c.roundRect(bx + 4, by + 6, bw, bh, 22) : c.rect(bx + 4, by + 6, bw, bh); c.fill();
       c.fillStyle = '#fffdf2'; c.strokeStyle = INK; c.lineWidth = 4;
@@ -586,13 +596,35 @@ const PZ = (() => {
       }
       if (z.hp < z.max) { c.fillStyle = INK; c.fillRect(z.x - 33, top + 14, 56, 8); c.fillStyle = '#ff4f5e'; c.fillRect(z.x - 31, top + 16, 52 * z.hp / z.max, 4); }
     }
+
+    /* --- остальные 4 дорожки: растения стреляют по зомби (для красоты, на игру не влияют) --- */
+    const ROWY = [168, 248, 328, 408, 488], SEED = ['sunflower', 'pea', 'snow', 'nut', 'cherry', 'corn', 'cactus'];
+    const decor = [0, 1, 2, 4].map(r => ({ r, y: ROWY[r], plants: [0, 1].map(i => ({ x: PLANT_X + i * 80, k: SEED[(r * 3 + i * 5 + 1) % SEED.length], cd: 800 + Math.random() * 1800 })), zs: [], peas: [], nextZ: Math.random() * 3000 }));
+    const decorKinds = ['normal', 'normal', 'cone', 'bucket', 'flag', 'runner'];
+    function decorStep(dt) {
+      for (const d of decor) {
+        d.nextZ -= dt; if (d.nextZ <= 0 && d.zs.length < 2) { d.zs.push({ x: W + 40, kind: decorKinds[(Math.random() * decorKinds.length) | 0], hp: 3, seed: Math.random() * 6, dying: 0, flash: 0 }); d.nextZ = 5000 + Math.random() * 6000; }
+        for (const p of d.plants) if (p.k !== 'sunflower' && p.k !== 'nut' && (p.cd -= dt) <= 0) { p.cd = 1800 + Math.random() * 1200; if (d.zs.some(z => !z.dying && z.x > p.x + 40 && z.x < W - 20)) d.peas.push({ x: p.x + 48, ice: p.k === 'snow' }); }
+        for (const q of d.peas) { q.x += 520 * dt / 1000; const z = d.zs.find(z => !z.dying && Math.abs(z.x - q.x) < 22); if (z) { q.gone = 1; z.hp--; z.flash = 120; if (z.hp <= 0) z.dying = 1; } else if (q.x > W) q.gone = 1; }
+        d.peas = d.peas.filter(q => !q.gone);
+        for (const z of d.zs) { if (z.dying) { z.dying += dt; continue; } if (z.flash > 0) z.flash -= dt; if (z.x > d.plants[1].x + 60) z.x -= (z.kind === 'runner' ? 26 : 12) * dt / 1000; else { z.x = d.plants[1].x + 60; z.hp -= dt / 2500; if (z.hp <= 0) z.dying = 1; } }
+        d.zs = d.zs.filter(z => !z.dying || z.dying < 700);
+      }
+    }
+    function decorDraw(layer) {                         // layer 0: дорожки выше игрока, 1: дорожка ниже
+      for (const d of decor) {
+        if ((d.r > 3 ? 1 : 0) !== layer) continue;
+        c.save(); c.fillStyle = '#d63a2e'; c.strokeStyle = INK; c.lineWidth = 2.5; c.beginPath(); c.roundRect ? c.roundRect(58, d.y - 26, 36, 22, 6) : c.rect(58, d.y - 26, 36, 22); c.fill(); c.stroke(); c.fillStyle = '#444'; c.beginPath(); c.arc(66, d.y - 2, 6, 0, 7); c.arc(86, d.y - 2, 6, 0, 7); c.fill(); c.stroke(); c.restore();
+        for (const p of d.plants) drawPlant(c, p.k, p.x, d.y, .74, T + p.x * 3, 0, 0);
+        for (const z of [...d.zs].sort((a, b) => a.x - b.x)) drawZombie(c, z.kind, z.x, d.y, T, { scale: .74, seed: z.seed, dying: z.dying ? Math.min(1, z.dying / 600) : 0, flash: z.flash, eating: z.x <= d.plants[1].x + 62 });
+        for (const q of d.peas) { circ(c, q.x, d.y - 52, 7, q.ice ? '#9fe3ff' : '#7ddc5f'); }
+      }
+      if (layer === 1) { c.save(); c.fillStyle = '#d63a2e'; c.strokeStyle = INK; c.lineWidth = 2.5; c.beginPath(); c.roundRect ? c.roundRect(58, LANE - 26, 36, 22, 6) : c.rect(58, LANE - 26, 36, 22); c.fill(); c.stroke(); c.restore(); }
+    }
     function draw(el) {
       c.setTransform(k, 0, 0, k, 0, 0);
       c.drawImage(background(diff === 'hard'), 0, 0, W, H);
-      for (const [cx, cy, sc] of clouds) {
-        const x = ((cx + T * .008 * sc) % (W + 200)) - 100; c.fillStyle = 'rgba(255,255,255,.92)';
-        c.beginPath(); c.arc(x, cy, 22 * sc, 0, 7); c.arc(x + 26 * sc, cy - 8 * sc, 28 * sc, 0, 7); c.arc(x + 54 * sc, cy, 22 * sc, 0, 7); c.fillRect(x, cy, 54 * sc, 22 * sc); c.fill();
-      }
+      decorDraw(0);
       c.save(); if (shake > 0) c.translate((Math.random() - .5) * 6, (Math.random() - .5) * 6);
       const sc = 1.25 + level * .03;
       drawPlant(c, kind, PLANT_X, LANE, sc, T, fire, hurtFx);
@@ -611,6 +643,7 @@ const PZ = (() => {
         if (!z.dying && !z.fleeing) mark(z, queue().indexOf(z));
       }
       for (const s of shots) drawShot(c, kind, s.x, s.y, T);
+      decorDraw(1);
       for (const f of fx) {
         const u = f.age / f.life;
         if (f.age < 0) continue;
@@ -644,7 +677,7 @@ const PZ = (() => {
       onSnap() { liveBoard($('#side'), me.id); },
       stop() { },
       frame(dt, el) {
-        T += dt; bubbleShake = Math.max(0, bubbleShake - dt); ensureWords(); fire = Math.max(0, fire - dt / 160); hurtFx = Math.max(0, hurtFx - dt / 300); shake = Math.max(0, shake - dt); banner.t -= dt;
+        T += dt; decorStep(dt); bubbleShake = Math.max(0, bubbleShake - dt); ensureWords(); fire = Math.max(0, fire - dt / 160); hurtFx = Math.max(0, hurtFx - dt / 300); shake = Math.max(0, shake - dt); banner.t -= dt;
         if (!dead) {
           // новая волна каждые 45 секунд: первым идёт зомби с флагом
           const w = Math.min(PLAN.waves, 1 + Math.floor(el / waveLen));
