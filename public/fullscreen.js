@@ -11,7 +11,7 @@
   tools.id = 'tools';
   // на весь экран — только по кнопке; в «Башне» поле при этом растягивается
   let wantBig = false;
-  const inGame = () => !!document.querySelector('.tw');
+  const inGame = () => !!document.querySelector('.tw, .pz');
   const goFull = () => { if (!enter || current()) return; try { const r = enter.call(el); if (r && r.catch) r.catch(() => { }); } catch { } };
   const leaveFull = () => { if (!current()) return; try { const r = (document.exitFullscreen || document.webkitExitFullscreen).call(document); if (r && r.catch) r.catch(() => { }); } catch { } };
   const b = document.createElement('button');
@@ -30,7 +30,7 @@
   if (enter || document.querySelector) tools.appendChild(b);
   // поле берёт всю высоту, кроме кнопок под ним: ничего не закрыто
   function fitHud() {
-    const hud = document.querySelector('.tw-hud');
+    const hud = document.querySelector('.tw-hud, .pz-bar');
     if (!hud || !el.classList.contains('big')) return;
     const h = Math.ceil(hud.getBoundingClientRect().height) + 'px';
     if (el.style.getPropertyValue('--hud') !== h) el.style.setProperty('--hud', h);
@@ -43,7 +43,7 @@
     if (el.classList.contains('big') !== big) { el.classList.toggle('big', big); window.scrollTo(0, 0); }
     const icon = isOn() ? ON : OFF;
     if (b._icon !== icon) { b._icon = icon; b.innerHTML = icon; }
-    const row = big && [...document.querySelectorAll('.tw-hud > .tw-btns')].pop();
+    const row = big && [...document.querySelectorAll('.tw-hud > .tw-btns, .pz-bar')].pop();
     const exit = document.querySelector('#root .top button:not(#fsBtn):not(.mute)');
     const host = row || (exit && exit.parentElement) || document.body;
     const before = !row && exit ? exit : null;

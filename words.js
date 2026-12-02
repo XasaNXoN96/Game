@@ -7,9 +7,9 @@ const words = {
     hard: 'клавиатура путешествие одноклассник достопримечательность программирование математика библиотека приключение динозавр географическая замечательный внимательный трудолюбивый удивительный фантастический воображение любознательный энциклопедия лаборатория космонавт парашютист строительство архитектура электричество'.split(' ')
   },
   uz: {
-    easy: "uy it mol non suv olma tosh qalam kitob maktab ona ota bola qush baliq gul daraxt quyosh oy yulduz kun tun yil qor yomgir shamol bahor yoz kuz qish non osh choy sut qand tuz qo'l oyoq ko'z quloq burun".split(' '),
-    medium: "o'qituvchi o'quvchi daftar sumka darslik sinf do'st oila oshxona deraza stol stul kompyuter telefon mashina samolyot daryo tog' bog' shahar qishloq mevalar sabzavot bayram sovg'a musiqa rasm futbol".split(' '),
-    hard: "klaviatura sayohat sinfdosh dasturlash matematika kutubxona sarguzasht dinozavr geografiya ajoyib e'tiborli mehnatkash hayratlanarli tasavvur qiziquvchan ensiklopediya laboratoriya kosmonavt qurilish me'morchilik elektr".split(' ')
+    easy: "uy it mol non suv olma tosh qalam kitob maktab ona ota bola qush baliq gul daraxt quyosh oy yulduz kun tun yil qor yomgir shamol bahor yoz kuz qish non osh choy sut qand tuz oyoq quloq burun sher ari".split(' '),
+    medium: "daftar sumka darslik sinf oila oshxona deraza stol stul kompyuter telefon mashina samolyot daryo shahar qishloq mevalar sabzavot bayram musiqa rasm futbol maktab qalam yulduz baliqchi".split(' '),
+    hard: "klaviatura sayohat sinfdosh dasturlash matematika kutubxona sarguzasht dinozavr geografiya ajoyib mehnatkash hayratlanarli tasavvur qiziquvchan ensiklopediya laboratoriya kosmonavt qurilish elektr informatika mashqlar".split(' ')
   },
   en: {
     easy: 'cat dog sun map red blue book fish bird tree milk jump play ball door moon star rain snow hand foot nose cake bear frog duck pen cup bag hat egg ice box car bus run sit eat'.split(' '),
@@ -36,18 +36,18 @@ const sentences = {
     'Большой слон медленно шел по дороге к реке.'
   ],
   uz: [
-    "Biz har kuni yangi narsalarni o'rganishni yaxshi ko'ramiz.",
+    'Biz har kuni yangi narsalar bilan tanishamiz.',
     'Tez barmoqlar klaviaturada tez yozishga yordam beradi.',
     'Qishda tashqarida sovuq, uyda esa issiq va qulay.',
-    "Kichkina mushuk qizil ip bilan o'ynayapti.",
+    'Kichkina mushuk derazada yotibdi.',
     'Bahorda barcha daraxtlar yam-yashil barglar bilan qoplanadi.',
-    "Do'stlar birga bog'ga borib, velosipedda uchishdi.",
+    'Bolalar birga parkka borib, velosipedda uchishdi.',
     'Tez yozish uchun har kuni mashq qilish kerak.',
-    "Quyosh yorqin porlaydi va qushlar quvnoq qo'shiq kuylaydi.",
-    "Informatika darsida biz kompyuterda ishlashni o'rganamiz.",
-    "Yaxshi kitob doim eng yaxshi do'st bo'ladi.",
-    "Raketa osmonga baland uchib, bulutlar ortida ko'rinmay qoldi.",
-    'Klavishlarga emas, ekranga qara va barcha barmoqlar bilan yoz.'
+    'Quyosh yorqin porlaydi va qushlar quvnoq kuylaydi.',
+    'Informatika darsida biz kompyuterda ishlaymiz.',
+    'Yaxshi kitob bizga doim yordam beradi.',
+    'Raketa osmonga baland uchib, bulutlar ortiga kirib ketdi.',
+    'Klavishlarga emas, ekranga qarab barcha barmoqlar bilan yozing.'
   ],
   en: [
     'We love to learn something new every day.',

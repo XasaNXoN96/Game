@@ -9,7 +9,7 @@ const bots = require('./tower-bots');
 const PORT = +process.env.PORT || 3000;
 const PIN = String(process.env.ADMIN_PIN || '1234');
 const EMOJI = ['🚗', '🚕', '🚙', '🏎️', '🚓', '🚑', '🚒', '🚌', '🛵', '🏍️', '🚜', '🛻', '🚲', '🛴', '🛸', '🚀', '🐢', '🐇', '🦄', '🐉', '🦊', '🐼', '🐸', '🦁'];
-const MODES = ['race', 'rain', 'sprint', 'boss', 'balloon', 'anagram', 'memory', 'math', 'team', 'letters', 'missing', 'reverse', 'numbers', 'finish', 'runaway', 'zombie', 'ufo', 'bomb', 'mole', 'hangman', 'ninja', 'fish', 'ghost', 'chain', 'perfect', 'aim', 'stars', 'pairs', 'reaction', 'colors', 'count', 'mathclick', 'odd', 'simon', 'order', 'duo', 'duel', 'whatsgone', 'places', 'recall', 'clicktype', 'keys', 'sentences', 'dictation', 'tower'];
+const MODES = ['race', 'rain', 'sprint', 'boss', 'balloon', 'anagram', 'memory', 'math', 'team', 'letters', 'missing', 'reverse', 'numbers', 'finish', 'runaway', 'zombie', 'ufo', 'bomb', 'mole', 'hangman', 'ninja', 'fish', 'ghost', 'chain', 'perfect', 'aim', 'stars', 'pairs', 'reaction', 'colors', 'count', 'mathclick', 'odd', 'simon', 'order', 'duo', 'duel', 'whatsgone', 'places', 'recall', 'clicktype', 'keys', 'sentences', 'dictation', 'tower', 'plants'];
 const rooms = new Map();
 
 function logError(where, e) {
@@ -33,7 +33,7 @@ function cleanSettings(s, prev) {
     mode,
     lang: ['ru', 'en', 'uz'].includes(s.lang) ? s.lang : (prev.lang || 'ru'),
     diff: ['easy', 'medium', 'hard'].includes(s.diff) ? s.diff : (prev.diff || 'easy'),
-    duration: clamp(s.duration || prev.duration || (mode === 'tower' ? 600 : mode === 'race' || mode === 'team' ? 120 : 60), 20, 1800),
+    duration: clamp(s.duration || prev.duration || (mode === 'tower' ? 600 : mode === 'plants' ? 180 : mode === 'race' || mode === 'team' ? 120 : 60), 20, 1800),
     height: Math.round(clamp(s.height || prev.height || 500, 250, 2000) / 250) * 250,
     weather: ['mix', 'clear', 'wind', 'snow', 'rain'].includes(s.weather) ? s.weather : (prev.weather || 'mix'),
     place: ['mix', 'castle', 'forest', 'desert', 'ice', 'city', 'volcano', 'space', 'ocean', 'candy', 'jungle', 'factory', 'sakura', 'night', 'pirate', 'pyramid', 'dino', 'haunted', 'toys', 'neon', 'mushroom'].includes(s.place) ? s.place : (prev.place || 'mix'),
@@ -69,17 +69,21 @@ function clean(x) {
   return String(x).toLowerCase().replace(/[-–—]/g, ' ').replace(/[^\p{L}\p{N}\s']/gu, '')
     .replace(/(^|\s)'+/g, '$1').replace(/'+(?=\s|$)/g, '').replace(/\s+/g, ' ').trim();
 }
+// слова с апострофом (qo'l, g'ish) детям печатать трудно, поэтому их не даём нигде
+const noApos = w => !/['’ʻʼ`´]/.test(w);
 function genWords(s, n) {
-  const base = s.custom.trim() ? (clean(s.custom).split(' ').filter(Boolean)) : W.words[s.lang][s.diff];
+  const own = s.custom.trim() ? clean(s.custom).split(' ').filter(Boolean).filter(noApos) : [];
+  const base = own.length ? own : W.words[s.lang][s.diff].filter(noApos);
   if (!base.length) base.push('...');
   let out = [];
   while (out.length < n) out = out.concat(shuffle(base.slice()));
   return out.slice(0, n).map(w => w.toLowerCase());
 }
 function genText(s) {
-  if (s.custom.trim()) return clean(s.custom) || 'a';
+  const own = s.custom.trim() ? clean(s.custom).split(' ').filter(noApos).join(' ') : '';
+  if (own) return own;
   const target = { easy: 90, medium: 200, hard: 340 }[s.diff];
-  const pool = shuffle(W.sentences[s.lang].slice());
+  const pool = shuffle(W.sentences[s.lang].filter(noApos));
   let t = '', i = 0;
   while (t.length < target) { t += (t ? ' ' : '') + pool[i++ % pool.length]; }
   return clean(t);
@@ -102,6 +106,8 @@ const totalOf = e => Object.values(e.games).reduce((a, g) => a + g.best, 0);
 const sumFor = name => { const e = stats[skey(name)]; return e ? totalOf(e) : 0; };
 const bestFor = (name, mode) => { const e = stats[skey(name)]; return e && e.games[mode] ? e.games[mode].best : 0; };
 // цена костюма «Башни»: первые 8 бесплатные
+const PLANTS = ['pea', 'snow', 'cactus', 'cherry', 'sunflower', 'nut', 'chili', 'pumpkin', 'corn', 'melon', 'mushroom', 'lemon'];
+const okPlant = v => PLANTS.includes(v) ? v : 'pea';
 const okSkin = v => Number.isInteger(+v) && +v >= 0 && +v < 36 && v !== null && v !== '' ? +v : null;
 const skinPrice = i => i < 8 ? 0 : i < 18 ? 40 : i < 28 ? 80 : 150;
 const wallet = name => { const e = stats[skey(name)]; return { coins: (e && e.coins) || 0, skins: (e && e.skins) || [] }; };
@@ -224,8 +230,8 @@ function startRound(room) {
     ? { text: genText(s) }
     : { words: genWords(s, 400), seed: Math.random() * 1e9 | 0 };
   if (s.mode === 'sentences') {
-    const own = s.custom.trim() ? s.custom.split(/(?<=[.!?])\s+|\n+/).map(x => x.trim()).filter(Boolean) : [];
-    room.content.sentences = shuffle(own.length ? own : W.sentences[s.lang].slice());
+    const own = s.custom.trim() ? s.custom.split(/(?<=[.!?])\s+|\n+/).map(x => x.trim()).filter(Boolean).filter(noApos) : [];
+    room.content.sentences = shuffle(own.length ? own : W.sentences[s.lang].filter(noApos));
   }
   bots.setup(room);
   let i = 0;
@@ -240,7 +246,7 @@ function startRound(room) {
   room.planAt = 0;
   room.tshots = null;
   room.ttaken = new Set();
-  room.boss = s.mode === 'boss' ? { max: Math.max(1, room.players.size) * s.bossHp } : null;
+  room.boss = s.mode === 'boss' ? { max: Math.max(1, [...room.players.values()].filter(p => !p.god).length) * s.bossHp } : null;
   room.dirty = true;
 }
 
@@ -303,7 +309,7 @@ function endRound(room) {
 
 function bossHp(room) {
   if (!room.boss) return null;
-  let d = 0; for (const p of room.players.values()) d += p.score;
+  let d = 0; for (const p of room.players.values()) if (!p.god) d += p.score;
   return { max: room.boss.max, hp: Math.max(0, room.boss.max - d) };
 }
 
@@ -311,7 +317,7 @@ function snapshot(room) {
   const ps = [...room.players.values()].map(p => ({
     id: p.id, name: p.name, emoji: p.emoji, progress: p.progress, score: p.score, wpm: p.wpm, acc: p.acc,
     finished: p.finished, finishAt: p.finishAt, dead: p.dead, lives: p.lives, place: p.place, gain: p.gain, total: p.total, idx: p.idx || 0, team: p.team || 0,
-    kills: p.tw ? p.tw.kills : 0, god: !!p.god, bot: p.bot || undefined, iq: p.iq, skin: p.god ? 36 : (p.skin ?? null), record: !!p.record, sum: sumFor(p.name), best: bestFor(p.name, room.settings.mode), coinsWon: p.coinsWon || 0, err: p.err || 0, penalty: p.penalty || 0, ...wallet(p.name)
+    plant: p.plant || 'pea', lives: p.lives, kills: p.tw ? p.tw.kills : 0, god: !!p.god, bot: p.bot || undefined, iq: p.iq, skin: p.god ? 36 : (p.skin ?? null), record: !!p.record, sum: sumFor(p.name), best: bestFor(p.name, room.settings.mode), coinsWon: p.coinsWon || 0, err: p.err || 0, penalty: p.penalty || 0, ...wallet(p.name)
   }));
   return {
     code: room.code, settings: room.settings, state: room.state, round: room.round,
@@ -464,7 +470,7 @@ async function handle(req, res) {
           id: rid(), name, emoji: EMOJI.includes(b.emoji) ? b.emoji : EMOJI[0], progress: 0, score: 0, wpm: 0, acc: 100,
           finished: false, finishAt: 0, dead: false, lives: 5, place: 0, gain: 0, total: 0, idx: 0
         };
-        pl.skin = okSkin(b.skin);
+        pl.skin = okSkin(b.skin); pl.plant = okPlant(b.plant);
         r.players.set(pl.id, pl);
       } else r.settings = cleanSettings(b.settings, r.settings);
       if (['team', 'duo', 'duel'].includes(r.settings.mode)) r.settings.mode = 'sprint';
@@ -473,6 +479,11 @@ async function handle(req, res) {
       return send(res, 200, { code: r.code, id: me.id, name: me.name, emoji: me.emoji });
     }
     if (p === '/api/roster') return send(res, 200, { names: (room && room.roster) || [], taken: room ? [...room.players.values()].map(q => q.name) : [] });
+    if (p === '/api/plant') {                       // ученик выбирает растение (пока игра не началась)
+      const pl = room && room.players.get(b.id);
+      if (pl && room.state !== 'playing') { pl.plant = okPlant(b.plant); room.dirty = true; }
+      return send(res, 200, { ok: !!pl });
+    }
     if (p === '/api/skin') {
       const pl = room && room.players.get(b.id);
       const v = okSkin(b.skin);
@@ -513,7 +524,7 @@ async function handle(req, res) {
           id: rid(), name, emoji: EMOJI.includes(b.emoji) ? b.emoji : EMOJI[room.joinCount++ % EMOJI.length], progress: 0, score: 0, wpm: 0, acc: 100,
           finished: false, finishAt: 0, dead: false, lives: 5, place: 0, gain: 0, total: 0, idx: room.players.size
         };
-        pl.skin = okSkin(b.skin);
+        pl.skin = okSkin(b.skin); pl.plant = okPlant(b.plant);
         room.players.set(pl.id, pl);
         room.dirty = true;
       }
@@ -539,14 +550,14 @@ async function handle(req, res) {
       if (b.err !== undefined) pl.err = Math.round(clamp(b.err, 0, 9999));
       if (b.miss && typeof b.miss === 'object') pl.miss = Object.fromEntries(Object.entries(b.miss).filter(([k]) => k.length === 1 && k !== ' ').slice(0, 60).map(([k, v]) => [k, clamp(v, 0, 999)]));
       room.dirty = true;
-      const all = [...room.players.values()];
-      if (mode === 'race' && all.every(x => x.finished)) endRound(room);
+      const all = [...room.players.values()].filter(x => !x.god);      // учитель играет, но раунд не ждёт его
+      if (mode === 'race' && all.length && all.every(x => x.finished)) endRound(room);
       if (mode === 'team') {
         const ts = teamStats(room);
         for (const t of ts) if (t.frac >= 1 && !room.teamFin[t.id]) room.teamFin[t.id] = Math.max(1, Date.now() - room.startAt);
         if (ts.every(t => room.teamFin[t.id])) endRound(room);
       }
-      if (['rain', 'balloon', 'runaway', 'zombie', 'ufo', 'bomb', 'ninja', 'fish', 'ghost', 'stars'].includes(mode) && all.every(x => x.dead)) endRound(room);
+      if (['rain', 'balloon', 'runaway', 'zombie', 'ufo', 'bomb', 'ninja', 'fish', 'ghost', 'stars', 'plants'].includes(mode) && all.length && all.every(x => x.dead)) endRound(room);
       return send(res, 200, { ok: true });
     }
 
@@ -581,7 +592,7 @@ async function handle(req, res) {
       startRound(room); return send(res, 200, { ok: true });
     }
     if (p === '/api/pick') {
-      const all = [...room.players.values()];
+      const all = [...room.players.values()].filter(q => !q.god);
       if (!all.length) return send(res, 400, { error: 'Пока нет игроков' });
       const others = all.length > 1 && room.picked ? all.filter(q => q.id !== room.picked.id) : all;
       const q = others[Math.random() * others.length | 0];
@@ -598,7 +609,7 @@ async function handle(req, res) {
       startRound(room); return send(res, 200, { ok: true });
     }
     if (p === '/api/teacherjoin') {
-      if (room.settings.mode !== 'tower') return send(res, 400, { error: 'Только для игры «Башня»' });
+      if (['team', 'duo', 'duel'].includes(room.settings.mode)) return send(res, 400, { error: 'В командных и парных играх учитель не играет' });
       let pl = [...room.players.values()].find(q => q.god);
       if (!pl) {
         pl = {

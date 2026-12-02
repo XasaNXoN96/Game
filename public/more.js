@@ -135,8 +135,8 @@ adminSnap = function () {
   playSnap();
   const row = $('#xCtl'); if (!row) return;
   if (!$('#bSelf')) row.insertAdjacentHTML('afterbegin', `<button class="lime" id="bSelf" onclick="playSelf()">${t('playSelf')}</button>`);
-  const tower = S.settings.mode === 'tower' || !!document.querySelector('#modes .mode.on[data-m="tower"]');
-  $('#bSelf').style.display = tower ? '' : 'none';
+  const chosen = document.querySelector('#modes .mode.on'), mode = S.state === 'lobby' && chosen ? chosen.dataset.m : S.settings.mode;
+  $('#bSelf').style.display = ['team', 'duo', 'duel'].includes(mode) ? 'none' : '';      // играть самому можно почти везде
 };
 async function teacherEnter() {
   const m = location.hash.match(/^#play=(\d{4})\.([a-z0-9]+)$/);
@@ -201,7 +201,7 @@ renderResults = function () { startResults(); teacherStartButton('tAgain'); };
 
 const apiHero = api;
 api = function (path, body, pin) {
-  if (path === '/api/join' || path === '/api/solo') body = Object.assign({ skin: picked() }, body);
+  if (path === '/api/join' || path === '/api/solo') body = Object.assign({ skin: picked(), plant: typeof myPlant === 'function' ? myPlant() : 'pea' }, body);
   return apiHero(path, body, pin);
 };
 // вместо значка-машинки везде показываем самого персонажа
@@ -369,3 +369,37 @@ function memField() {
 }
 const memPanel = adminPanel;
 adminPanel = async function () { await memPanel(); memField(); };
+
+/* ---------- «Растения против зомби»: выбор растения в ожидании ---------- */
+const myPlant = () => { try { return localStorage.getItem('plant') || 'pea'; } catch { return 'pea'; } };
+const plantLobby = renderLobby;
+renderLobby = function () {
+  plantLobby();
+  if (S.settings.mode !== 'plants' || IS_ADMIN) return;
+  const card = $('#root .card'); if (!card) return;
+  const mineP = myRowSafe(), cur = (mineP && mineP.plant) || myPlant();
+  card.insertAdjacentHTML('beforeend', `<h3 style="margin-top:14px">${t('pzChoose')}</h3><div class="pz-pick">${Object.keys(PZ.PLANTS).map(id => `<div class="pz-card ${id === cur ? 'on' : ''}" data-plant="${id}"><img src="${PZ.icon(id)}" alt=""><b>${esc(t('pl_' + id))}</b><small>${esc(t('pl_' + id + '_d'))}</small></div>`).join('')}</div>`);
+};
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('[data-plant]'); if (!b || IS_ADMIN || !me) return;
+  try { localStorage.setItem('plant', b.dataset.plant); } catch { }
+  document.querySelectorAll('[data-plant]').forEach(x => x.classList.toggle('on', x === b));
+  beep(700, .05, 'triangle', .04);
+  api('/api/plant', { code: me.code, id: me.id, plant: b.dataset.plant }).catch(() => { });
+});
+
+// «Растения против зомби» по умолчанию идёт 3 минуты
+const plantsPanel = adminPanel;
+adminPanel = async function () {
+  await plantsPanel();
+  document.querySelectorAll('#modes .mode').forEach(x => x.addEventListener('click', () => { if (x.dataset.m === 'plants' && $('#fDur')) $('#fDur').value = '180'; }));
+};
+
+// кнопка «Играть самому» меняется сразу при выборе игры
+const selfPanel = adminPanel;
+adminPanel = async function () {
+  await selfPanel();
+  document.querySelectorAll('#modes .mode').forEach(x => x.addEventListener('click', () => {
+    const b = $('#bSelf'); if (b) b.style.display = ['team', 'duo', 'duel'].includes(x.dataset.m) ? 'none' : '';
+  }));
+};
