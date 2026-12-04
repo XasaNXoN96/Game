@@ -1,0 +1,11 @@
+{
+  "name": "typing-arena",
+  "version": "32.0.0",
+  "main": "server.js",
+  "bin": "server.js",
+  "pkg": {
+    "assets": ["public/**/*"],
+    "targets": ["node18-win-x64"],
+    "outputPath": "dist"
+  }
+}

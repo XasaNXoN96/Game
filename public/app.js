@@ -1489,7 +1489,7 @@ async function adminPanel() {
   setMode('race');
   if (pendingForm && !acode) { setForm(pendingForm); pendingForm = null; }
   $('#bCreate').onclick = async () => {
-    try { const r = await api('/api/create', { settings: getForm() }, pin); acode = r.code; sessionStorage.setItem('acode', acode); openRoom(); } catch (e) { $('#fErr').textContent = e.message; }
+    try { const r = await api('/api/create', { settings: getForm(), owner: (typeof tname === 'function' ? tname() : '') }, pin); acode = r.code; sessionStorage.setItem('acode', acode); openRoom(); } catch (e) { $('#fErr').textContent = e.message; }
   };
   if (acode) openRoom(); else rightList();
 }

@@ -7,3 +7,6 @@ lessons.json
 backups/
 *.exe
 *.zip
+.lock-*
+data-*/
+dist/
