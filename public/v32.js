@@ -704,3 +704,37 @@ Engines.kidpuzzle = () => {
   };
   return E;
 };
+
+
+/* =====================================================================
+   Адрес для учеников: понятный выбор адреса, подсказки, доступ в брандмауэре Windows
+   ===================================================================== */
+Object.assign(T.ru, {
+  netOther: 'Если у учеников не открывается, попробуйте другой адрес:', netHost: 'Это компьютер',
+  netFwBad: 'Windows не пускает учеников на этот компьютер — поэтому страница «грузится и грузится».', netFwBtn: '🔓 Разрешить доступ ученикам', netFwWait: 'Нажмите «Да» в окне Windows, потом обновите страницу у ученика.',
+  netCopy: '📋 Скопировать ссылку', netCopied: 'Скопировано!', netHelp: '❓ Ученики не могут открыть ссылку?',
+  netH1: 'Ученик и учитель должны быть в одной Wi-Fi сети (не «гостевой» и не мобильный интернет).',
+  netH2: 'Адрес пишется в строке браузера целиком, вместе с «:3000» (двоеточие и цифры в конце).',
+  netH3: 'Выключите VPN на компьютере учителя и ученика. Адреса, которые начинаются на 26., 25. или 100., — это VPN, они не подойдут.',
+  netH4: 'Если Windows спросил «Разрешить доступ?», нужно нажать «Разрешить». Или нажмите кнопку «Разрешить доступ ученикам» выше.',
+  netH5: 'В школьном Wi-Fi иногда стоит «изоляция клиентов»: устройства не видят друг друга. Тогда попросите администратора выключить её или раздайте Wi-Fi с телефона.',
+  netPrivate: 'обычный Wi-Fi', netVirt: 'виртуальная сеть'
+});
+function netBlock() {
+  const i = info || { ips: [], nets: [], port: location.port };
+  const nets = i.nets && i.nets.length ? i.nets : (i.ips || []).map(ip => ({ ip, score: 1 }));
+  const best = nets[0], url = best ? best.ip + ':' + i.port : location.host, others = nets.slice(1);
+  window.__netUrl = 'http://' + url;
+  return `<div class="muted" style="font-size:13px">${t('studentsGo')}</div>
+    <div style="font-size:26px;font-weight:800;color:var(--cyan);word-break:break-all">${esc(url)}</div>
+    <div class="row" style="margin-top:6px"><button class="sm gray" onclick="netCopy(this)">${t('netCopy')}</button>${i.host ? `<span class="muted" style="font-size:13px">${t('netHost')}: ${esc(i.host)}</span>` : ''}</div>
+    ${others.length ? `<div class="muted" style="font-size:13px;margin-top:8px">${t('netOther')}</div><div style="font-size:16px;font-weight:700">${others.map(n => esc(n.ip + ':' + i.port) + ` <span class="muted" style="font-weight:400">(${n.score > 0 ? t('netPrivate') : t('netVirt')})</span>`).join('<br>')}</div>` : ''}
+    ${i.win && i.fw === false ? `<div class="err" style="margin-top:8px;text-align:left">⚠ ${t('netFwBad')}<br><button class="lime" style="margin-top:6px" onclick="netFw(this)">${t('netFwBtn')}</button></div>` : ''}
+    <details style="margin-top:8px"><summary class="muted" style="cursor:pointer">${t('netHelp')}</summary><ol class="muted" style="font-size:13px;padding-left:18px;margin:6px 0">${[1, 2, 3, 4, 5].map(n => `<li>${t('netH' + n)}</li>`).join('')}</ol></details>`;
+}
+function netCopy(btn) { try { navigator.clipboard.writeText(window.__netUrl); btn.textContent = t('netCopied'); setTimeout(() => { btn.textContent = t('netCopy'); }, 1500); } catch { } }
+async function netFw(btn) {
+  btn.disabled = true; btn.textContent = t('netFwWait');
+  try { await api('/api/firewall', {}, pin); } catch (e) { btn.textContent = e.message; return; }
+  setTimeout(async () => { try { info = await (await fetch('/api/info')).json(); const b = $('#netBox'); if (b) b.innerHTML = netBlock(); } catch { } }, 6000);
+}
