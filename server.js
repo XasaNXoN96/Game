@@ -15,10 +15,10 @@ function claimSlot() {
   for (let i = 0; i < 30; i++) {
     const lock = path.join(HOME, '.lock-' + i);
     try {
-      const pid = +fs.readFileSync(lock, 'utf8');
-      if (pid && pid !== process.pid) { try { process.kill(pid, 0); continue; } catch (e) { if (e.code === 'EPERM') continue; } }
+      const [host, p0] = fs.readFileSync(lock, 'utf8').split(':'), pid = +p0;
+      if (host === os.hostname() && pid && pid !== process.pid) { try { process.kill(pid, 0); continue; } catch (e) { if (e.code === 'EPERM') continue; } }   // замок с чужого компьютера не считается
     } catch { }
-    try { fs.writeFileSync(lock, String(process.pid)); } catch { }
+    try { fs.writeFileSync(lock, os.hostname() + ':' + process.pid); } catch { }
     process.on('exit', () => { try { fs.unlinkSync(lock); } catch { } });
     return i;
   }
@@ -483,11 +483,42 @@ setInterval(saveRooms, 2000);
 
 // ---------- HTTP ----------
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.ico': 'image/x-icon' };
-function lanIPs() {
+// Адреса, по которым ученики могут зайти. Виртуальные сети (VirtualBox, VPN, Radmin 26.x и т. п.) уходят в конец списка:
+// ученики в обычном Wi-Fi до них не достучатся, поэтому первым показываем 192.168.x.x / 10.x.x.x
+const VIRTUAL = /virtual|vmware|vbox|hyper-v|vethernet|wsl|docker|bluetooth|radmin|hamachi|zerotier|tailscale|vpn|tap-|tun/i;
+function lanInfo() {
   const out = [];
-  for (const list of Object.values(os.networkInterfaces())) for (const i of list || [])
-    if (i.family === 'IPv4' && !i.internal) out.push(i.address);
-  return out;
+  for (const [name, list] of Object.entries(os.networkInterfaces())) for (const i of list || []) {
+    if (i.family !== 'IPv4' || i.internal || i.address.startsWith('169.254.')) continue;
+    const a = i.address.split('.').map(Number);
+    let score = a[0] === 192 && a[1] === 168 ? 3 : a[0] === 10 ? 3 : a[0] === 172 && a[1] >= 16 && a[1] <= 31 ? 2 : 0;
+    if (VIRTUAL.test(name)) score -= 3;
+    if (/^(192\.168\.(56|99|137|233)\.1|192\.168\.\d+\.1)$/.test(i.address) && VIRTUAL.test(name)) score -= 1;
+    if (/wi-?fi|wlan|беспровод|ethernet|eth|en0|en1|wl/i.test(name)) score += 1;
+    out.push({ ip: i.address, name, score });
+  }
+  return out.sort((x, y) => y.score - x.score);
+}
+const lanIPs = () => lanInfo().map(x => x.ip);
+
+// Windows: разрешаем входящие подключения, иначе брандмауэр молча блокирует учеников («страница грузится вечно»)
+const FW_RULE = 'Typing Arena';
+let fwOk = null;
+const FW_ARGS = ['advfirewall', 'firewall', 'add', 'rule', 'name=' + FW_RULE, 'dir=in', 'action=allow', 'protocol=TCP', 'localport=' + BASE_PORT + '-' + (BASE_PORT + 30), 'profile=any'];
+function fwCheck(cb) {
+  if (process.platform !== 'win32') { fwOk = null; return cb && cb(); }
+  require('child_process').execFile('netsh', ['advfirewall', 'firewall', 'show', 'rule', 'name=' + FW_RULE], { windowsHide: true }, err => { fwOk = !err; cb && cb(); });
+}
+function fwAutoAdd() {
+  fwCheck(() => {
+    if (fwOk !== false) return;
+    require('child_process').execFile('netsh', FW_ARGS, { windowsHide: true }, err => { if (!err) { fwOk = true; console.log('  Доступ для учеников в брандмауэре Windows открыт.'); } });
+  });
+}
+function fwAsk() {        // показывает окно Windows «разрешить изменения?» и добавляет правило от имени администратора
+  if (process.platform !== 'win32') return;
+  const arg = FW_ARGS.map(x => '"' + x + '"').join(',');
+  require('child_process').execFile('powershell', ['-NoProfile', '-WindowStyle', 'Hidden', '-Command', "Start-Process netsh -Verb RunAs -WindowStyle Hidden -Wait -ArgumentList " + arg.replace(/"/g, "'")], { windowsHide: true }, () => fwCheck());
 }
 function send(res, code, obj) {
   res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
@@ -531,7 +562,13 @@ async function handle(req, res) {
     const room = rooms.get(String(b.code || url.searchParams.get('code') || ''));
     if (room) room.last = Date.now();
 
-    if (p === '/api/info') return send(res, 200, { ips: lanIPs(), port });
+    if (p === '/api/info') return send(res, 200, { ips: lanIPs(), nets: lanInfo(), port, host: os.hostname(), fw: fwOk, win: process.platform === 'win32' });
+    if (p === '/api/ping') return send(res, 200, { ok: true, host: os.hostname() });
+    if (p === '/api/firewall') {
+      if (!isAdmin) return send(res, 401, { error: 'Неверный PIN-код' });
+      const ra = req.socket.remoteAddress || ''; if (!/^(::1|127\.0\.0\.1|::ffff:127\.0\.0\.1)$/.test(ra)) return send(res, 403, { error: 'Только с этого компьютера' });
+      fwAsk(); return send(res, 200, { ok: true });
+    }
     if (p === '/api/leaderboard') return send(res, 200, leaderboard(url.searchParams.get('week') === '1'));
     if (p === '/api/tower') {
       if (!room || room.state !== 'playing' || room.settings.mode !== 'tower') return send(res, 200, { ok: false });
@@ -788,8 +825,11 @@ server.on('listening', () => {
   console.log('\n  ⌨️  TYPING ARENA запущена!\n');
   if (SLOT) console.log('  Это запуск №' + (SLOT + 1) + ': у него свои комнаты и свой рейтинг (папка data-' + SLOT + ')');
   console.log('  Учитель (админ):  http://localhost:' + port + '/admin     PIN: ' + (pinIsDefault() ? PIN + '  (стандартный: смените его в панели учителя)' : '(ваш)'));
-  for (const ip of lanIPs()) console.log('  Ученики заходят:  http://' + ip + ':' + port);
+  const nets = lanInfo();
+  nets.forEach((n, i) => console.log((i === 0 ? '  Ученики заходят:  ' : '  или (если не откроется): ') + 'http://' + n.ip + ':' + port + (n.score <= 0 ? '   (виртуальная сеть, обычно не подходит)' : '')));
+  console.log('  Компьютер: ' + os.hostname());
   console.log('\n  (все должны быть в одной Wi-Fi сети). Остановить: Ctrl+C\n');
   if (process.env.OPEN_BROWSER || process.pkg) require('child_process').spawn('cmd', ['/c', 'start', '', 'http://localhost:' + port + '/admin'], { stdio: 'ignore', windowsHide: true }).on('error', () => { });
 });
 server.listen(port, '0.0.0.0');
+setTimeout(fwAutoAdd, 800);
