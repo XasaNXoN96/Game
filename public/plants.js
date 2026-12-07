@@ -399,7 +399,7 @@ const PZ = (() => {
     const baseSpeed = { easy: 9, medium: 12, hard: 16 }[diff], MAXZ = { easy: 4, medium: 5, hard: 6 }[diff];
     const PLAN = plantPlan(S.settings.duration, diff, S.settings.plantZ), waveLen = PLAN.waveLen, baseGap = PLAN.gap;      // волны и число зомби считаются по времени игры
     let shieldUntil = 0, shN = 0, bmN = 0, seenSh = 0, seenBm = 0;
-    const teamOn = S.settings.plantTeams && S.settings.plantTeams !== 'off', myTeam = mine.team || 0;
+    const teamOn = !mine.god && S.settings.plantTeams && S.settings.plantTeams !== 'off', myTeam = mine.team || 0;        // учитель в группы не входит: у него свои монеты
     let earned = 0, spent = 0, bossWave = 0, bossT = 0;
     const poolNow = () => S.players.filter(p => (p.team || 0) === myTeam && !p.god && !p.bot).reduce((a, p) => a + (p.id === me.id ? earned - spent : (p.pe || 0) - (p.ps || 0)), 0);
     let boost = 1, kAt = 0, cv, c, k = 1, T = 0, level = 1, coins = 0, hpMax = PLANTS[kind].hp, lives = hpMax, score = 0, kills = 0, combo = 0, err = 0, correct = 0, dead = false;
@@ -673,7 +673,7 @@ const PZ = (() => {
         $('#pzBm').onclick = () => { buyBomb(); $('#pzBm').blur(); };
         bar(); liveBoard($('#side'), me.id); draw(0);
       },
-      dbg: { give(n) { coins += n; earned += n; bar(); }, shield: () => shieldUntil > T },
+      dbg: { give(n) { coins += n; earned += n; bar(); }, shield: () => shieldUntil > T, state: () => ({ coins, earned, spent, level, kills }), up: () => upgrade() },
       hint: () => cur && cur.word ? cur.word[buf.length] : '',
       begin() { wave = 1; say(t('pzPlan', { w: PLAN.waves, z: PLAN.total })); },
       onSnap() { liveBoard($('#side'), me.id); },
