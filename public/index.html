@@ -360,9 +360,13 @@ html.big .stage{animation:none;transform:none}
 button,select,.opt,.sp,.pc,.tg,.mode,.pz-card{touch-action:manipulation}
 @media(pointer:coarse){button{min-height:44px}.sm{min-height:38px}#fsBtn,#musicBtn{min-width:44px}.pz-bar button{font-size:16px;padding:10px 14px}.pz-info{min-width:0!important}}
 @media(max-width:640px){.pz-bar{gap:6px}.pz-pick{grid-template-columns:repeat(2,1fr)}.hud div{min-width:60px}#tools{flex-wrap:wrap}}
-body.inroom .grid2 > .card:has(#modes){display:none}
-body.inroom .grid2{grid-template-columns:1fr}
-body.inroom #lbCard{display:none}
+body.inroom .grid2 > .card:has(#modes){padding:0;margin:0;border:0;background:none;box-shadow:none;min-height:0}
+body.inroom .grid2 > .card:has(#modes) > :not(#gmodal){display:none!important}   /* список игр прячется, окно настроек остаётся */
+body.inroom .grid2,body.picking .grid2{grid-template-columns:1fr}
+body.inroom #lbCard,body.picking #lbCard{display:none}
+body.picking #right{display:none}
+#pickBanner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#ffd23f22;border:2px solid #ffd23f;border-radius:16px;padding:10px 16px;margin-bottom:14px;font-weight:800;color:#ffe27a}
+#bPickNext{font-size:18px;padding:12px 22px}
 </style>
 </head>
 <body>

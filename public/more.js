@@ -533,9 +533,9 @@ adminPanel = async function () { await plantTeamPanel(); plantTeamField(); };
 
 
 /* ---------- комната открывается сразу вверху окна, список игр прячется ---------- */
-Object.assign(T.ru, { otherGame: '🎮 Другая игра', gameSet: '⚙ Настройки игры' });
-Object.assign(T.en, { otherGame: '🎮 Another game', gameSet: '⚙ Game settings' });
-Object.assign(T.uz, { otherGame: "🎮 Boshqa o'yin", gameSet: "⚙ O'yin sozlamalari" });
+Object.assign(T.ru, { otherGame: '🎮 Другая игра', gameSet: '⚙ Настройки игры', pickBan: 'Комната {c}: ученики остаются на месте. Выберите игру для следующего раунда', backRoom: '← Вернуться в комнату', stopAsk: 'Игра ещё идёт. Остановить её и выбрать другую?', again2: '▶ Ещё раз эту игру' });
+Object.assign(T.en, { otherGame: '🎮 Another game', gameSet: '⚙ Game settings', pickBan: 'Room {c}: the students stay. Pick the game for the next round', backRoom: '← Back to the room', stopAsk: 'The game is still running. Stop it and pick another?', again2: '▶ Play this game again' });
+Object.assign(T.uz, { otherGame: "🎮 Boshqa o'yin", gameSet: "⚙ O'yin sozlamalari", pickBan: "{c}-xona: o'quvchilar joyida qoladi. Keyingi raund uchun o'yinni tanlang", backRoom: '← Xonaga qaytish', stopAsk: "O'yin hali davom etmoqda. To'xtatib, boshqasini tanlaysizmi?", again2: "▶ Shu o'yinni yana o'ynash" });
 const roomViewOpen = openRoom;
 openRoom = function () {
   roomViewOpen();
@@ -543,9 +543,45 @@ openRoom = function () {
   if (typeof closeModal === 'function') closeModal();
   const box = $('#right');
   if (box && !$('#bBack')) box.insertAdjacentHTML('afterbegin', `<div class="row" style="margin-bottom:12px"><button class="sm gray" id="bBack">${t('otherGame')}</button><button class="sm" id="bSetGame">${t('gameSet')}</button></div>`);
-  const back = $('#bBack'); if (back) back.onclick = () => showRooms();
+  const back = $('#bBack'); if (back) back.onclick = () => pickAnother();
   const set = $('#bSetGame'); if (set) set.onclick = () => { if (typeof openModal === 'function') openModal(S.settings.mode); };
   window.scrollTo(0, 0);
 };
 const roomViewPanel = adminPanel;
 adminPanel = async function () { await roomViewPanel(); if (!acode) document.body.classList.remove('inroom'); };
+
+// другая игра в той же комнате: ученики остаются, комната не закрывается
+async function pickAnother() {
+  if (!S || !acode) return;
+  if (S.state === 'playing' && !confirm(t('stopAsk'))) return;
+  try {
+    if (S.state === 'playing') await A('/api/stop');
+    await new Promise(r => setTimeout(r, 300));
+    await A('/api/reset');
+  } catch (e) { const er = $('#aErr'); if (er) er.textContent = e.message; return; }
+  await new Promise(r => setTimeout(r, 400));
+  document.body.classList.remove('inroom'); document.body.classList.add('picking');
+  const card = document.querySelector('.grid2 > .card:has(#modes)');
+  if (card && !$('#pickBanner')) card.insertAdjacentHTML('afterbegin', `<div id="pickBanner"><span>${esc(t('pickBan', { c: acode }))}</span><button class="sm gray" id="pickBack">${t('backRoom')}</button></div>`);
+  const bb = $('#pickBack'); if (bb) bb.onclick = backToRoom;
+  window.scrollTo(0, 0);
+}
+function backToRoom() {
+  document.body.classList.remove('picking'); document.body.classList.add('inroom');
+  const b = $('#pickBanner'); if (b) b.remove();
+  if (typeof closeModal === 'function') closeModal();
+  window.scrollTo(0, 0);
+}
+// выбрали игру и нажали «Применить к комнате» — возвращаемся в комнату, где уже ждут ученики
+document.addEventListener('click', ev => {
+  if (ev.target && ev.target.id === 'gmApply' && document.body.classList.contains('picking')) setTimeout(backToRoom, 900);
+});
+// когда игра закончилась, рядом с «Ещё раз» появляется яркая кнопка «Другая игра»
+const afterPick = adminSnap;
+adminSnap = function () {
+  afterPick();
+  const ctl = $('#aCtl'); if (!ctl) return;
+  const fin = S.state === 'finished', btn = $('#bPickNext');
+  if (fin && !btn) ctl.insertAdjacentHTML('beforeend', `<button class="pink" id="bPickNext" onclick="pickAnother()">${t('otherGame')}</button>`);
+  else if (!fin && btn) btn.remove();
+};
