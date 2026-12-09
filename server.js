@@ -6,21 +6,43 @@ const tts = require('./tts');
 const tower = require('./tower-server');
 const bots = require('./tower-bots');
 
-const PORT = +process.env.PORT || 3000;
+// Внутри exe файлы программы лежат «внутри» и только читаются, а данные (рейтинг, комнаты, PIN) пишутся рядом с exe
+const HOME = process.pkg ? path.dirname(process.execPath) : __dirname;
+const BASE_PORT = +process.env.PORT || 3000;
+// Несколько учителей / несколько запусков: каждый запуск занимает свой «слот» (порт и папка данных),
+// поэтому комнаты, рейтинг и сохранения разных запусков не мешают друг другу.
+function claimSlot() {
+  for (let i = 0; i < 30; i++) {
+    const lock = path.join(HOME, '.lock-' + i);
+    try {
+      const [host, p0] = fs.readFileSync(lock, 'utf8').split(':'), pid = +p0;
+      if (host === os.hostname() && pid && pid !== process.pid) { try { process.kill(pid, 0); continue; } catch (e) { if (e.code === 'EPERM') continue; } }   // замок с чужого компьютера не считается
+    } catch { }
+    try { fs.writeFileSync(lock, os.hostname() + ':' + process.pid); } catch { }
+    process.on('exit', () => { try { fs.unlinkSync(lock); } catch { } });
+    return i;
+  }
+  return 0;
+}
+const SLOT = claimSlot();
+const PORT = BASE_PORT + SLOT;
+const DATA = SLOT === 0 ? HOME : path.join(HOME, 'data-' + SLOT);
+if (SLOT) { try { fs.mkdirSync(DATA, { recursive: true }); } catch { } }
+process.on('SIGINT', () => process.exit(0)); process.on('SIGTERM', () => process.exit(0));
 // PIN: переменная ADMIN_PIN, иначе файл config.json (его можно поменять в панели учителя), иначе 1234
-const CONFIG_FILE = path.join(__dirname, 'config.json');
+const CONFIG_FILE = path.join(DATA, 'config.json');
 let config = {};
-try { config = JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf8')) || {}; } catch { config = {}; }
+try { config = JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf8')) || {}; } catch { try { config = JSON.parse(fs.readFileSync(path.join(HOME, 'config.json'), 'utf8')) || {}; } catch { config = {}; } }
 let PIN = String(process.env.ADMIN_PIN || config.pin || '1234');
 const pinIsDefault = () => PIN === '1234';
 const EMOJI = ['🚗', '🚕', '🚙', '🏎️', '🚓', '🚑', '🚒', '🚌', '🛵', '🏍️', '🚜', '🛻', '🚲', '🛴', '🛸', '🚀', '🐢', '🐇', '🦄', '🐉', '🦊', '🐼', '🐸', '🦁'];
-const MODES = ['race', 'rain', 'sprint', 'boss', 'balloon', 'anagram', 'memory', 'math', 'team', 'letters', 'missing', 'reverse', 'numbers', 'finish', 'runaway', 'zombie', 'ufo', 'bomb', 'mole', 'hangman', 'ninja', 'fish', 'ghost', 'chain', 'perfect', 'aim', 'stars', 'pairs', 'reaction', 'colors', 'count', 'mathclick', 'odd', 'simon', 'order', 'duo', 'duel', 'whatsgone', 'places', 'recall', 'clicktype', 'keys', 'sentences', 'dictation', 'tower', 'plants'];
+const MODES = ['race', 'rain', 'sprint', 'boss', 'balloon', 'anagram', 'memory', 'math', 'team', 'letters', 'missing', 'reverse', 'numbers', 'finish', 'runaway', 'zombie', 'ufo', 'bomb', 'mole', 'hangman', 'ninja', 'fish', 'ghost', 'chain', 'perfect', 'aim', 'stars', 'pairs', 'reaction', 'colors', 'count', 'mathclick', 'odd', 'simon', 'order', 'duo', 'duel', 'whatsgone', 'places', 'recall', 'clicktype', 'keys', 'sentences', 'dictation', 'tower', 'plants', 'kidletters', 'kidmath', 'kiddraw', 'kidpuzzle'];
 const rooms = new Map();
 
 function logError(where, e) {
   const line = new Date().toISOString() + ' [' + where + '] ' + ((e && e.stack) || e) + '\n';
   console.error('  Ошибка (' + where + '): ' + ((e && e.message) || e) + '  — подробности в errors.log');
-  try { fs.appendFileSync(path.join(__dirname, 'errors.log'), line); } catch { }
+  try { fs.appendFileSync(path.join(DATA, 'errors.log'), line); } catch { }
 }
 process.on('uncaughtException', e => logError('uncaught', e));
 process.on('unhandledRejection', e => logError('promise', e));
@@ -38,7 +60,7 @@ function cleanSettings(s, prev) {
     mode,
     lang: ['ru', 'en', 'uz'].includes(s.lang) ? s.lang : (prev.lang || 'ru'),
     diff: ['easy', 'medium', 'hard'].includes(s.diff) ? s.diff : (prev.diff || 'easy'),
-    duration: clamp(s.duration || prev.duration || (mode === 'tower' ? 600 : mode === 'plants' ? 180 : mode === 'race' || mode === 'team' ? 120 : 60), 20, 1800),
+    duration: clamp(s.duration || prev.duration || (mode === 'tower' ? 600 : mode === 'plants' ? 300 : mode.startsWith('kid') ? 180 : mode === 'race' || mode === 'team' ? 120 : 60), 20, 1800),
     height: Math.round(clamp(s.height || prev.height || 500, 250, 2000) / 250) * 250,
     weather: ['mix', 'clear', 'wind', 'snow', 'rain'].includes(s.weather) ? s.weather : (prev.weather || 'mix'),
     place: ['mix', 'castle', 'forest', 'desert', 'ice', 'city', 'volcano', 'space', 'ocean', 'candy', 'jungle', 'factory', 'sakura', 'night', 'pirate', 'pyramid', 'dino', 'haunted', 'toys', 'neon', 'mushroom'].includes(s.place) ? s.place : (prev.place || 'mix'),
@@ -61,6 +83,10 @@ function cleanSettings(s, prev) {
     botGain: Math.round(clamp(+s.botGain || prev.botGain || 5, 1, 20)),
     memTime: [1, 1.5, 2, 3].includes(+s.memTime) ? +s.memTime : (prev.memTime || 2),
     plantTeams: ['off', '2', '3', '4'].includes(String(s.plantTeams)) ? String(s.plantTeams) : (prev.plantTeams || 'off'),
+    plantGroup: ['solo', '2', '3', 'all'].includes(String(s.plantGroup)) ? String(s.plantGroup) : (prev.plantGroup || 'solo'),
+    plantZ: ['few', 'normal', 'many'].includes(s.plantZ) ? s.plantZ : (prev.plantZ || 'normal'),
+    bigScreen: ['on', 'off'].includes(s.bigScreen) ? s.bigScreen : (prev.bigScreen || 'on'),
+    kidKind: ['abc', 'num', 'shapes'].includes(s.kidKind) ? s.kidKind : (prev.kidKind || 'abc'),
     hints: ['on', 'off'].includes(s.hints) ? s.hints : (prev.hints || 'on'),
     errPen: Math.round(clamp(s.errPen ?? prev.errPen ?? 2, 0, 50)),
     teams: clamp(s.teams || prev.teams || 2, 2, 4),
@@ -98,7 +124,7 @@ function genText(s) {
 
 
 // ---------- Общий рейтинг: лучший балл каждого ученика в каждой игре, всё суммируется ----------
-const STATS_FILE = path.join(__dirname, 'stats.json');
+const STATS_FILE = path.join(DATA, 'stats.json');
 let stats = {};
 try { stats = JSON.parse(fs.readFileSync(STATS_FILE, 'utf8')) || {}; } catch { stats = {}; }
 stats = Object.assign(Object.create(null), stats);
@@ -119,7 +145,7 @@ const okSkin = v => Number.isInteger(+v) && +v >= 0 && +v < 36 && v !== null && 
 const skinPrice = i => i < 8 ? 0 : i < 18 ? 40 : i < 28 ? 80 : 150;
 const wallet = name => { const e = stats[skey(name)]; return { coins: (e && e.coins) || 0, skins: (e && e.skins) || [] }; };
 // журнал уроков: каждый раунд записывается (кто, сколько очков, ошибок, скорость, какие буквы давались хуже всего)
-const LESSONS_FILE = path.join(__dirname, 'lessons.json');
+const LESSONS_FILE = path.join(DATA, 'lessons.json');
 let lessons = [];
 try { lessons = JSON.parse(fs.readFileSync(LESSONS_FILE, 'utf8')) || []; if (!Array.isArray(lessons)) lessons = []; } catch { lessons = []; }
 let lessonTimer = null;
@@ -162,7 +188,7 @@ function recordStats(room) {
   saveStats();
 }
 // резервные копии рейтинга и журнала: при запуске и раз в сутки, хранится 14 последних
-const BACKUP_DIR = path.join(__dirname, 'backups');
+const BACKUP_DIR = path.join(DATA, 'backups');
 function makeBackup(force) {
   try {
     fs.mkdirSync(BACKUP_DIR, { recursive: true });
@@ -207,7 +233,7 @@ function makeRoom(settings) {
   const room = {
     code, settings: cleanSettings(settings), state: 'lobby', round: 0,
     players: new Map(), startAt: 0, endAt: 0, content: null, boss: null, result: null,
-    clients: new Set(), dirty: true, last: Date.now(), joinCount: 0
+    clients: new Set(), dirty: true, last: Date.now(), joinCount: 0, owner: ''
   };
   rooms.set(code, room);
   return room;
@@ -283,12 +309,16 @@ function startRound(room) {
     Object.assign(p, { progress: 0, score: 0, wpm: 0, acc: 100, finished: false, finishAt: 0, dead: false, lives: 5, place: 0, gain: 0, record: false, miss: {}, tw: null, coinsWon: 0, err: 0, penalty: 0, pe: 0, ps: 0, idx: i++ });
   }
   room.teamFin = {}; room.teamPlace = {};
+  for (const p of room.players.values()) { p.sh = 0; p.bm = 0; }
   room.teamCount = Math.min(s.teams, Math.max(1, room.players.size));
   if (s.mode === 'team') shuffle([...room.players.values()]).forEach((p, i) => { p.team = i % room.teamCount; });
   if (s.mode === 'plants') {
-    const n = s.plantTeams === 'off' ? 1 : Math.min(+s.plantTeams, Math.max(1, [...room.players.values()].filter(p => !p.god).length));
+    const kids = [...room.players.values()].filter(p => !p.god), cnt = Math.max(1, kids.length);
+    if (s.plantGroup === 'solo') s.plantTeams = 'off';
+    else s.plantTeams = String(s.plantGroup === 'all' ? 1 : Math.max(1, Math.ceil(cnt / +s.plantGroup)));   // группы по 2, по 3 или все вместе
+    const n = s.plantTeams === 'off' ? 1 : Math.min(+s.plantTeams, cnt);
     room.teamCount = n;
-    shuffle([...room.players.values()].filter(p => !p.god)).forEach((p, i) => { p.team = s.plantTeams === 'off' ? 0 : i % n; });
+    shuffle(kids).forEach((p, i) => { p.team = s.plantTeams === 'off' ? 0 : i % n; });
   }
   if (s.mode === 'tower' && s.towerTeams === 'on') shuffle([...room.players.values()].filter(p => !p.god)).forEach((p, i) => { p.team = i % 2; });
   room.pairs = PAIR_MODES.includes(s.mode) ? makePairs(room) : null;
@@ -376,7 +406,7 @@ function snapshot(room) {
   const ps = [...room.players.values()].map(p => ({
     id: p.id, name: p.name, emoji: p.emoji, progress: p.progress, score: p.score, wpm: p.wpm, acc: p.acc,
     finished: p.finished, finishAt: p.finishAt, dead: p.dead, lives: p.lives, place: p.place, gain: p.gain, total: p.total, idx: p.idx || 0, team: p.team || 0,
-    plant: p.plant || 'pea', lives: p.lives, helper: !!p.helper, pe: p.pe || 0, ps: p.ps || 0, kills: p.tw ? p.tw.kills : 0, god: !!p.god, bot: p.bot || undefined, iq: p.iq, skin: p.god ? 36 : (p.skin ?? null), record: !!p.record, sum: sumFor(p.name), best: bestFor(p.name, room.settings.mode), coinsWon: p.coinsWon || 0, err: p.err || 0, penalty: p.penalty || 0, ...wallet(p.name)
+    plant: p.plant || 'pea', lives: p.lives, helper: !!p.helper, pe: p.pe || 0, ps: p.ps || 0, sh: p.sh || 0, bm: p.bm || 0, kills: p.tw ? p.tw.kills : 0, god: !!p.god, bot: p.bot || undefined, iq: p.iq, skin: p.god ? 36 : (p.skin ?? null), record: !!p.record, sum: sumFor(p.name), best: bestFor(p.name, room.settings.mode), coinsWon: p.coinsWon || 0, err: p.err || 0, penalty: p.penalty || 0, ...wallet(p.name)
   }));
   return {
     code: room.code, settings: room.settings, state: room.state, round: room.round,
@@ -420,7 +450,7 @@ setInterval(() => {
 }, 100);
 setInterval(() => { for (const r of rooms.values()) for (const c of r.clients) c.write(': ping\n\n'); }, 15000);
 
-const ROOMS_FILE = path.join(__dirname, 'rooms.json');
+const ROOMS_FILE = path.join(DATA, 'rooms.json');
 let savedRooms = '';
 function loadRooms() {
   let list = [];
@@ -430,7 +460,7 @@ function loadRooms() {
       if (!r.code || Date.now() - r.last > 12 * 3600e3) continue;
       const room = makeRoom(r.settings);
       rooms.delete(room.code); room.code = r.code; rooms.set(room.code, room);
-      room.roster = r.roster || null; room.joinCount = r.joinCount || 0; room.last = r.last;
+      room.roster = r.roster || null; room.owner = r.owner || ''; room.joinCount = r.joinCount || 0; room.last = r.last;
       for (const q of r.players || []) room.players.set(q.id, {
         id: q.id, name: q.name, emoji: q.emoji, total: q.total || 0, god: !!q.god, team: q.god ? 2 : 0, skin: q.skin ?? null, progress: 0, score: 0, wpm: 0, acc: 100,
         finished: false, finishAt: 0, dead: false, lives: 5, place: 0, gain: 0, idx: room.players.size
@@ -441,7 +471,7 @@ function loadRooms() {
 }
 function saveRooms() {
   const text = JSON.stringify([...rooms.values()].filter(r => !r.solo).map(r => ({
-    code: r.code, settings: r.settings, roster: r.roster || null, joinCount: r.joinCount, last: Math.floor(r.last / 60000) * 60000,
+    code: r.code, owner: r.owner || '', settings: r.settings, roster: r.roster || null, joinCount: r.joinCount, last: Math.floor(r.last / 60000) * 60000,
     players: [...r.players.values()].filter(q => !q.bot).map(q => ({ id: q.id, name: q.name, emoji: q.emoji, total: q.total, god: q.god || undefined, skin: q.skin ?? undefined }))
   })));
   if (text === savedRooms) return;
@@ -453,11 +483,42 @@ setInterval(saveRooms, 2000);
 
 // ---------- HTTP ----------
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.ico': 'image/x-icon' };
-function lanIPs() {
+// Адреса, по которым ученики могут зайти. Виртуальные сети (VirtualBox, VPN, Radmin 26.x и т. п.) уходят в конец списка:
+// ученики в обычном Wi-Fi до них не достучатся, поэтому первым показываем 192.168.x.x / 10.x.x.x
+const VIRTUAL = /virtual|vmware|vbox|hyper-v|vethernet|wsl|docker|bluetooth|radmin|hamachi|zerotier|tailscale|vpn|tap-|tun/i;
+function lanInfo() {
   const out = [];
-  for (const list of Object.values(os.networkInterfaces())) for (const i of list || [])
-    if (i.family === 'IPv4' && !i.internal) out.push(i.address);
-  return out;
+  for (const [name, list] of Object.entries(os.networkInterfaces())) for (const i of list || []) {
+    if (i.family !== 'IPv4' || i.internal || i.address.startsWith('169.254.')) continue;
+    const a = i.address.split('.').map(Number);
+    let score = a[0] === 192 && a[1] === 168 ? 3 : a[0] === 10 ? 3 : a[0] === 172 && a[1] >= 16 && a[1] <= 31 ? 2 : 0;
+    if (VIRTUAL.test(name)) score -= 3;
+    if (/^(192\.168\.(56|99|137|233)\.1|192\.168\.\d+\.1)$/.test(i.address) && VIRTUAL.test(name)) score -= 1;
+    if (/wi-?fi|wlan|беспровод|ethernet|eth|en0|en1|wl/i.test(name)) score += 1;
+    out.push({ ip: i.address, name, score });
+  }
+  return out.sort((x, y) => y.score - x.score);
+}
+const lanIPs = () => lanInfo().map(x => x.ip);
+
+// Windows: разрешаем входящие подключения, иначе брандмауэр молча блокирует учеников («страница грузится вечно»)
+const FW_RULE = 'Typing Arena';
+let fwOk = null;
+const FW_ARGS = ['advfirewall', 'firewall', 'add', 'rule', 'name=' + FW_RULE, 'dir=in', 'action=allow', 'protocol=TCP', 'localport=' + BASE_PORT + '-' + (BASE_PORT + 30), 'profile=any'];
+function fwCheck(cb) {
+  if (process.platform !== 'win32') { fwOk = null; return cb && cb(); }
+  require('child_process').execFile('netsh', ['advfirewall', 'firewall', 'show', 'rule', 'name=' + FW_RULE], { windowsHide: true }, err => { fwOk = !err; cb && cb(); });
+}
+function fwAutoAdd() {
+  fwCheck(() => {
+    if (fwOk !== false) return;
+    require('child_process').execFile('netsh', FW_ARGS, { windowsHide: true }, err => { if (!err) { fwOk = true; console.log('  Доступ для учеников в брандмауэре Windows открыт.'); } });
+  });
+}
+function fwAsk() {        // показывает окно Windows «разрешить изменения?» и добавляет правило от имени администратора
+  if (process.platform !== 'win32') return;
+  const arg = FW_ARGS.map(x => '"' + x + '"').join(',');
+  require('child_process').execFile('powershell', ['-NoProfile', '-WindowStyle', 'Hidden', '-Command', "Start-Process netsh -Verb RunAs -WindowStyle Hidden -Wait -ArgumentList " + arg.replace(/"/g, "'")], { windowsHide: true }, () => fwCheck());
 }
 function send(res, code, obj) {
   res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
@@ -501,7 +562,13 @@ async function handle(req, res) {
     const room = rooms.get(String(b.code || url.searchParams.get('code') || ''));
     if (room) room.last = Date.now();
 
-    if (p === '/api/info') return send(res, 200, { ips: lanIPs(), port });
+    if (p === '/api/info') return send(res, 200, { ips: lanIPs(), nets: lanInfo(), port, host: os.hostname(), fw: fwOk, win: process.platform === 'win32' });
+    if (p === '/api/ping') return send(res, 200, { ok: true, host: os.hostname() });
+    if (p === '/api/firewall') {
+      if (!isAdmin) return send(res, 401, { error: 'Неверный PIN-код' });
+      const ra = req.socket.remoteAddress || ''; if (!/^(::1|127\.0\.0\.1|::ffff:127\.0\.0\.1)$/.test(ra)) return send(res, 403, { error: 'Только с этого компьютера' });
+      fwAsk(); return send(res, 200, { ok: true });
+    }
     if (p === '/api/leaderboard') return send(res, 200, leaderboard(url.searchParams.get('week') === '1'));
     if (p === '/api/tower') {
       if (!room || room.state !== 'playing' || room.settings.mode !== 'tower') return send(res, 200, { ok: false });
@@ -609,6 +676,8 @@ async function handle(req, res) {
       if (b.err !== undefined) pl.err = Math.round(clamp(b.err, 0, 9999));
       if (b.pe !== undefined) pl.pe = Math.round(clamp(b.pe, 0, 1e6));
       if (b.ps !== undefined) pl.ps = Math.round(clamp(b.ps, 0, 1e6));
+      if (b.sh !== undefined) pl.sh = Math.round(clamp(b.sh, pl.sh || 0, 999));      // щиты и бомбы группы
+      if (b.bm !== undefined) pl.bm = Math.round(clamp(b.bm, pl.bm || 0, 999));
       if (b.miss && typeof b.miss === 'object') pl.miss = Object.fromEntries(Object.entries(b.miss).filter(([k]) => k.length === 1 && k !== ' ').slice(0, 60).map(([k, v]) => [k, clamp(v, 0, 999)]));
       room.dirty = true;
       const all = [...room.players.values()].filter(x => !x.god);      // учитель играет, но раунд не ждёт его
@@ -663,8 +732,8 @@ async function handle(req, res) {
       for (const e of leaderboard()) rows.push([q(e.name), e.total, e.plays, ...MODES.map(m => e.games[m] || 0)].join(','));
       return send(res, 200, { csv: '\ufeff' + rows.join('\r\n') });
     }
-    if (p === '/api/rooms') return send(res, 200, [...rooms.values()].filter(r => !r.solo).map(r => ({ code: r.code, mode: r.settings.mode, players: r.players.size, state: r.state })));
-    if (p === '/api/create') { const r = makeRoom(b.settings); return send(res, 200, { code: r.code }); }
+    if (p === '/api/rooms') return send(res, 200, [...rooms.values()].filter(r => !r.solo).map(r => ({ owner: r.owner || '', code: r.code, mode: r.settings.mode, players: r.players.size, state: r.state })));
+    if (p === '/api/create') { const r = makeRoom(b.settings); r.owner = String(b.owner || '').slice(0, 24); return send(res, 200, { code: r.code }); }
     if (!room) return send(res, 404, { error: 'Комната не найдена' });
 
     if (p === '/api/config') {
@@ -754,9 +823,13 @@ server.on('error', e => {
 });
 server.on('listening', () => {
   console.log('\n  ⌨️  TYPING ARENA запущена!\n');
+  if (SLOT) console.log('  Это запуск №' + (SLOT + 1) + ': у него свои комнаты и свой рейтинг (папка data-' + SLOT + ')');
   console.log('  Учитель (админ):  http://localhost:' + port + '/admin     PIN: ' + (pinIsDefault() ? PIN + '  (стандартный: смените его в панели учителя)' : '(ваш)'));
-  for (const ip of lanIPs()) console.log('  Ученики заходят:  http://' + ip + ':' + port);
+  const nets = lanInfo();
+  nets.forEach((n, i) => console.log((i === 0 ? '  Ученики заходят:  ' : '  или (если не откроется): ') + 'http://' + n.ip + ':' + port + (n.score <= 0 ? '   (виртуальная сеть, обычно не подходит)' : '')));
+  console.log('  Компьютер: ' + os.hostname());
   console.log('\n  (все должны быть в одной Wi-Fi сети). Остановить: Ctrl+C\n');
-  if (process.env.OPEN_BROWSER) require('child_process').spawn('cmd', ['/c', 'start', '', 'http://localhost:' + port + '/admin'], { stdio: 'ignore', windowsHide: true }).on('error', () => { });
+  if (process.env.OPEN_BROWSER || process.pkg) require('child_process').spawn('cmd', ['/c', 'start', '', 'http://localhost:' + port + '/admin'], { stdio: 'ignore', windowsHide: true }).on('error', () => { });
 });
 server.listen(port, '0.0.0.0');
+setTimeout(fwAutoAdd, 800);

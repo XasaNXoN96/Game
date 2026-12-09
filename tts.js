@@ -6,7 +6,7 @@ const fs = require('fs'), path = require('path'), os = require('os'), crypto = r
 const { spawn } = require('child_process');
 
 const CACHE = path.join(os.tmpdir(), 'typing-arena-tts');
-const RECORDS = path.join(__dirname, 'audio');
+const RECORDS = path.join(process.pkg ? path.dirname(process.execPath) : __dirname, 'audio');
 const TYPES = { '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.m4a': 'audio/mp4', '.ogg': 'audio/ogg' };
 try { fs.mkdirSync(CACHE, { recursive: true }); fs.mkdirSync(path.join(RECORDS, 'uz'), { recursive: true }); } catch { }
 

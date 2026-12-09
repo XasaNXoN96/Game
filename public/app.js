@@ -1489,7 +1489,7 @@ async function adminPanel() {
   setMode('race');
   if (pendingForm && !acode) { setForm(pendingForm); pendingForm = null; }
   $('#bCreate').onclick = async () => {
-    try { const r = await api('/api/create', { settings: getForm() }, pin); acode = r.code; sessionStorage.setItem('acode', acode); openRoom(); } catch (e) { $('#fErr').textContent = e.message; }
+    try { const r = await api('/api/create', { settings: getForm(), owner: (typeof tname === 'function' ? tname() : '') }, pin); acode = r.code; sessionStorage.setItem('acode', acode); openRoom(); } catch (e) { $('#fErr').textContent = e.message; }
   };
   if (acode) openRoom(); else rightList();
 }
@@ -1501,9 +1501,8 @@ async function rightList() {
 function openRoom() {
   if (aes) aes.close(); formInit = false; lanesEl = null;
   $('#bCreate').style.display = 'none';
-  const url = info.ips.length ? 'http://' + info.ips[0] + ':' + info.port : location.origin;
   $('#right').innerHTML = `<div class="row" style="justify-content:space-between"><div><div class="muted" style="font-size:13px">${t('roomCodeBig')}</div><div class="big" style="font-size:64px">${acode}</div></div>
-    <div style="flex:1;min-width:200px"><div class="muted" style="font-size:13px">${t('studentsGo')}</div><div style="font-size:22px;font-weight:800;color:var(--cyan)">${esc(url.replace('http://', ''))}</div><div class="muted" style="font-size:13px">${t('sameWifi')}</div></div></div>
+    <div style="flex:1;min-width:200px" id="netBox">${typeof netBlock === 'function' ? netBlock() : ''}</div></div>
     <div class="row" style="margin:14px 0" id="aStat"></div><div class="row" id="aCtl"></div><div class="err" id="aErr"></div>
     <div class="lanes" id="aLanes" style="margin-top:14px"></div><div id="aTable" style="overflow:auto;margin-top:10px"></div>`;
   lanesEl = $('#aLanes');
