@@ -10,7 +10,7 @@
   const tools = document.createElement('span');
   tools.id = 'tools';
   // на весь экран — только по кнопке; в «Башне» поле при этом растягивается
-  let wantBig = false;
+  let wantBig = true;                     // «Башня» и «Растения» сами занимают всё окно; кнопка ⛶ возвращает обычный вид
   const inGame = () => !!document.querySelector('.tw, .pz');
   const goFull = () => { if (!enter || current()) return; try { const r = enter.call(el); if (r && r.catch) r.catch(() => { }); } catch { } };
   const leaveFull = () => { if (!current()) return; try { const r = (document.exitFullscreen || document.webkitExitFullscreen).call(document); if (r && r.catch) r.catch(() => { }); } catch { } };
@@ -40,6 +40,7 @@
     const mute = document.querySelector('body > .mute');
     if (mute) tools.appendChild(mute);
     const game = inGame(), big = game && wantBig;
+    if (!game) wantBig = true;                                // в следующей игре опять на всё окно
     if (el.classList.contains('big') !== big) { el.classList.toggle('big', big); window.scrollTo(0, 0); }
     const icon = isOn() ? ON : OFF;
     if (b._icon !== icon) { b._icon = icon; b.innerHTML = icon; }
