@@ -85,12 +85,16 @@ css.textContent = `
 .bs-val{text-align:right;color:var(--lime)}
 .bs-pod{display:flex;align-items:flex-end;justify-content:center;gap:2vw;margin:3vh 0 2vh;min-height:42vh}
 .bs-pl{text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;animation:gmPop .6s backwards}
-.bs-pl .nm{font-size:clamp(22px,3.4vw,52px);font-weight:900;max-width:26vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bs-pl .nm{font-size:clamp(22px,3.4vw,52px);font-weight:900;max-width:min(30vw,520px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bs-pl .sc{font-size:clamp(26px,4vw,64px);font-weight:900;color:var(--yel)}
 .bs-pl .em{font-size:clamp(46px,7vw,110px)}
 .bs-pl .blk{width:clamp(120px,20vw,300px);border-radius:18px 18px 0 0;display:flex;align-items:flex-start;justify-content:center;font-size:clamp(34px,6vw,90px);padding-top:8px;box-shadow:0 0 40px #0008 inset}
-.bs-rest{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1vh 2vw;font-size:clamp(18px,2.2vw,32px);font-weight:700}
-.bs-rest div{display:flex;justify-content:space-between;background:#ffffff10;border-radius:14px;padding:8px 16px}
+.bs-rest{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:1.2vh 1.6vw;font-size:clamp(18px,2.2vw,32px);font-weight:700}
+.bs-rest .rr{display:grid;grid-template-columns:2.1em 1.5em minmax(0,1fr) auto;align-items:center;gap:.45em;background:#ffffff12;border:1px solid #ffffff18;border-radius:16px;padding:8px 16px;min-width:0}
+.bs-rest .rr i{font-style:normal;color:#ffd23f;font-weight:900;text-align:right}
+.bs-rest .rr em{font-style:normal;text-align:center}
+.bs-rest .rr .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.bs-rest .rr b{white-space:nowrap;color:var(--lime);font-variant-numeric:tabular-nums}
 .bs-mem{font-size:clamp(14px,1.6vw,24px);font-weight:600;color:#cbc4ff}
 @media(max-width:600px){.gm-head{padding:14px}.gm-ico{width:64px;height:64px;font-size:40px}.gm-body,.gm-foot{padding-left:14px;padding-right:14px}}
 `;
@@ -291,8 +295,8 @@ function bsHTML() {
   if (!rows.length || !rows.some(r => r.v > 0) && fin) body = `<p style="font-size:3vw;text-align:center;margin-top:10vh">${t('bsNobody')}</p>`;
   else if (fin) {
     const top = rows.slice(0, 3), order = [1, 0, 2].filter(i => top[i]);
-    body = `<div class="bs-pod">${order.map(i => { const r = top[i]; return `<div class="bs-pl" style="animation-delay:${(2 - i) * .35}s"><div class="em">${r.emoji}</div><div class="nm">${esc(r.name)}</div>${r.mem ? `<div class="bs-mem">${esc(r.mem)}</div>` : ''}<div class="sc">${r.v} ${unit}</div><div class="blk" style="height:${[30, 21, 14][i]}vh;background:linear-gradient(180deg,${PODIUM[i]},${PODIUM[i]}99)">${MEDAL[i]}</div></div>`; }).join('')}</div>
-      <div class="bs-rest">${rows.slice(3).map((r, i) => `<div><span>${i + 4}. ${r.emoji} ${esc(r.name)}</span><b>${r.v} ${unit}</b></div>`).join('')}</div>`;
+    body = `<div class="bs-pod">${order.map(i => { const r = top[i]; return `<div class="bs-pl" style="animation-delay:${(2 - i) * .35}s"><div class="em">${r.emoji}</div><div class="nm" title="${esc(r.name)}">${esc(r.name)}</div>${r.mem ? `<div class="bs-mem">${esc(r.mem)}</div>` : ''}<div class="sc">${r.v} ${unit}</div><div class="blk" style="height:${[30, 21, 14][i]}vh;background:linear-gradient(180deg,${PODIUM[i]},${PODIUM[i]}99)">${MEDAL[i]}</div></div>`; }).join('')}</div>
+      <div class="bs-rest">${rows.slice(3).map((r, i) => `<div class="rr" title="${esc(r.name)}"><i>${i + 4}</i><em>${r.emoji}</em><span class="n">${esc(r.name)}</span><b>${r.v} ${unit}</b></div>`).join('')}</div>`;
   } else {
     const max = Math.max(1, ...rows.map(r => r.v));
     body = `<div class="bs-live">${rows.slice(0, 10).map(r => `<div class="bs-row"><span style="overflow:hidden;white-space:nowrap;text-overflow:ellipsis">${r.emoji} ${esc(r.name)}</span><div class="bs-bar"><i style="width:${Math.max(2, r.v / max * 100)}%"></i></div><span class="bs-val">${r.v}</span></div>`).join('')}</div>`;

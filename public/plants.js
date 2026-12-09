@@ -407,6 +407,7 @@ const PZ = (() => {
     const clouds = [[120, 50, 1], [420, 34, .8], [700, 62, 1.1]];
     const dmg = () => dmgOf(kind, level), cap = () => lenOf(kind, level);
 
+    const recentW = [];
     function pickWord(z) {
       const zt = ZOMBIES[z.kind], want = Math.max(2, Math.min(zt.len[0] + Math.floor(rng() * (zt.len[1] - zt.len[0] + 1)), cap() + zt.bonus));
       const used = new Set(zs.filter(o => o !== z && !o.dying).map(o => o.word[0]));
@@ -414,8 +415,8 @@ const PZ = (() => {
       for (const ok of [true, false]) for (let d = 0; d < lens.length; d++) {
         const order = [want, want - 1, want + 1, want - 2, want + 2];
         for (const L of order) {
-          const list = (byLen[L] || []).filter(w => !usedW.has(w) && (!ok || !used.has(w[0])));
-          if (list.length && L <= cap() + zt.bonus + 1) return list[(rng() * list.length) | 0];
+          const list = (byLen[L] || []).filter(w => !usedW.has(w) && (!ok || (!used.has(w[0]) && !recentW.includes(w))));
+          if (list.length && L <= cap() + zt.bonus + 1) { const pw = list[(rng() * list.length) | 0]; recentW.push(pw); if (recentW.length > 40) recentW.shift(); return pw; }
         }
       }
       const small = byLen[lens[0]] || ['a']; return small[(rng() * small.length) | 0];
@@ -599,17 +600,43 @@ const PZ = (() => {
       if (z.hp < z.max) { c.fillStyle = INK; c.fillRect(z.x - 33, top + 14, 56, 8); c.fillStyle = '#ff4f5e'; c.fillRect(z.x - 31, top + 16, 52 * z.hp / z.max, 4); }
     }
 
-    /* --- остальные 4 дорожки: растения стреляют по зомби (для красоты, на игру не влияют) --- */
-    const ROWY = [168, 248, 328, 408, 488], SEED = ['sunflower', 'pea', 'snow', 'nut', 'cherry', 'corn', 'cactus'];
-    const decor = [0, 1, 2, 4].map(r => ({ r, y: ROWY[r], plants: [0, 1].map(i => ({ x: PLANT_X + i * 80, k: SEED[(r * 3 + i * 5 + 1) % SEED.length], cd: 800 + Math.random() * 1800 })), zs: [], peas: [], nextZ: Math.random() * 3000 }));
+    /* --- остальные дорожки: настоящие ученики своей группы (в режиме «соло» их нет) --- */
+    const ROWY = [168, 248, 328, 408, 488];
+    const groupOn = !!S.settings.plantGroup && S.settings.plantGroup !== 'solo' && S.settings.plantTeams !== 'off';
+    let decor = [];
+    const DX = PLANT_X + 150;                           // растения одноклассников стоят правее облачка со словом, чтобы их было видно
     const decorKinds = ['normal', 'normal', 'cone', 'bucket', 'flag', 'runner'];
+    // дорожки берутся из списка игроков: растение, имя, жизни и очки у каждого настоящие; когда у одноклассника растёт число убитых зомби, на его дорожке появляется зомби и растение стреляет
+    function syncMates() {
+      if (!groupOn) { decor = []; return; }
+      const mates = S.players.filter(p => p.id !== me.id && (p.team || 0) === myTeam && !p.god && !p.bot).sort((a, b) => b.score - a.score).slice(0, 4);
+      const keep = decor.filter(d => mates.some(p => p.id === d.id));
+      const free = [0, 1, 2, 4].filter(r => !keep.some(d => d.r === r));
+      for (const p of mates) {
+        let d = keep.find(x => x.id === p.id);
+        if (!d) {
+          const r = free.shift(); if (r === undefined) continue;
+          d = { id: p.id, r, y: ROWY[r], zs: [], peas: [], kills: p.progress || 0, lives: p.lives == null ? 10 : p.lives, hurt: 0, queue: 0, cd: 0 };
+          keep.push(d);
+        }
+        d.name = p.name; d.k = PLANTS[p.plant] ? p.plant : 'pea'; d.score = p.score || 0; d.dead = !!p.dead;
+        const kl = p.progress || 0; if (kl > d.kills) { d.queue += Math.min(3, kl - d.kills); } d.kills = kl;
+        const lv = p.lives == null ? d.lives : p.lives; if (lv < d.lives) d.hurt = 450; d.lives = lv;
+      }
+      decor = keep;
+    }
     function decorStep(dt) {
       for (const d of decor) {
-        d.nextZ -= dt; if (d.nextZ <= 0 && d.zs.length < 2) { d.zs.push({ x: W + 40, kind: decorKinds[(Math.random() * decorKinds.length) | 0], hp: 3, seed: Math.random() * 6, dying: 0, flash: 0 }); d.nextZ = 5000 + Math.random() * 6000; }
-        for (const p of d.plants) if (p.k !== 'sunflower' && p.k !== 'nut' && (p.cd -= dt) <= 0) { p.cd = 1800 + Math.random() * 1200; if (d.zs.some(z => !z.dying && z.x > p.x + 40 && z.x < W - 20)) d.peas.push({ x: p.x + 48, ice: p.k === 'snow' }); }
-        for (const q of d.peas) { q.x += 520 * dt / 1000; const z = d.zs.find(z => !z.dying && Math.abs(z.x - q.x) < 22); if (z) { q.gone = 1; z.hp--; z.flash = 120; if (z.hp <= 0) z.dying = 1; } else if (q.x > W) q.gone = 1; }
+        if (d.hurt > 0) d.hurt -= dt;
+        d.cd -= dt;
+        if (d.queue > 0 && !d.dead && d.cd <= 0) {                              // одноклассник убил зомби: показываем это
+          d.cd = 480; d.queue--;
+          d.zs.push({ x: W * .5 + Math.random() * W * .38, kind: decorKinds[(Math.random() * decorKinds.length) | 0], hp: 1, seed: Math.random() * 6, dying: 0, flash: 0 });
+          d.peas.push({ x: DX + 48, ice: d.k === 'snow' });
+        }
+        for (const q of d.peas) { q.x += 560 * dt / 1000; const z = d.zs.find(z => !z.dying && Math.abs(z.x - q.x) < 24); if (z) { q.gone = 1; z.hp--; z.flash = 140; if (z.hp <= 0) z.dying = 1; } else if (q.x > W) q.gone = 1; }
         d.peas = d.peas.filter(q => !q.gone);
-        for (const z of d.zs) { if (z.dying) { z.dying += dt; continue; } if (z.flash > 0) z.flash -= dt; if (z.x > d.plants[1].x + 60) z.x -= (z.kind === 'runner' ? 26 : 12) * dt / 1000; else { z.x = d.plants[1].x + 60; z.hp -= dt / 2500; if (z.hp <= 0) z.dying = 1; } }
+        for (const z of d.zs) { if (z.dying) { z.dying += dt; continue; } if (z.flash > 0) z.flash -= dt; if (z.x > DX + 140) z.x -= 16 * dt / 1000; }
         d.zs = d.zs.filter(z => !z.dying || z.dying < 700);
       }
     }
@@ -617,9 +644,21 @@ const PZ = (() => {
       for (const d of decor) {
         if ((d.r > 3 ? 1 : 0) !== layer) continue;
         c.save(); c.fillStyle = '#d63a2e'; c.strokeStyle = INK; c.lineWidth = 2.5; c.beginPath(); c.roundRect ? c.roundRect(58, d.y - 26, 36, 22, 6) : c.rect(58, d.y - 26, 36, 22); c.fill(); c.stroke(); c.fillStyle = '#444'; c.beginPath(); c.arc(66, d.y - 2, 6, 0, 7); c.arc(86, d.y - 2, 6, 0, 7); c.fill(); c.stroke(); c.restore();
-        for (const p of d.plants) drawPlant(c, p.k, p.x, d.y, .74, T + p.x * 3, 0, 0);
-        for (const z of [...d.zs].sort((a, b) => a.x - b.x)) drawZombie(c, z.kind, z.x, d.y, T, { scale: .74, seed: z.seed, dying: z.dying ? Math.min(1, z.dying / 600) : 0, flash: z.flash, eating: z.x <= d.plants[1].x + 62 });
+        if (d.dead) c.globalAlpha = .4;
+        drawPlant(c, d.k, DX, d.y, .74, T + d.r * 300, 0, d.hurt > 0 ? d.hurt / 450 : 0);
+        c.globalAlpha = 1;
+        for (const z of [...d.zs].sort((a, b) => a.x - b.x)) drawZombie(c, z.kind, z.x, d.y, T, { scale: .74, seed: z.seed, dying: z.dying ? Math.min(1, z.dying / 600) : 0, flash: z.flash });
         for (const q of d.peas) { circ(c, q.x, d.y - 52, 7, q.ice ? '#9fe3ff' : '#7ddc5f'); }
+        // подпись рядом с растением: имя ученика и название растения, ниже жизни и очки
+        const nm = d.name.length > 13 ? d.name.slice(0, 12) + '…' : d.name, pn = t('pl_' + d.k), l1 = `${d.dead ? '💀 ' : ''}${nm} · ${pn}`, l2 = `❤ ${d.lives}   ⭐ ${d.score}`;
+        c.save(); c.textBaseline = 'middle'; c.textAlign = 'left';
+        c.font = 'bold 14px Segoe UI'; const w1 = c.measureText(l1).width; c.font = 'bold 13px Segoe UI'; const w2 = c.measureText(l2).width;
+        const tw = Math.max(w1, w2) + 18, tx = DX + 44, ty = d.y - 64;
+        c.fillStyle = 'rgba(30,18,60,.88)'; c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 1.5;
+        c.beginPath(); c.roundRect ? c.roundRect(tx, ty - 22, tw, 44, 12) : c.rect(tx, ty - 22, tw, 44); c.fill(); c.stroke();
+        c.beginPath(); c.moveTo(tx, ty - 5); c.lineTo(tx - 9, ty + 3); c.lineTo(tx, ty + 9); c.closePath(); c.fillStyle = 'rgba(30,18,60,.88)'; c.fill();     // уголок к растению
+        c.font = 'bold 14px Segoe UI'; c.fillStyle = '#fff'; c.fillText(l1, tx + 9, ty - 8);
+        c.font = 'bold 13px Segoe UI'; c.fillStyle = '#ffe27a'; c.fillText(l2, tx + 9, ty + 10); c.restore();
       }
       if (layer === 1) { c.save(); c.fillStyle = '#d63a2e'; c.strokeStyle = INK; c.lineWidth = 2.5; c.beginPath(); c.roundRect ? c.roundRect(58, LANE - 26, 36, 22, 6) : c.rect(58, LANE - 26, 36, 22); c.fill(); c.stroke(); c.restore(); }
     }
@@ -665,6 +704,7 @@ const PZ = (() => {
     const E = {
       html: `<div class="pz"><canvas id="pzc" width="${W}" height="${H}"></canvas><div class="pz-bar"><div class="pz-info" id="pzInfo"></div><button class="gray" id="pzUp"></button><button class="gray" id="pzSh" title="${esc(t('pzShieldTip'))}"></button><button class="gray" id="pzBm" title="${esc(t('pzBombTip'))}"></button><button class="gray" id="pzSpeed" title="${esc(t('pzSpeedTip'))}"></button></div></div><div class="hint">${t('pzHint')}</div><div class="side" id="side"></div>`,
       mount() {
+        syncMates();
         cv = $('#pzc'); k = sharpK(cv);
         cv.width = Math.round(W * k); cv.height = Math.round(H * k); c = cv.getContext('2d'); c.imageSmoothingQuality = 'high';
         $('#pzUp').onclick = () => { upgrade(); $('#pzUp').blur(); };
@@ -676,7 +716,7 @@ const PZ = (() => {
       dbg: { give(n) { coins += n; earned += n; bar(); }, shield: () => shieldUntil > T, state: () => ({ coins, earned, spent, level, kills }), up: () => upgrade() },
       hint: () => cur && cur.word ? cur.word[buf.length] : '',
       begin() { wave = 1; say(t('pzPlan', { w: PLAN.waves, z: PLAN.total })); },
-      onSnap() { liveBoard($('#side'), me.id); },
+      onSnap() { syncMates(); liveBoard($('#side'), me.id); },
       stop() { },
       frame(dt, el) {
         T += dt; decorStep(dt); bubbleShake = Math.max(0, bubbleShake - dt); ensureWords(); fire = Math.max(0, fire - dt / 160); hurtFx = Math.max(0, hurtFx - dt / 300); shake = Math.max(0, shake - dt); banner.t -= dt;

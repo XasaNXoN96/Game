@@ -530,3 +530,22 @@ function plantTeamField() {
 }
 const plantTeamPanel = adminPanel;
 adminPanel = async function () { await plantTeamPanel(); plantTeamField(); };
+
+
+/* ---------- комната открывается сразу вверху окна, список игр прячется ---------- */
+Object.assign(T.ru, { otherGame: '🎮 Другая игра', gameSet: '⚙ Настройки игры' });
+Object.assign(T.en, { otherGame: '🎮 Another game', gameSet: '⚙ Game settings' });
+Object.assign(T.uz, { otherGame: "🎮 Boshqa o'yin", gameSet: "⚙ O'yin sozlamalari" });
+const roomViewOpen = openRoom;
+openRoom = function () {
+  roomViewOpen();
+  document.body.classList.add('inroom');
+  if (typeof closeModal === 'function') closeModal();
+  const box = $('#right');
+  if (box && !$('#bBack')) box.insertAdjacentHTML('afterbegin', `<div class="row" style="margin-bottom:12px"><button class="sm gray" id="bBack">${t('otherGame')}</button><button class="sm" id="bSetGame">${t('gameSet')}</button></div>`);
+  const back = $('#bBack'); if (back) back.onclick = () => showRooms();
+  const set = $('#bSetGame'); if (set) set.onclick = () => { if (typeof openModal === 'function') openModal(S.settings.mode); };
+  window.scrollTo(0, 0);
+};
+const roomViewPanel = adminPanel;
+adminPanel = async function () { await roomViewPanel(); if (!acode) document.body.classList.remove('inroom'); };

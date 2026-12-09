@@ -669,7 +669,7 @@ async function handle(req, res) {
       } else if (!PAIR_MODES.includes(mode)) {
         pl.score = Math.max(pl.score, clamp(b.score, 0, 1e6));
         if (b.dead) pl.dead = true;
-        if (b.lives != null) pl.lives = clamp(b.lives, 0, 5);
+        if (b.lives != null) pl.lives = clamp(b.lives, 0, mode === 'plants' ? 20 : 5);
         pl.progress = Math.max(pl.progress, clamp(b.progress, 0, 1e6));
       }
       pl.wpm = clamp(b.wpm, 0, 400); pl.acc = clamp(b.acc, 0, 100);
