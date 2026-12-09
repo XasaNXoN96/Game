@@ -7,7 +7,21 @@ const tower = require('./tower-server');
 const bots = require('./tower-bots');
 
 // Внутри exe файлы программы лежат «внутри» и только читаются, а данные (рейтинг, комнаты, PIN) пишутся рядом с exe
-const HOME = process.pkg ? path.dirname(process.execPath) : __dirname;
+let HOME = process.pkg ? path.dirname(process.execPath) : __dirname;
+// Если рядом с exe нельзя писать (архив, Program Files) — храним данные в %APPDATA%\TypingArena
+if (process.pkg) {
+  try { fs.accessSync(HOME, fs.constants.W_OK); const t = path.join(HOME, '.w' + process.pid); fs.writeFileSync(t, '1'); fs.unlinkSync(t); }
+  catch { HOME = path.join(process.env.APPDATA || process.env.LOCALAPPDATA || require('os').homedir(), 'TypingArena'); try { fs.mkdirSync(HOME, { recursive: true }); } catch { } }
+}
+// В exe при фатальной ошибке окно не закрываем сразу: показываем текст и ждём клавишу
+function fatal(e) {
+  const msg = (e && e.stack) || String(e);
+  console.error('\n  ❌ Программа не смогла запуститься:\n' + msg + '\n');
+  try { fs.appendFileSync(path.join(HOME, 'startup-error.log'), new Date().toISOString() + ' ' + msg + '\n'); } catch { }
+  if (process.pkg && process.stdin) { console.error('  Нажмите Enter, чтобы закрыть окно...'); process.stdin.resume(); process.stdin.once('data', () => process.exit(1)); setTimeout(() => process.exit(1), 600000); }
+  else process.exit(1);
+}
+process.on('uncaughtException', e => { if (!global.__started) fatal(e); });
 const BASE_PORT = +process.env.PORT || 3000;
 // Несколько учителей / несколько запусков: каждый запуск занимает свой «слот» (порт и папка данных),
 // поэтому комнаты, рейтинг и сохранения разных запусков не мешают друг другу.
@@ -819,9 +833,10 @@ async function handle(req, res) {
 let port = PORT;
 server.on('error', e => {
   if (e.code === 'EADDRINUSE' && port < PORT + 20) { console.log('  Порт ' + port + ' занят, пробую ' + (port + 1) + '...'); port++; server.listen(port, '0.0.0.0'); }
-  else { console.error(e); process.exit(1); }
+  else fatal(e);
 });
 server.on('listening', () => {
+  global.__started = 1;
   console.log('\n  ⌨️  TYPING ARENA запущена!\n');
   if (SLOT) console.log('  Это запуск №' + (SLOT + 1) + ': у него свои комнаты и свой рейтинг (папка data-' + SLOT + ')');
   console.log('  Учитель (админ):  http://localhost:' + port + '/admin     PIN: ' + (pinIsDefault() ? PIN + '  (стандартный: смените его в панели учителя)' : '(ваш)'));
