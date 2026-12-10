@@ -533,9 +533,9 @@ adminPanel = async function () { await plantTeamPanel(); plantTeamField(); };
 
 
 /* ---------- комната открывается сразу вверху окна, список игр прячется ---------- */
-Object.assign(T.ru, { otherGame: '🎮 Другая игра', gameSet: '⚙ Настройки игры', pickBan: 'Комната {c}: ученики остаются на месте. Выберите игру для следующего раунда', backRoom: '← Вернуться в комнату', stopAsk: 'Игра ещё идёт. Остановить её и выбрать другую?', again2: '▶ Ещё раз эту игру' });
-Object.assign(T.en, { otherGame: '🎮 Another game', gameSet: '⚙ Game settings', pickBan: 'Room {c}: the students stay. Pick the game for the next round', backRoom: '← Back to the room', stopAsk: 'The game is still running. Stop it and pick another?', again2: '▶ Play this game again' });
-Object.assign(T.uz, { otherGame: "🎮 Boshqa o'yin", gameSet: "⚙ O'yin sozlamalari", pickBan: "{c}-xona: o'quvchilar joyida qoladi. Keyingi raund uchun o'yinni tanlang", backRoom: '← Xonaga qaytish', stopAsk: "O'yin hali davom etmoqda. To'xtatib, boshqasini tanlaysizmi?", again2: "▶ Shu o'yinni yana o'ynash" });
+Object.assign(T.ru, { gameOver2: 'Игра окончена — что дальше?', toGames: '🚪 Выйти к играм', otherGame: '🎮 Другая игра', gameSet: '⚙ Настройки игры', pickBan: 'Комната {c}: ученики остаются на месте. Выберите игру для следующего раунда', backRoom: '← Вернуться в комнату', stopAsk: 'Игра ещё идёт. Остановить её и выбрать другую?', again2: '▶ Ещё раз эту игру' });
+Object.assign(T.en, { gameOver2: 'Game over — what next?', toGames: '🚪 Exit to games', otherGame: '🎮 Another game', gameSet: '⚙ Game settings', pickBan: 'Room {c}: the students stay. Pick the game for the next round', backRoom: '← Back to the room', stopAsk: 'The game is still running. Stop it and pick another?', again2: '▶ Play this game again' });
+Object.assign(T.uz, { gameOver2: "O'yin tugadi — keyin nima?", toGames: "🚪 O'yinlarga chiqish", otherGame: "🎮 Boshqa o'yin", gameSet: "⚙ O'yin sozlamalari", pickBan: "{c}-xona: o'quvchilar joyida qoladi. Keyingi raund uchun o'yinni tanlang", backRoom: '← Xonaga qaytish', stopAsk: "O'yin hali davom etmoqda. To'xtatib, boshqasini tanlaysizmi?", again2: "▶ Shu o'yinni yana o'ynash" });
 const roomViewOpen = openRoom;
 openRoom = function () {
   roomViewOpen();
@@ -576,16 +576,6 @@ function backToRoom() {
 document.addEventListener('click', ev => {
   if (ev.target && ev.target.id === 'gmApply' && document.body.classList.contains('picking')) setTimeout(backToRoom, 900);
 });
-// когда игра закончилась, рядом с «Ещё раз» появляется яркая кнопка «Другая игра»
-const afterPick = adminSnap;
-adminSnap = function () {
-  afterPick();
-  const ctl = $('#aCtl'); if (!ctl) return;
-  const fin = S.state === 'finished', btn = $('#bPickNext');
-  if (fin && !btn) ctl.insertAdjacentHTML('beforeend', `<button class="pink" id="bPickNext" onclick="pickAnother()">${t('otherGame')}</button>`);
-  else if (!fin && btn) btn.remove();
-};
-
 // «Выйти»: из комнаты — на раздел игр (без повторного ввода PIN); с раздела игр — выход из панели
 function adminExit() {
   if (acode) {

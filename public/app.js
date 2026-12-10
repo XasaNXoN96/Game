@@ -1528,7 +1528,8 @@ function adminSnap() {
   const b = (txt, cls, fn) => `<button class="${cls}" onclick="${fn}">${txt}</button>`;
   const ctl = (S.state === 'playing' ? b(t('stop'), 'pink', "aDo('stop')") :
     S.state === 'lobby' ? b(t('start'), 'lime', 'aStart()') + b(t('apply'), 'gray', 'aApply()') :
-      b(t('again'), 'lime', 'aStart()') + b(t('toLobby'), 'gray', 'aLobby()')) +
+      `<div class="finBar"><div class="finTitle">🏁 ${t('gameOver2')}</div><div class="finBtns">` +
+      b(t('again'), 'lime big', 'aStart()') + b(t('otherGame'), 'pink big', 'pickAnother()') + b(t('gameSet'), 'cyan big', 'openModal(S.settings.mode)') + b(t('toGames'), 'gray big', 'adminExit()') + '</div></div>') +
     b(t('zero'), 'gray sm', "aDo('zero')") + b(t('closeRoom'), 'gray sm', 'aClose()');
   setHTML($('#aCtl'), ctl);
   const isTeam = S.settings.mode === 'team';

@@ -239,7 +239,7 @@ function openModal(m) {
   hide($('#fLang') && $('#fLang').closest('.fld'), isClick);
   const more = mdl.querySelector('.gm-more'); hide(more, noWords);
   $('#gmIco').textContent = MODE_ICO[m]; $('#gmName').textContent = t(m + '_n'); $('#gmDesc').textContent = t(m + '_d');
-  $('#gmApply').style.display = acode && S && S.state === 'lobby' ? '' : 'none';
+  $('#gmApply').style.display = acode && S && S.state !== 'playing' ? '' : 'none';
   const cr = $('#bCreate'); if (cr) { cr.textContent = t('gmCreate'); cr.style.display = acode ? 'none' : ''; }
   if (!saved && $('#fDur')) { if (m === 'plants') $('#fDur').value = '300'; else if (isKid) $('#fDur').value = '180'; }
   planNote();
