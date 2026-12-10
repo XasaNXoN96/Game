@@ -585,3 +585,21 @@ adminSnap = function () {
   if (fin && !btn) ctl.insertAdjacentHTML('beforeend', `<button class="pink" id="bPickNext" onclick="pickAnother()">${t('otherGame')}</button>`);
   else if (!fin && btn) btn.remove();
 };
+
+// «Выйти»: из комнаты — на раздел игр (без повторного ввода PIN); с раздела игр — выход из панели
+function adminExit() {
+  if (acode) {
+    document.body.classList.remove('inroom', 'picking'); const b = $('#pickBanner'); if (b) b.remove();
+    if (typeof closeModal === 'function') closeModal();
+    acode = ''; sessionStorage.removeItem('acode'); window.scrollTo(0, 0);
+    if (typeof showRooms === 'function') showRooms(); else adminPanel();
+    return;
+  }
+  sessionStorage.clear(); location.reload();
+}
+// учитель, который заходил в игру как ученик: «Выйти» возвращает на панель, а не на экран входа
+const _leave0 = leave;
+leave = function () {
+  if (sessionStorage.getItem('pin') && location.pathname.indexOf('/admin') === 0) { if (es) es.close(); sessionStorage.removeItem('me'); me = null; adminPanel(); return; }
+  _leave0();
+};

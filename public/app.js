@@ -1468,7 +1468,7 @@ function adminLogin(msg) {
 async function adminPanel() {
   adminIn = true;
   try { info = await (await fetch('/api/info')).json(); } catch { info = { ips: [], port: location.port }; }
-  $('#root').innerHTML = `<div class="top"><div class="logo"><span class="ke">⌨️</span> TYPING ARENA · ${t('adminTitle')}</div><button class="sm gray" onclick="sessionStorage.clear();location.reload()">${t('exit')}</button></div>
+  $('#root').innerHTML = `<div class="top"><div class="logo"><span class="ke">⌨️</span> TYPING ARENA · ${t('adminTitle')}</div><button class="sm gray" onclick="adminExit()">${t('exit')}</button></div>
   <div class="grid2"><div class="card"><h3>${t('settings')}</h3>
     <label>${t('chooseGame')}</label><div class="modes" id="modes">${modePicker()}</div>
     <label>${t('lang')}</label><select id="fLang"><option value="ru">Русский</option><option value="en">English</option><option value="uz">Oʻzbekcha (lotin)</option></select>
