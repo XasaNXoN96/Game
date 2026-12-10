@@ -36,7 +36,7 @@ try { config = JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf8')) || {}; } catch {
 let PIN = String(process.env.ADMIN_PIN || config.pin || '1234');
 const pinIsDefault = () => PIN === '1234';
 const EMOJI = ['🚗', '🚕', '🚙', '🏎️', '🚓', '🚑', '🚒', '🚌', '🛵', '🏍️', '🚜', '🛻', '🚲', '🛴', '🛸', '🚀', '🐢', '🐇', '🦄', '🐉', '🦊', '🐼', '🐸', '🦁'];
-const MODES = ['race', 'rain', 'sprint', 'boss', 'balloon', 'anagram', 'memory', 'math', 'team', 'letters', 'missing', 'reverse', 'numbers', 'finish', 'runaway', 'zombie', 'ufo', 'bomb', 'mole', 'hangman', 'ninja', 'fish', 'ghost', 'chain', 'perfect', 'aim', 'stars', 'pairs', 'reaction', 'colors', 'count', 'mathclick', 'odd', 'simon', 'order', 'duo', 'duel', 'whatsgone', 'places', 'recall', 'clicktype', 'keys', 'sentences', 'dictation', 'tower', 'plants', 'kidletters', 'kidmath', 'kiddraw', 'kidpuzzle'];
+const MODES = ['race', 'rain', 'sprint', 'boss', 'balloon', 'anagram', 'memory', 'math', 'team', 'letters', 'missing', 'reverse', 'numbers', 'finish', 'runaway', 'zombie', 'ufo', 'bomb', 'mole', 'hangman', 'ninja', 'fish', 'ghost', 'chain', 'perfect', 'aim', 'stars', 'pairs', 'reaction', 'colors', 'count', 'mathclick', 'odd', 'simon', 'order', 'duo', 'duel', 'whatsgone', 'places', 'recall', 'clicktype', 'keys', 'sentences', 'dictation', 'tower', 'plants', 'kidletters', 'kidmath', 'kiddraw', 'kidpuzzle', 'snake', 'maze', 'knight'];
 const rooms = new Map();
 
 function logError(where, e) {
@@ -688,7 +688,7 @@ async function handle(req, res) {
         for (const t of ts) if (t.frac >= 1 && !room.teamFin[t.id]) room.teamFin[t.id] = Math.max(1, Date.now() - room.startAt);
         if (ts.every(t => room.teamFin[t.id])) endRound(room);
       }
-      if (['rain', 'balloon', 'runaway', 'zombie', 'ufo', 'bomb', 'ninja', 'fish', 'ghost', 'stars', 'plants'].includes(mode) && all.length && all.every(x => x.dead)) endRound(room);
+      if (['rain', 'balloon', 'runaway', 'zombie', 'ufo', 'bomb', 'ninja', 'fish', 'ghost', 'stars', 'plants', 'snake', 'maze', 'knight'].includes(mode) && all.length && all.every(x => x.dead)) endRound(room);
       return send(res, 200, { ok: true });
     }
 
