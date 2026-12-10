@@ -86,6 +86,7 @@ function cleanSettings(s, prev) {
     plantGroup: ['solo', '2', '3', 'all'].includes(String(s.plantGroup)) ? String(s.plantGroup) : (prev.plantGroup || 'solo'),
     plantZ: ['few', 'normal', 'many'].includes(s.plantZ) ? s.plantZ : (prev.plantZ || 'normal'),
     bigScreen: ['on', 'off'].includes(s.bigScreen) ? s.bigScreen : (prev.bigScreen || 'on'),
+    pairsShow: Math.max(3, Math.min(20, Math.round(+s.pairsShow || +prev.pairsShow || 5))),
     kidKind: ['abc', 'num', 'shapes'].includes(s.kidKind) ? s.kidKind : (prev.kidKind || 'abc'),
     hints: ['on', 'off'].includes(s.hints) ? s.hints : (prev.hints || 'on'),
     errPen: Math.round(clamp(s.errPen ?? prev.errPen ?? 2, 0, 50)),

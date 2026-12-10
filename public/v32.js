@@ -20,6 +20,7 @@ Object.assign(T.ru, {
   bsTitle: 'Результаты игры', bsLive: 'Идёт игра', bsPts: 'очков', bsGroup: 'Группа', bsClose: '✖ Закрыть', bsFull: '⛶ На весь экран', bsNobody: 'Пока никто не набрал очков',
   teachName: 'Ваше имя (учитель)', teachNamePh: 'Например, Мария Ивановна', teachNameHint: 'Нужно, если на одном компьютере работают несколько учителей: каждый видит только свои комнаты.',
   roomsOthers: 'Комнаты других учителей: {n}', roomsShowAll: 'показать', roomsHideAll: 'скрыть', roomOwner: 'учитель',
+  pairsShow: '⏱ Сколько секунд показывать карточки (минимум 3)',
   kidKind: '🔤 Что пишем', kidAbc: 'Буквы', kidNum: 'Цифры', joinTeacher: '🕹 Присоединиться',
   kidHow: '📖 Как играть', kidSpeak: '🔊 Послушать', kidGotIt: 'Понятно!', kidTry: 'Попробуй ещё!', kidGood: 'Молодец!', kidSuper: 'Отлично!', kidVoiceOff: 'Голос выключен', kidClear: '🧽 Стереть', kidDone: '✔ Готово'
 });
@@ -130,7 +131,7 @@ const gsSave = () => { try { if (window.getForm) { const f = getForm(); localSto
     const get = window.getForm, set = window.setForm;
     window.getForm = () => Object.assign(get(), {
       plantGroup: ($('#fGroup') || {}).value || 'solo', plantZ: ($('#fPlantZ') || {}).value || 'normal',
-      bigScreen: ($('#fBig') || {}).value || 'on', kidKind: ($('#fKid') || {}).value || 'abc'
+      bigScreen: ($('#fBig') || {}).value || 'on', kidKind: ($('#fKid') || {}).value || 'abc', pairsShow: Math.max(3, +($('#fPairs') || {}).value || 5)
     });
     window.getForm.__v32 = 1;
     window.setForm = s => {
@@ -139,6 +140,7 @@ const gsSave = () => { try { if (window.getForm) { const f = getForm(); localSto
       if ($('#fPlantZ')) $('#fPlantZ').value = s.plantZ || 'normal';
       if ($('#fBig')) $('#fBig').value = s.bigScreen || 'on';
       if ($('#fKid')) $('#fKid').value = s.kidKind || 'abc';
+      if ($('#fPairs')) $('#fPairs').value = s.pairsShow || 5;
       planNote();
     };
     wrapped = true;
@@ -182,10 +184,13 @@ function setupModal() {
   const plan = document.createElement('div'); plan.className = 'gm-plan'; plan.id = 'plantPlanBox';
   const kid = document.createElement('div'); kid.className = 'fld'; kid.id = 'kidBox';
   kid.innerHTML = `<label>${t('kidKind')}</label><select id="fKid"><option value="abc">${t('kidAbc')}</option><option value="num">${t('kidNum')}</option></select>`;
+  const prs = document.createElement('div'); prs.className = 'fld'; prs.id = 'pairsBox';
+  prs.innerHTML = `<label>${t('pairsShow')}</label><input id="fPairs" type="number" min="3" max="20" value="5">`;
+  prs.querySelector('input').addEventListener('change', e => { if (+e.target.value < 3 || !e.target.value) e.target.value = 3; });
   const big = document.createElement('div'); big.className = 'fld'; big.id = 'bigBox';
   big.innerHTML = `<label>${t('bigAuto')}</label><select id="fBig"><option value="on">${t('bsOn')}</option><option value="off">${t('bsOff')}</option></select>`;
   const oldTeams = $('#plantTeamBox'); if (oldTeams) oldTeams.style.display = 'none';
-  const order = [blocks.fLang, blocks.fDiff, blocks.fDur, $('#towerBox'), $('#teamBox'), $('#bossBox'), extra, kid, blocks.fErrPen, blocks.fHints, $('#memBox'), big, plan];
+  const order = [blocks.fLang, blocks.fDiff, blocks.fDur, $('#towerBox'), $('#teamBox'), $('#bossBox'), extra, kid, prs, blocks.fErrPen, blocks.fHints, $('#memBox'), big, plan];
   for (const e of order) if (e) gridDiv.appendChild(e);
   // остальное (текст, списки слов, шаблоны, кнопка создания)
   const foot = document.createElement('div'); foot.className = 'gm-foot';
@@ -230,7 +235,7 @@ function openModal(m) {
   hide($('#fHints') && $('#fHints').closest('.fld'), noWords);
   hide($('#memBox'), isKid);
   hide($('#plantBox'), m !== 'plants'); hide($('#plantPlanBox'), m !== 'plants');
-  hide($('#kidBox'), m !== 'kidletters');
+  hide($('#kidBox'), m !== 'kidletters'); hide($('#pairsBox'), m !== 'pairs');
   hide($('#fLang') && $('#fLang').closest('.fld'), isClick);
   const more = mdl.querySelector('.gm-more'); hide(more, noWords);
   $('#gmIco').textContent = MODE_ICO[m]; $('#gmName').textContent = t(m + '_n'); $('#gmDesc').textContent = t(m + '_d');

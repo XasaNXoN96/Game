@@ -1200,7 +1200,7 @@ Engines.stars = () => {
 
 /* ---------- Найди пару ---------- */
 Engines.pairs = () => {
-  const diff = S.settings.diff, NP = { easy: 4, medium: 6, hard: 8 }[diff], PREVIEW = { easy: 7000, medium: 5500, hard: 4000 }[diff];
+  const diff = S.settings.diff, NP = { easy: 4, medium: 6, hard: 8 }[diff], PREVIEW = Math.max(3, +S.settings.pairsShow || 5) * 1000;
   const POOL = ['🐶', '🐱', '🦊', '🐼', '🐸', '🦁', '🐵', '🐰', '🐯', '🐮', '🐷', '🐙', '🦄', '🐢', '🐞', '🍎', '🍌', '🍓', '⚽', '🚀'];
   let cards = [], open = [], lock = true, done = 0, score = 0, combo = 0, hits = 0, miss = 0, grid;
   const hud = () => { $('#hS').textContent = score; $('#hC').textContent = 'x' + combo; $('#hW').textContent = hits; };
@@ -1217,7 +1217,7 @@ Engines.pairs = () => {
       el.addEventListener('pointerdown', () => click(c));
       grid.appendChild(el); paint(c); return c;
     });
-    setTimeout(() => { if (E.over) return; cards.forEach(c => { c.up = false; paint(c); }); lock = false; }, PREVIEW * memK());
+    setTimeout(() => { if (E.over) return; cards.forEach(c => { c.up = false; paint(c); }); lock = false; }, PREVIEW);
   }
   function click(c) {
     if (lock || E.over || c.ok || c.up) return;
@@ -1231,7 +1231,7 @@ Engines.pairs = () => {
       hud(); sync(); flush();
     } else {
       lock = true; combo = 0; miss++; beep(160, .1, 'sawtooth', .04); hud(); sync();
-      setTimeout(() => { a.up = b.up = false; paint(a); paint(b); lock = false; }, 1200 + 600 * memK());
+      setTimeout(() => { a.up = b.up = false; paint(a); paint(b); lock = false; }, 900);
     }
   }
   const E = {

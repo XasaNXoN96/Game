@@ -93,11 +93,11 @@ const PZ = (() => {
   const ZOMBIES = {
     normal: { hp: 10, sp: 1, len: [3, 4], bonus: 0, coins: 3 }, cone: { hp: 20, sp: .95, len: [4, 6], bonus: 1, coins: 5 },
     bucket: { hp: 32, sp: .85, len: [5, 7], bonus: 2, coins: 8 }, runner: { hp: 8, sp: 2.2, len: [3, 3], bonus: 0, coins: 4 },
-    flag: { hp: 12, sp: 1.1, len: [3, 5], bonus: 0, coins: 4 }, giant: { hp: 80, sp: .55, len: [8, 11], bonus: 4, coins: 18 },
-    jock: { hp: 45, sp: .8, len: [6, 8], bonus: 3, coins: 12 }, koschei: { hp: 26, sp: .9, len: [5, 7], bonus: 2, coins: 14 },
+    flag: { hp: 12, sp: 1.1, len: [3, 5], bonus: 0, coins: 4 }, giant: { hp: 80, sp: .55, len: [6, 7], bonus: 3, coins: 18 },
+    jock: { hp: 45, sp: .8, len: [5, 6], bonus: 2, coins: 12 }, koschei: { hp: 26, sp: .9, len: [5, 7], bonus: 2, coins: 14 },
     dancer: { hp: 14, sp: 1, len: [4, 5], bonus: 0, coins: 6 }, jumper: { hp: 15, sp: 1, len: [4, 6], bonus: 1, coins: 7 },
     thief: { hp: 9, sp: 1.3, len: [3, 4], bonus: 0, coins: 6 }, doctor: { hp: 14, sp: .75, len: [5, 6], bonus: 1, coins: 9 },
-    boss: { hp: 120, sp: .5, len: [8, 10], bonus: 6, coins: 30 }
+    boss: { hp: 120, sp: .5, len: [6, 8], bonus: 4, coins: 30 }
   };
   const dmgOf = (id, l) => Math.round(PLANTS[id].dmg * (1 + .4 * (l - 1)));
   const lenOf = (id, l) => Math.max(3, PLANTS[id].len - (l - 1));
@@ -394,7 +394,8 @@ const PZ = (() => {
     const diff = S.settings.diff, words = S.content.words, rng = mulberry(S.content.seed + ((S.players.find(p => p.id === me.id) || {}).idx || 0) * 977);
     const mine = S.players.find(p => p.id === me.id) || {}, kind = PLANTS[mine.plant] ? mine.plant : 'pea';
     const byLen = {};
-    for (const w of words) (byLen[w.length] || (byLen[w.length] = [])).push(w);
+    const short = words.filter(w => w.length <= 7), pool = short.length >= 25 ? short : words;      // длинные слова заменены короткими
+    for (const w of pool) (byLen[w.length] || (byLen[w.length] = [])).push(w);
     const lens = Object.keys(byLen).map(Number).sort((a, b) => a - b);
     const baseSpeed = { easy: 9, medium: 12, hard: 16 }[diff], MAXZ = { easy: 4, medium: 5, hard: 6 }[diff];
     const PLAN = plantPlan(S.settings.duration, diff, S.settings.plantZ), waveLen = PLAN.waveLen, baseGap = PLAN.gap;      // волны и число зомби считаются по времени игры
