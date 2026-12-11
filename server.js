@@ -830,7 +830,7 @@ server.on('listening', () => {
   nets.forEach((n, i) => console.log((i === 0 ? '  Ученики заходят:  ' : '  или (если не откроется): ') + 'http://' + n.ip + ':' + port + (n.score <= 0 ? '   (виртуальная сеть, обычно не подходит)' : '')));
   console.log('  Компьютер: ' + os.hostname());
   console.log('\n  (все должны быть в одной Wi-Fi сети). Остановить: Ctrl+C\n');
-  if (process.env.OPEN_BROWSER || process.pkg) require('child_process').spawn('cmd', ['/c', 'start', '', 'http://localhost:' + port + '/admin'], { stdio: 'ignore', windowsHide: true }).on('error', () => { });
+  if (process.env.OPEN_BROWSER || process.pkg) require('child_process').spawn('explorer.exe', ['http://localhost:' + port + '/admin'], { stdio: 'ignore', windowsHide: true }).on('error', () => { });   // без cmd
 });
 server.listen(port, '0.0.0.0');
 setTimeout(fwAutoAdd, 800);
