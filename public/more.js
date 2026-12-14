@@ -194,7 +194,7 @@ const startLobby = renderLobby;
 renderLobby = function () {
   startLobby();
   teacherStartButton('tStart');
-  if ((myRowSafe() || {}).god) $('#root .card .pill.y')?.remove();
+  if ((myRowSafe() || {}).god) { const _p = $('#root .card .pill.y'); if (_p) _p.remove(); }
 };
 const startResults = renderResults;
 renderResults = function () { startResults(); teacherStartButton('tAgain'); };
@@ -339,7 +339,7 @@ function penaltyField() {
   dur.parentElement.querySelector('#fCustom').insertAdjacentHTML('beforebegin', `<label>${t('errPen')}</label><select id="fErrPen">${[0, 1, 2, 5, 10].map(v => `<option value="${v}" ${v === 2 ? 'selected' : ''}>${v ? '−' + v : t('errNone')}</option>`).join('')}</select>`);
   const get = window.getForm, set = window.setForm;
   window.getForm = () => Object.assign(get(), { errPen: +$('#fErrPen').value });
-  window.setForm = s => { set(s); $('#fErrPen').value = s.errPen ?? 2; };
+  window.setForm = s => { set(s); $('#fErrPen').value = s.errPen != null ? s.errPen : 2; };
 }
 const penPanel = adminPanel;
 adminPanel = async function () { await penPanel(); penaltyField(); };
