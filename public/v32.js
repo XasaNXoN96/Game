@@ -732,8 +732,9 @@ Object.assign(T.ru, {
 function netBlock() {
   const i = info || { ips: [], nets: [], port: location.port };
   const nets = i.nets && i.nets.length ? i.nets : (i.ips || []).map(ip => ({ ip, score: 1 }));
-  const best = nets[0], url = best ? best.ip + ':' + i.port : location.host, others = nets.slice(1);
-  window.__netUrl = 'http://' + url;
+  const pub = i.publicUrl ? String(i.publicUrl).replace(/^https?:\/\//, '').replace(/\/$/, '') : '';
+  const best = nets[0], url = pub || (best ? best.ip + ':' + i.port : location.host), others = pub ? [] : nets.slice(1);
+  window.__netUrl = (pub ? 'https://' : 'http://') + url;
   return `<div class="muted" style="font-size:13px">${t('studentsGo')}</div>
     <div style="font-size:26px;font-weight:800;color:var(--cyan);word-break:break-all">${esc(url)}</div>
     <div class="row" style="margin-top:6px"><button class="sm gray" onclick="netCopy(this)">${t('netCopy')}</button>${i.host ? `<span class="muted" style="font-size:13px">${t('netHost')}: ${esc(i.host)}</span>` : ''}</div>

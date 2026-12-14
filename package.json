@@ -2,6 +2,8 @@
   "name": "typing-arena",
   "version": "32.0.0",
   "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
   "bin": "server.js",
   "pkg": {
     "assets": ["public/**/*"],

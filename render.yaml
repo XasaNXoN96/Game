@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: typing-arena
+    runtime: node
+    plan: free
+    buildCommand: echo "no build"
+    startCommand: node server.js
+    healthCheckPath: /api/ping
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: ADMIN_PIN
+        sync: false   # введите свой PIN учителя при создании сервиса (не 1234!)

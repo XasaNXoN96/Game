@@ -24,10 +24,11 @@ function claimSlot() {
   }
   return 0;
 }
-const SLOT = claimSlot();
+const HOSTED = !!(process.env.RENDER || process.env.RENDER_EXTERNAL_URL);   // облачный хостинг (Render): один запуск, порт строго из PORT
+const SLOT = HOSTED ? 0 : claimSlot();
 const PORT = BASE_PORT + SLOT;
-const DATA = SLOT === 0 ? HOME : path.join(HOME, 'data-' + SLOT);
-if (SLOT) { try { fs.mkdirSync(DATA, { recursive: true }); } catch { } }
+const DATA = process.env.DATA_DIR ? path.resolve(process.env.DATA_DIR) : SLOT === 0 ? HOME : path.join(HOME, 'data-' + SLOT);   // DATA_DIR: диск хостинга для рейтинга
+if (SLOT || process.env.DATA_DIR) { try { fs.mkdirSync(DATA, { recursive: true }); } catch { } }
 process.on('SIGINT', () => process.exit(0)); process.on('SIGTERM', () => process.exit(0));
 // PIN: переменная ADMIN_PIN, иначе файл config.json (его можно поменять в панели учителя), иначе 1234
 const CONFIG_FILE = path.join(DATA, 'config.json');
@@ -563,7 +564,7 @@ async function handle(req, res) {
     const room = rooms.get(String(b.code || url.searchParams.get('code') || ''));
     if (room) room.last = Date.now();
 
-    if (p === '/api/info') return send(res, 200, { ips: lanIPs(), nets: lanInfo(), port, host: os.hostname(), fw: fwOk, win: process.platform === 'win32' });
+    if (p === '/api/info') return send(res, 200, { publicUrl: process.env.RENDER_EXTERNAL_URL || process.env.PUBLIC_URL || '', ips: lanIPs(), nets: lanInfo(), port, host: os.hostname(), fw: fwOk, win: process.platform === 'win32' });
     if (p === '/api/ping') return send(res, 200, { ok: true, host: os.hostname() });
     if (p === '/api/firewall') {
       if (!isAdmin) return send(res, 401, { error: 'Неверный PIN-код' });
