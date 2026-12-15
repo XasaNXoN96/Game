@@ -1,0 +1,778 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Установка ОС VIP — MrKhanEdu</title>
+<style>
+:root{
+  --bg:#f4f6f8; --panel:#fff; --line:#e3e7ec; --text:#1b2430; --muted:#7a8696;
+  --green:#0f9d63; --green-d:#0b8453; --blue:#3b82f6; --red:#e5484d; --redbg:#fde8e9;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:Inter,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+button{font:inherit;cursor:pointer}
+#app{height:100%;display:flex;flex-direction:column;background:var(--panel);min-height:560px}
+header{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.logo{width:34px;height:34px;border-radius:50%;background:#d9f5e8;display:grid;place-items:center;color:var(--green)}
+.ttl{font-weight:600;font-size:14px}
+.vipb{background:linear-gradient(135deg,#f5b301,#e08a00);color:#fff;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700}
+.sp{flex:1}
+.pill{border-radius:999px;padding:5px 11px;font-size:13px;background:#eef1f5;white-space:nowrap}
+.pill.err{background:var(--redbg);color:var(--red)}
+.pill.bestp{background:#fff6dc;color:#b07d00}
+.ib{width:34px;height:34px;border-radius:50%;border:0;background:transparent;display:grid;place-items:center;color:#333}
+.ib:hover{background:#eef1f5}
+.send{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 14px;font-weight:600}
+.send:hover{background:#f4f6f8}
+main{flex:1;min-height:0;display:grid;gap:14px;padding:14px 16px 16px;
+  grid-template-columns:175px minmax(300px,1fr) 250px 330px;grid-template-areas:"pv st in pl"}
+#preview{grid-area:pv;background:#232830;border-radius:12px;height:175px;display:grid;place-items:center;padding:14px;overflow:hidden}
+#preview svg{width:100%;height:100%}
+#stageWrap{grid-area:st;min-height:0;position:relative;display:flex;justify-content:center;align-items:flex-start}
+#info{grid-area:in;align-self:start;border:1px solid var(--line);border-radius:12px;padding:16px;min-height:130px;line-height:1.5}
+#info h3{margin:0 0 6px;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+#info p{margin:0 0 10px;font-size:13px;color:#445}
+.badge{font-size:12px;font-weight:500;color:var(--green);background:#e6f7ef;border-radius:999px;padding:1px 9px}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}
+#side{grid-area:pl;display:flex;flex-direction:column;gap:12px;min-height:0}
+#osSide{flex:1;min-height:0;border:1px solid var(--line);border-radius:12px;padding:12px;overflow:auto}
+#osSide h4{margin:0;font-size:12px;letter-spacing:.04em}
+#osSide .sub{color:#8da0c0;font-size:12px;margin:2px 0 8px}
+.oslist{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.osc{border:1px solid var(--line);border-radius:10px;padding:8px 4px;text-align:center;font-size:12px;background:#fff;cursor:pointer;display:flex;flex-direction:column;gap:2px;align-items:center}
+.osc small{color:var(--green);font-weight:600}
+.osc.sel{border-color:#5aa9ff;box-shadow:0 0 0 2px #cfe5ff;background:#f1f8ff}
+.distros{display:flex;gap:6px;margin-top:8px}
+.dch{flex:1;border:1px solid var(--line);border-radius:999px;padding:5px 6px;font-size:12px;text-align:center;background:#fff;cursor:pointer}
+.dch.sel{border-color:#5aa9ff;background:#f1f8ff;font-weight:600}
+.usbrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 0;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-size:12px}
+.usbrow .btn{padding:5px 12px;font-size:12px}
+.stl{display:flex;flex-direction:column;gap:5px;font-size:12px}
+.st{display:flex;align-items:center;gap:8px;color:#9aa5b4}
+.st i{font-style:normal;width:20px;height:20px;border-radius:50%;border:1px solid #d3d9e0;display:grid;place-items:center;font-size:11px;flex:none}
+.st.cur{color:var(--text);font-weight:600}.st.cur i{border-color:var(--blue);color:var(--blue)}
+.st.ok{color:var(--green)}.st.ok i{background:var(--green);border-color:var(--green);color:#fff}
+#power{border:0;border-radius:10px;background:var(--green);color:#fff;padding:13px;font-weight:700;font-size:15px;display:flex;gap:8px;justify-content:center;align-items:center}
+#power:hover{background:var(--green-d)}
+#toast{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);padding:9px 14px;border-radius:10px;font-size:13px;font-weight:600;max-width:92%;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s;z-index:5}
+#toast.show{opacity:1}
+#toast.err{background:#fff;color:var(--red);border:1px solid #f4b8ba;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+#toast.ok{background:#fff;color:var(--green);border:1px solid #a9e2c8;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+#modal{position:fixed;inset:0;background:rgba(20,26,34,.62);display:none;place-items:center;z-index:20;padding:16px}
+#modal.show{display:grid}
+.card{background:#fff;border-radius:16px;padding:26px 28px;max-width:380px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.card h2{margin:0 0 4px;font-size:20px}
+.card p{margin:4px 0;color:#566}
+.stars{font-size:36px;letter-spacing:6px;color:#f5b301;margin:8px 0}
+.stars i{font-style:normal;color:#d5dbe3}
+.btns{display:flex;gap:8px;margin-top:16px;justify-content:center;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 16px;font-weight:600}
+.btn.pri{background:var(--green);border-color:var(--green);color:#fff}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* монитор и экраны */
+#osView{width:100%}
+.mon{background:#15181d;border-radius:14px;padding:12px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.stand{width:90px;height:16px;background:#2b2f36;margin:0 auto;border-radius:0 0 6px 6px}
+.stand+.stand{width:170px;height:8px;border-radius:6px}
+#scrw{position:relative;overflow:hidden;border-radius:4px;background:#000;width:100%}
+#scr{position:absolute;left:0;top:0;width:800px;height:500px;transform-origin:0 0;font-family:"Segoe UI",Inter,system-ui,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
+#scr button{font:inherit;cursor:pointer}
+#scr .blk{position:absolute;inset:0;background:#000}
+#scr .mono{position:absolute;inset:0;background:#000;color:#cfd6df;font-family:"Courier New",monospace;font-size:16px;line-height:1.55;padding:26px 34px;overflow:auto}
+#scr .mono button{margin-top:6px;background:#1f2a3a;color:#9ed0ff;border:1px solid #3a4a63;padding:6px 14px;border-radius:4px;font-family:inherit}
+#scr .mono .big{font-size:22px;color:#fff}
+#scr .mono .redt{color:#ff7b7b}
+#scr .mono .gl{display:block;width:100%;text-align:left;margin:5px 0;background:transparent;border:1px solid #3a4a63;color:#e6edf6}
+#scr .mono .gl:hover{background:#2a4a7a}
+.blink{animation:bl 1s steps(2,start) infinite}@keyframes bl{to{visibility:hidden}}
+#scr .win{position:absolute;inset:0;background:#f3f3f3;color:#1b1b1b;display:flex;flex-direction:column}
+#scr .win.mc{background:#ececec;font-family:-apple-system,"SF Pro Text","Helvetica Neue",Arial,sans-serif}
+#scr .win.lx{background:#fafafa}
+#scr .win.lx .wh{border-top:6px solid var(--ac);padding-top:16px}
+#scr .wh{padding:22px 40px 6px;font-size:26px;font-weight:600}
+#scr .mc .wh{text-align:center;font-weight:500}
+#scr .wb{flex:1;padding:6px 40px;overflow:auto;font-size:15px;line-height:1.5}
+#scr .wf{padding:12px 40px;display:flex;justify-content:flex-end;gap:10px;border-top:1px solid #d9d9d9;background:#e8e8e8;min-height:54px}
+#scr .wbtn{background:var(--ac,#0067c0);color:#fff;border:0;border-radius:4px;padding:8px 28px;font-size:14px}
+#scr .mc .wbtn{border-radius:6px}
+#scr .wbtn.g{background:#fff;color:#222;border:1px solid #b5b5b5}
+#scr select,#scr input[type=text],#scr input[type=password]{width:100%;padding:7px 8px;border:1px solid #9a9a9a;border-radius:4px;font-size:14px;background:#fff;color:#111;font-family:inherit}
+#scr .row{margin:9px 0}#scr .lab{font-size:13px;color:#555;margin-bottom:3px}
+#scr .opt{display:block;width:100%;text-align:left;background:#fff;color:#1b1b1b;border:1px solid #cfcfcf;border-radius:6px;padding:10px 14px;margin:8px 0;font-size:14px}
+#scr .opt:hover{background:#eef5fc}#scr .opt.on{border-color:var(--ac,#0067c0);background:#e9f1fb}
+#scr .opt small{display:block;color:#666;margin-top:2px;font-size:12px}
+#scr .instbig{margin:60px auto 0;display:block;background:#0067c0;color:#fff;border:0;border-radius:6px;padding:14px 56px;font-size:20px}
+#scr .link{background:none;border:0;color:var(--ac,#0067c0);text-decoration:underline;font-size:14px;padding:0}
+#scr .warn{color:#b3261e;font-size:13px;margin:6px 0}
+#scr table{width:100%;border-collapse:collapse;font-size:13px;background:#fff;color:#111}
+#scr th,#scr td{padding:5px 8px;text-align:left;border-bottom:1px solid #e3e3e3}
+#scr tr.dh td{background:#e9edf2;font-weight:600}
+#scr tr[data-a=pick]{cursor:pointer}#scr tr.sel td{background:#cce4f7}
+#scr .tools{margin:8px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#scr .tools .wbtn{padding:5px 14px;font-size:13px}
+#scr .tools input,#scr .tools select{width:110px!important}
+#scr .pbar{height:12px;background:#d4d4d4;border-radius:6px;overflow:hidden;margin:14px 0}
+#scr .pbar i{display:block;height:100%;background:var(--ac,#0067c0);width:0}
+#scr .cps{margin:6px 0;color:#9a9a9a}#scr .cps.dn{color:#1b1b1b}#scr .cps.cu{color:#1b1b1b;font-weight:600}
+#scr .tg{display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid #d6d6d6;border-radius:6px;padding:9px 14px;margin:7px 0;font-size:14px}
+#scr .sw{width:40px;height:20px;border-radius:10px;background:#8d8d8d;position:relative;border:0}
+#scr .sw::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:left .15s}
+#scr .sw.on{background:var(--ac,#0067c0)}#scr .sw.on::after{left:23px}
+#scr .center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:0 40px}
+#scr .logo4{display:grid;grid-template-columns:34px 34px;gap:4px}
+#scr .logo4 i{display:block;width:34px;height:34px;background:#00a4ef}
+#scr .spinr{width:34px;height:34px;border:4px solid rgba(255,255,255,.25);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}
+#scr .bios{position:absolute;inset:0;background:#0b1f3f;color:#dbe6f7;display:flex;flex-direction:column;font-size:14px}
+#scr .bt{background:#f08a24;color:#101820;font-weight:700;padding:8px 16px}
+#scr .bc{flex:1;display:grid;grid-template-columns:1.2fr 1fr;gap:18px;padding:16px;overflow:auto}
+#scr .bc h5{margin:0 0 8px;color:#f6b15a;font-size:13px;letter-spacing:.03em}
+#scr .bi{display:flex;justify-content:space-between;align-items:center;background:#12305f;border:1px solid #27508f;border-radius:4px;padding:7px 10px;margin:6px 0}
+#scr .bi button{background:#27508f;color:#fff;border:0;border-radius:3px;padding:3px 9px;margin-left:4px}
+#scr .bi .bon{background:#3a4a63;min-width:84px}#scr .bi .bon.on{background:#1f9d63}
+#scr .bf{display:flex;gap:10px;padding:10px 16px;background:#0a1730;border-top:1px solid #27508f}
+#scr .bf button{background:#1f9d63;color:#fff;border:0;border-radius:4px;padding:8px 16px}
+#scr .bf button.x{background:#3a4a63}
+/* рабочие столы */
+#scr .desk{position:absolute;inset:0;background:radial-gradient(circle at 30% 30%,#4aa3ff,#0b4fb3 55%,#06265e)}
+#scr .dic{position:absolute;left:18px;color:#fff;text-align:center;font-size:12px;width:80px;text-shadow:0 1px 3px #000;cursor:default}
+#scr .dic b{display:block;width:34px;height:34px;margin:0 auto 3px;border-radius:6px;background:rgba(255,255,255,.85)}
+#scr .tb{position:absolute;left:0;right:0;bottom:0;height:42px;background:rgba(235,240,248,.92);display:flex;justify-content:center;align-items:center;gap:10px;color:#222}
+#scr .tb .logo4{grid-template-columns:12px 12px;gap:2px}#scr .tb .logo4 i{width:12px;height:12px}
+#scr .tb .clk{position:absolute;right:14px;font-size:12px;text-align:right;line-height:1.2}
+#scr .welc{position:absolute;left:170px;top:70px;width:460px;background:#fff;color:#1b1b1b;border-radius:10px;box-shadow:0 12px 40px rgba(0,0,0,.4);overflow:hidden}
+#scr .welc .wt{background:#f0f0f0;padding:8px 14px;font-size:12px}#scr .welc .wbd{padding:18px 22px;font-size:15px;line-height:1.5}
+#scr .mdesk{position:absolute;inset:0;background:linear-gradient(135deg,#6a5acd,#3a8dde 50%,#f5a3c7)}
+#scr .mbar{position:absolute;left:0;right:0;top:0;height:26px;background:rgba(255,255,255,.55);color:#111;font-size:13px;display:flex;align-items:center;gap:18px;padding:0 14px}
+#scr .mbar .r{margin-left:auto}
+#scr .dock{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;background:rgba(255,255,255,.35);border-radius:16px;padding:8px 12px;display:flex;gap:10px}
+#scr .dock i{display:block;width:40px;height:40px;border-radius:10px}
+#scr .ltop{position:absolute;left:0;right:0;top:0;height:28px;background:#111;color:#eee;font-size:13px;display:flex;align-items:center;padding:0 12px}
+#scr .ltop .r{margin-left:auto}
+#scr .ldock{position:absolute;left:0;top:28px;bottom:0;width:58px;background:rgba(20,20,20,.75);display:flex;flex-direction:column;align-items:center;gap:10px;padding-top:12px}
+#scr .ldock i{display:block;width:34px;height:34px;border-radius:8px}
+#scr .lbot{position:absolute;left:0;right:0;bottom:0;height:40px;background:#2b2b2b;color:#eee;display:flex;align-items:center;padding:0 10px;gap:10px;font-size:13px}
+#scr .lbot .r{margin-left:auto}
+#scr .lbot b{width:30px;height:30px;border-radius:6px;display:block}
+#scr .login{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+#scr .login .av{width:90px;height:90px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center;font-size:40px}
+#scr .login input{width:240px;text-align:center}
+@media (max-width:1100px){
+  main{grid-template-columns:175px 1fr;grid-template-areas:"st st" "pv in" "pl pl";overflow:auto}
+  #info{align-self:stretch}
+}
+@media (max-width:560px){
+  main{grid-template-columns:1fr;grid-template-areas:"st" "in" "pl";padding:10px}
+  #preview{display:none}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="logo" title="Установка ОС">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+    </div>
+    <span class="ttl" id="ttl">Установка ОС</span><span class="vipb">★ VIP</span>
+    <div class="sp"></div>
+    <span class="pill" id="cnt">Шаг: 1/10</span>
+    <span class="pill err" id="errs">Ошибки: 0</span>
+    <span class="pill bestp" id="best" style="display:none"></span>
+    <button class="ib" id="reset" title="Начать заново"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
+    <button class="ib" id="fs" title="Во весь экран"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button>
+    <button class="send" id="send">Отправить</button>
+  </header>
+  <main>
+    <div id="preview"></div>
+    <div id="stageWrap">
+      <div id="osView"><div class="mon"><div id="scrw"><div id="scr"></div></div></div><div class="stand"></div><div class="stand"></div></div>
+      <div id="toast"></div>
+    </div>
+    <div id="info"></div>
+    <div id="side">
+      <div id="osSide"></div>
+      <button id="power"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v9M6.3 6.3a8 8 0 1 0 11.4 0"/></svg><span id="pwt">Включить ПК</span></button>
+    </div>
+  </main>
+</div>
+<div id="modal"><div class="card" id="card"></div></div>
+
+<script>
+/* Этот файл — VIP-версия: открыты все ОС. Показывать его только VIP-пользователям платформы. */
+const $=s=>document.querySelector(s);
+const STORE='mrkhan_osinstall_vip';
+const STEPS={
+ windows:[['prep','Выбор ОС и флешка'],['bios','Настройка BIOS'],['lang','Язык установки'],['key','Ключ и версия Windows'],['eula','Лицензия'],['type','Тип установки'],['disk','Выбор диска'],['copy','Копирование файлов'],['oobe','Первая настройка'],['desk','Рабочий стол']],
+ mac:[['prep','Выбор ОС'],['recov','Режим восстановления'],['net','Подключение к сети'],['disk','Дисковая утилита (APFS)'],['inst','Установка macOS'],['copy','Копирование файлов'],['setup','Ассистент настройки'],['desk','Рабочий стол']],
+ linux:[['prep','Выбор ОС и флешка'],['bios','Настройка BIOS'],['grub','Меню загрузки'],['lang','Язык и раскладка'],['upd','Обновления и ПО'],['disk','Разметка диска'],['user','Часовой пояс и пользователь'],['copy','Копирование файлов'],['login','Первый вход'],['desk','Рабочий стол']]
+};
+const DISTROS={ubuntu:{name:'Ubuntu 24.04 LTS',short:'Ubuntu',ac:'#e95420',bg:'linear-gradient(135deg,#77216f,#e95420)'},
+               mint:{name:'Linux Mint 22',short:'Mint',ac:'#5aa317',bg:'linear-gradient(135deg,#1e5128,#87cf3e)'},
+               fedora:{name:'Fedora 41',short:'Fedora',ac:'#3c6eb4',bg:'linear-gradient(135deg,#0b2a52,#51a2da)'}};
+const OSNAME=()=>OS.sel==='windows'?'Windows 11':OS.sel==='mac'?'macOS':DISTROS[OS.distro].name;
+const OS={sel:'windows',distro:'ubuntu'};
+const S={errors:0,done:false};
+const STP=()=>STEPS[OS.sel];
+let saved={};try{saved=JSON.parse(localStorage.getItem(STORE)||'{}')}catch(e){}
+const savedKey=()=>OS.sel==='linux'?'linux-'+OS.distro:OS.sel;
+const starsFor=e=>e===0?3:e<=2?2:1;
+let osTm=[];
+const osT=(f,ms)=>{osTm.push(setTimeout(f,ms))};
+const osIv=(f,ms)=>{osTm.push(setInterval(f,ms))};
+function osClear(){osTm.forEach(t=>{clearTimeout(t);clearInterval(t)});osTm=[]}
+const fmtMB=mb=>mb>=1024?(mb/1024).toFixed(1).replace('.0','')+' ГБ':mb+' МБ';
+const val=id=>{const e=document.getElementById(id);return e?e.value:''};
+const BNAME={ssd:'SSD M.2 · 256 ГБ',hdd:'HDD · 1 ТБ'};
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---- общее ---- */
+let toastT;
+function toast(msg,kind){const t=$('#toast');t.textContent=msg;t.className=`${kind} show`;clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600)}
+function err(msg){S.errors++;toast(msg,'err');$('#errs').textContent=`Ошибки: ${S.errors}`;const i=$('#info');i.classList.remove('shake');void i.offsetWidth;i.classList.add('shake')}
+function showModal(html){$('#card').innerHTML=html;$('#modal').classList.add('show')}
+function hideModal(){$('#modal').classList.remove('show')}
+function starsHtml(n){return `<div class="stars">${'★'.repeat(n)}<i>${'★'.repeat(3-n)}</i></div>`}
+function result(){return{game:'os-install-vip',os:OS.sel,distro:OS.sel==='linux'?OS.distro:undefined,title:'Установка '+OSNAME(),installed:Math.min(OS.reach,STP().length),total:STP().length,errors:S.errors,completed:S.done,stars:S.done?starsFor(S.errors):0}}
+function post(type){
+  const d=Object.assign({source:'mrkhanedu-game',type},result());
+  try{window.dispatchEvent(new CustomEvent('mrkhanedu:game',{detail:d}))}catch(e){}
+  try{if(window.parent&&window.parent!==window)window.parent.postMessage(d,'*')}catch(e){}
+}
+function renderHead(){
+  $('#cnt').textContent=`Шаг: ${Math.min(OS.reach,STP().length)}/${STP().length}`;
+  $('#errs').textContent=`Ошибки: ${S.errors}`;
+  $('#ttl').textContent='Установка '+OSNAME();
+  const b=$('#best'),n=saved[savedKey()]||0;b.style.display=n?'':'none';b.textContent='Лучший результат: '+'★'.repeat(n);
+}
+
+/* ---- старт ---- */
+function osInit(){
+  osClear();hideModal();
+  S.errors=0;S.done=false;
+  Object.assign(OS,{usb:false,on:false,scr:'off',reach:1,order:['ssd','hdd','usb'],tpm:false,sb:false,draft:null,
+    stage:0,installDisk:null,
+    disks:[{id:'d0',name:'Диск 0 — SSD M.2',kind:'ssd',size:262144,parts:[]},{id:'d1',name:'Диск 1 — HDD',kind:'hdd',size:953344,parts:[]}],
+    pick:null,creating:false,edition:null,key:'',eula:false,user:'',pw:'',host:'',done:false,prog:0,paused:false,netPick:null,bootDev:null,
+    mnet:false,mdisk:{name:'Windows Disk',erased:false},ltarget:null,lmode:null,
+    pend:null});
+  osRender();
+}
+function osReach(n){OS.reach=Math.max(OS.reach,n)}
+function osSet(scr,reach){osClear();OS.scr=scr;if(reach)osReach(reach);osRender();if(OS_ENTER[scr])OS_ENTER[scr]()}
+
+/* ---- загрузка ПК ---- */
+function osPower(){osBoot()}
+function osBoot(){
+  osClear();OS.on=true;OS.scr='post';osRender();
+  osT(()=>{
+    if(OS.scr!=='post')return;
+    if(OS.sel==='mac'){
+      if(OS.stage>=1)return osSet('winboot');
+      err('Диск пуст. Не успели нажать Win+R для режима восстановления.');
+      return osSet('mnoos');
+    }
+    osBootDev(0);
+  },2800);
+}
+function osBootDev(i){
+  const d=OS.order[i];
+  if(!d)return osNoOs(null);
+  if(d==='usb'){
+    if(!OS.usb)return osBootDev(i+1);
+    if(OS.stage>=1)return osBootDev(i+1);
+    return osSetupStart();
+  }
+  if(OS.stage>=1&&OS.installDisk===(d==='ssd'?'d0':'d1'))return osSet('winboot');
+  osNoOs(d);
+}
+function osNoOs(dev){
+  OS.bootDev=dev;
+  if(!OS.usb)err('Вставьте установочную флешку.');
+  else if(OS.order[0]!=='usb')err('Флешка не первая в порядке загрузки — зайдите в BIOS.');
+  else err('Система не найдена.');
+  osSet('noos');
+}
+function osBios(){
+  if(OS.scr!=='post'||OS.stage>=1)return;
+  if(OS.sel==='mac'){return osSet('mrecov',2)}
+  OS.draft={order:OS.order.slice(),tpm:OS.tpm,sb:OS.sb};
+  osSet('bios',2);
+}
+function osSetupStart(){
+  if(OS.stage>=1)OS.stage=0;
+  if(OS.sel==='linux')osSet('grub',3);else osSet('lang',3);
+}
+function osDone(){
+  if(OS.done)return;
+  OS.done=true;S.done=true;
+  const st=starsFor(S.errors),k=savedKey();
+  if(st>(saved[k]||0)){saved[k]=st;try{localStorage.setItem(STORE,JSON.stringify(saved))}catch(e){}}
+  renderHead();post('complete');
+  osT(()=>{
+    showModal(`<h2>${esc(OSNAME())} установлена! ✓</h2>${starsHtml(st)}<p>Ошибок: ${S.errors}</p><div class="btns"><button class="btn" id="m-again">Заново</button><button class="btn pri" id="m-ok2">Продолжить</button></div>`);
+    $('#m-again').onclick=osInit;$('#m-ok2').onclick=hideModal;
+  },2600);
+}
+
+/* ---- копирование ---- */
+const COPYT={
+  windows:{title:'Установка Windows',t:[[0,'Копирование файлов Windows'],[12,'Подготовка файлов для установки'],[25,'Установка компонентов'],[50,'Установка обновлений'],[85,'Завершение']]},
+  mac:{title:'Установка macOS',t:[[0,'Подготовка установщика'],[20,'Копирование файлов системы'],[55,'Установка macOS'],[85,'Завершение']]},
+  linux:{title:'Установка',t:[[0,'Разметка диска'],[15,'Копирование файлов системы'],[65,'Установка загрузчика GRUB'],[80,'Настройка системы'],[95,'Завершение']]}
+};
+function copyBody(){
+  const T=COPYT[OS.sel].t,p=OS.prog;
+  return `<div class="pbar"><i style="width:${p}%"></i></div><div style="font-size:13px;color:#555;margin-bottom:10px">${Math.floor(p)}%${OS.paused?' · пауза':''}</div>`+
+   T.map((t,i)=>{const n=T[i+1]?T[i+1][0]:101;const c=p>=n?'dn':p>=t[0]?'cu':'';return `<div class="cps ${c}">${p>=n?'✓':p>=t[0]?'●':'○'} ${t[1]}</div>`}).join('')+
+   (OS.paused?'<p class="warn">Файлы установки недоступны — установочная флешка извлечена. Вставьте её обратно (кнопка справа).</p>':'');
+}
+function osCopy(from,to,done){
+  OS.prog=from;OS.paused=false;
+  const step=(OS.sel==='windows'&&to===25)?.9:(OS.sel==='windows'?1.3:.9);
+  osIv(()=>{
+    if(OS.scr!=='copy')return;
+    if(OS.sel!=='mac'&&!OS.usb&&OS.stage===0){if(!OS.paused){OS.paused=true;err('Нельзя доставать флешку, пока копируются файлы.')}}
+    else{OS.paused=false;OS.prog=Math.min(to,OS.prog+step)}
+    const b=$('#cpb');if(b)b.innerHTML=copyBody();
+    if(OS.prog>=to&&!OS.paused){osClear();done()}
+  },110);
+}
+const OS_ENTER={
+  restart(){osT(()=>osBoot(),1500)},
+  winboot(){osT(()=>{
+    if(OS.sel==='mac')return OS.stage>=3?osSet('mdesk'):osSet('mset1',7);
+    if(OS.sel==='linux')return osSet('llogin',9);
+    if(OS.stage>=3)return osSet('desk');
+    if(OS.stage===2)return osSet('oobe1',9);
+    osSet('copy',8);
+  },2200)},
+  copy(){
+    if(OS.sel==='windows'){
+      if(OS.stage===0)osCopy(0,25,()=>{OS.stage=1;osSet('restart')});
+      else osCopy(25,100,()=>{OS.stage=2;osSet('restart')});
+    }else if(OS.sel==='mac')osCopy(0,100,()=>{OS.stage=1;osSet('restart')});
+    else osCopy(0,100,()=>{OS.stage=1;osSet('lfin')});
+  },
+  oobe5(){osT(()=>osSet('desk',10),3200)},
+  mset5(){osT(()=>osSet('mdesk',8),3000)},
+  desk(){OS.stage=3;osDone()},
+  mdesk(){OS.stage=3;osDone()},
+  ldesk(){OS.stage=3;osReach(10);osDone()},
+  lboot(){osT(()=>osSet('llogin',9),2200)}
+};
+
+/* ---- диски ---- */
+function diskTable(linux){
+  const rows=OS.disks.map(d=>{
+    const used=d.parts.reduce((a,p)=>a+p.size,0),free=d.size-used;
+    let h=`<tr class="dh"><td colspan="3">${d.name} · ${fmtMB(d.size)}</td></tr>`;
+    d.parts.forEach((p,i)=>{const id=d.id+':'+i;
+      const typ=linux?(p.fs+(p.mount&&p.mount!=='swap'?' · '+p.mount:'')):(p.type==='main'?(p.fmt?'Основной · форматирован':'Основной'):'Системный');
+      h+=`<tr data-a="pick" data-v="${id}" class="${OS.pick===id?'sel':''}"><td>Раздел ${i+1}: ${p.label}</td><td>${fmtMB(p.size)}</td><td>${typ}</td></tr>`});
+    if(free>0){const id=d.id+':free';h+=`<tr data-a="pick" data-v="${id}" class="${OS.pick===id?'sel':''}"><td>Незанятое пространство (${d.kind==='ssd'?'диск 0':'диск 1'})</td><td>${fmtMB(free)}</td><td>—</td></tr>`}
+    return h}).join('');
+  return `<table><tr><th>Название</th><th>Размер</th><th>Тип</th></tr>${rows}</table>`;
+}
+function pickInfo(){
+  if(!OS.pick)return null;const [did,k]=OS.pick.split(':');const d=OS.disks.find(x=>x.id===did);
+  return k==='free'?{d,free:true}:{d,i:+k,p:d.parts[+k]};
+}
+const freeOf=d=>d.size-d.parts.reduce((a,p)=>a+p.size,0);
+function createWinPart(sizeMB){
+  const pi=pickInfo();
+  if(!pi||!pi.free)return void err('Выберите незанятое пространство.');
+  const free=freeOf(pi.d),first=pi.d.parts.length===0,net=first?sizeMB-116:sizeMB;
+  if(!(sizeMB>0)||sizeMB>free)return void err('Размер больше свободного места.');
+  if(net<65536)return void err('Для Windows нужно минимум 64 ГБ.');
+  if(first)pi.d.parts.push({label:'Система',size:100,type:'sys'},{label:'MSR (зарезервировано)',size:16,type:'msr'},{label:'Основной',size:net,type:'main'});
+  else pi.d.parts.push({label:'Основной',size:sizeMB,type:'main'});
+  OS.creating=false;OS.pick=null;return true;
+}
+const LMIN={EFI:256,'/':20480,swap:512,'/home':1024};
+function createLinuxPart(mount,sizeMB){
+  const pi=pickInfo();
+  if(!pi||!pi.free)return void err('Выберите незанятое пространство.');
+  if(!(sizeMB>0)||sizeMB>freeOf(pi.d))return void err('Размер больше свободного места.');
+  if(sizeMB<LMIN[mount])return void err(`Для «${mount}» нужно минимум ${fmtMB(LMIN[mount])}.`);
+  if(pi.d.parts.some(p=>p.mount===mount&&mount!=='/home'))return void err(`Раздел «${mount}» уже создан.`);
+  pi.d.parts.push({label:mount==='EFI'?'EFI (/boot/efi)':mount,size:sizeMB,mount,fs:mount==='EFI'?'fat32':mount==='swap'?'swap':'ext4'});
+  OS.pick=null;return true;
+}
+const winEditions=['Windows 11 Домашняя','Windows 11 Домашняя для одного языка','Windows 11 для образовательных учреждений','Windows 11 Pro','Windows 11 Pro для рабочих станций'];
+const winLogo=`<div class="logo4"><i></i><i></i><i></i><i></i></div>`;
+function pg(title,body,foot){
+  const cls=OS.sel==='mac'?'mc':OS.sel==='linux'?'lx':'';
+  const ac=OS.sel==='mac'?'#0a84ff':OS.sel==='linux'?DISTROS[OS.distro].ac:'#0067c0';
+  return `<div class="win ${cls}" style="--ac:${ac}"><div class="wh">${title}</div><div class="wb">${body}</div><div class="wf">${foot||''}</div></div>`;
+}
+const nb=(a,t)=>`<button class="wbtn" data-a="${a}">${t||'Далее'}</button>`;
+const back=(a,t)=>`<button class="wbtn g" data-a="${a}">${t||'Назад'}</button>`;
+
+/* ---- рабочие столы ---- */
+function linuxDesk(live){
+  const D=DISTROS[OS.distro],welcome=live?`<div class="welc"><div class="wt">Пробный запуск</div><div class="wbd"><b>Вы используете live-сессию ${D.short}.</b><br>Изменения не сохраняются. Дважды нажмите на значок «Установить», чтобы установить систему на диск.</div></div>`:
+   `<div class="welc"><div class="wt">Добро пожаловать</div><div class="wbd"><b>Здравствуйте, ${esc(OS.user)}!</b><br>${D.name} установлена и готова к работе.</div></div>`;
+  const icon=live?`<div class="dic" style="top:44px;left:78px;cursor:pointer" data-a="lliveinst"><b style="background:${D.ac}"></b>Установить ${D.short}</div>`:'';
+  const dockIcons='<i style="background:#e95420"></i><i style="background:#5aa9ff"></i><i style="background:#8bc34a"></i><i style="background:#f2b632"></i>';
+  if(OS.distro==='mint')return `<div class="desk" style="background:${D.bg}">${icon}${welcome}<div class="lbot"><b style="background:${D.ac}"></b><span>Меню</span><span class="r">12:00 · ${new Date().toLocaleDateString('ru-RU')}</span></div></div>`;
+  return `<div class="desk" style="background:${D.bg}"><div class="ltop"><span>${OS.distro==='fedora'?'Обзор':'Действия'}</span><span style="margin:0 auto">${new Date().toLocaleDateString('ru-RU')} 12:00</span><span class="r">${esc(live?'live':OS.user)}</span></div><div class="ldock">${dockIcons}</div>${icon}${welcome}</div>`;
+}
+function macDesk(){
+  return `<div class="mdesk"><div class="mbar"><b></b><b>Finder</b><span>Файл</span><span>Правка</span><span class="r">${new Date().toLocaleDateString('ru-RU')} 12:00</span></div><div class="welc"><div class="wt">Добро пожаловать</div><div class="wbd"><b>Здравствуйте, ${esc(OS.user)}!</b><br>macOS установлена и готова к работе.</div></div><div class="dock"><i style="background:#3b82f6"></i><i style="background:#34c759"></i><i style="background:#ff9f0a"></i><i style="background:#ff453a"></i><i style="background:#af52de"></i></div></div>`;
+}
+
+/* ---- экраны ---- */
+function osHtml(){
+  const S0=OS.scr,mac=OS.sel==='mac',lin=OS.sel==='linux',D=DISTROS[OS.distro];
+  switch(S0){
+  case 'off':return '<div class="blk"></div>';
+  case 'post':return OS.stage>=1
+    ?`<div class="mono"><span class="big">MrKhanEdu Mac</span><br>Процессор: MrKhanEdu 8 ядер<br>Память: 8192 МБ — OK<br>Накопитель: SSD 256 ГБ (система установлена)<br><br><span class="blink">Загрузка с диска…</span></div>`
+    :mac
+    ?`<div class="mono"><span class="big">MrKhanEdu Mac</span><br>Процессор: MrKhanEdu 8 ядер<br>Память: 8192 МБ — OK<br>Накопитель: SSD 256 ГБ<br>Клавиатура: обычная ПК (клавиша Windows = ⌘ Command)<br><br><span class="blink">Удерживайте Win+R для режима восстановления…</span><br><button data-a="bios">Режим восстановления (Win+R)</button></div>`
+    :`<div class="mono"><span class="big">MrKhanEdu BIOS v1.04</span><br>Процессор: MrKhanEdu 8 ядер, 3.6 ГГц<br>Память: 8192 МБ — OK<br>Накопители: SSD M.2 256 ГБ · HDD 1 ТБ<br>Видеокарта: найдена · Клавиатура: OK · Мышь: OK<br><br><span class="blink">Нажмите DEL или F2 для входа в BIOS…</span><br><button data-a="bios">Войти в BIOS (Del)</button></div>`;
+  case 'noos':return `<div class="mono"><span class="big redt">Операционная система не найдена</span><br>Устройство загрузки: ${OS.bootDev?BNAME[OS.bootDev]:'нет доступных устройств'}<br>Вставьте установочный носитель и перезагрузите компьютер.<br><br>${OS.usb?'USB-флешка: вставлена':'USB-флешка: не обнаружена'}<br><button data-a="reboot">Перезагрузить</button></div>`;
+  case 'mnoos':return `<div class="center" style="background:#1c1c1e"><div style="font-size:64px">📁❓</div><div style="font-size:16px">Загрузочный диск не найден.<br>Перезагрузите Mac и сразу удерживайте Win+R (клавиша Windows = ⌘ Command), чтобы открыть режим восстановления.</div><button class="wbtn" style="--ac:#0a84ff" data-a="reboot">Перезагрузить</button></div>`;
+  case 'usbprompt':return `<div class="mono">Press any key to boot from USB…<br><span style="color:#8aa0b8">Нажмите любую клавишу для загрузки с USB… (подождите, не нажимайте)</span><br><br><button data-a="anykey">Нажать любую клавишу</button></div>`;
+  case 'bios':{const d=OS.draft;
+    const dn=i=>d.order[i]==='usb'?(OS.usb?'USB-флешка «INSTALL_USB»':'USB-устройство (не подключено)'):BNAME[d.order[i]];
+    return `<div class="bios"><div class="bt">MrKhanEdu UEFI BIOS — настройки</div><div class="bc"><div><h5>ПОРЯДОК ЗАГРУЗКИ (первое устройство — сверху)</h5>${d.order.map((x,i)=>`<div class="bi"><span>${i+1}. ${dn(i)}</span><span><button data-a="up" data-v="${i}">▲</button><button data-a="dn" data-v="${i}">▼</button></span></div>`).join('')}</div><div><h5>БЕЗОПАСНОСТЬ</h5><div class="bi"><span>TPM 2.0 (fTPM)</span><button class="bon ${d.tpm?'on':''}" data-a="tpm">${d.tpm?'Включено':'Выключено'}</button></div><div class="bi"><span>Безопасная загрузка (Secure Boot)</span><button class="bon ${d.sb?'on':''}" data-a="sb">${d.sb?'Включено':'Выключено'}</button></div></div></div><div class="bf"><button data-a="bsave">Сохранить и выйти (F10)</button><button class="x" data-a="bdisc">Выйти без сохранения</button></div></div>`}
+  case 'copy':return pg(COPYT[OS.sel].title+(lin?' '+D.short:''),`<div id="cpb">${copyBody()}</div>`);
+  case 'restart':return `<div class="center" style="background:${mac?'#1c1c1e':'#0a4a8a'}">${mac?'<div style="font-size:60px"></div>':winLogo}<div style="font-size:22px">Перезагрузка…</div><div class="spinr"></div></div>`;
+  case 'winboot':return mac?`<div class="center" style="background:#000"><div style="font-size:64px"></div><div class="spinr"></div></div>`:`<div class="center" style="background:#000">${winLogo}<div class="spinr"></div></div>`;
+
+  /* ---------- Windows ---------- */
+  case 'lang':return pg('Установка Windows',`<div class="row"><div class="lab">Устанавливаемый язык</div><select id="f1"><option>Русский (Россия)</option><option>English (United States)</option><option>Oʻzbekcha</option></select></div><div class="row"><div class="lab">Формат времени и денежных единиц</div><select id="f2"><option>Русский (Россия)</option><option>English (United States)</option></select></div><div class="row"><div class="lab">Раскладка клавиатуры</div><select id="f3"><option>Русская</option><option>США</option></select></div>`,nb('lang'));
+  case 'inst':return pg('Установка Windows',`<button class="instbig" data-a="install">Установить</button><p style="text-align:center;margin-top:50px"><button class="link" data-a="repair">Восстановление системы</button></p>`);
+  case 'compat':return pg('Запуск Windows 11 на этом компьютере невозможен',`<p>Компьютер не соответствует системным требованиям:</p><ul>${!OS.tpm?'<li>Доверенный платформенный модуль (TPM) 2.0 должен быть включён.</li>':''}${!OS.sb?'<li>Компьютер должен поддерживать безопасную загрузку (Secure Boot).</li>':''}</ul><p>Включите эти параметры в BIOS и запустите установку заново.</p>`,`<button class="wbtn" data-a="reboot">Перезагрузить</button>`);
+  case 'key':return pg('Активация Windows',`<p>Введите ключ продукта. Если ключа нет, можно активировать Windows позже.</p><div class="row"><div class="lab">Ключ продукта (XXXXX-XXXXX-XXXXX-XXXXX-XXXXX)</div><input type="text" id="key" maxlength="29" value="${esc(OS.key)}" autocomplete="off"></div><p><button class="link" data-a="nokey">У меня нет ключа продукта</button></p>`,nb('key'));
+  case 'edition':return pg('Выберите версию Windows',winEditions.map(e=>`<button class="opt ${OS.edition===e?'on':''}" data-a="edition" data-v="${e}">${e}</button>`).join(''),nb('editionok'));
+  case 'eula':return pg('Применимые уведомления и условия лицензии',`<div style="background:#fff;border:1px solid #ccc;padding:10px;height:190px;overflow:auto;font-size:13px">УСЛОВИЯ ЛИЦЕНЗИИ НА ПРОГРАММНОЕ ОБЕСПЕЧЕНИЕ WINDOWS. Устанавливая или используя программное обеспечение, вы соглашаетесь с настоящими условиями. Если вы не согласны, не используйте программное обеспечение… (учебный текст)</div><label style="display:block;margin-top:12px"><input type="checkbox" id="eula" ${OS.eula?'checked':''}> Я принимаю условия лицензии</label>`,nb('eula','Принять'));
+  case 'type':return pg('Выберите тип установки',`<button class="opt" data-a="upg">Обновление: установить Windows с сохранением файлов, параметров и приложений<small>Доступно только при запуске установки из работающей Windows</small></button><button class="opt" data-a="custom">Выборочная: только установка Windows (для опытных пользователей)<small>Файлы, параметры и приложения не сохраняются. Позволяет работать с разделами диска.</small></button>`);
+  case 'disk':{const pi=pickInfo();const fr=pi&&pi.free?freeOf(pi.d):'';
+    return pg('Где вы хотите установить Windows?',diskTable()+`<div class="tools"><button class="wbtn g" data-a="create">Создать</button><button class="wbtn g" data-a="format">Форматировать</button><button class="wbtn g" data-a="delete">Удалить</button>${OS.creating?`<span>Размер (МБ):</span><input type="text" id="sz" value="${fr}"><button class="wbtn" data-a="applycreate">Применить</button>`:''}</div>`,nb('disknext'))}
+  case 'oobe1':return pg('Давайте начнём с региона. Это правильно?',`<div class="row"><div class="lab">Страна или регион</div><select id="g1"><option>Узбекистан</option><option>Россия</option><option>Казахстан</option><option>США</option></select></div><div class="row"><div class="lab">Раскладка клавиатуры</div><select id="g2"><option>Русская</option><option>США</option></select></div>`,nb('oobe1','Да'));
+  case 'oobe2':return pg('Подключимся к сети',`<button class="opt ${OS.netPick==='Home_WiFi'?'on':''}" data-a="netpick" data-v="Home_WiFi">📶 Home_WiFi <small>Защищённая сеть</small></button><button class="opt ${OS.netPick==='Guest'?'on':''}" data-a="netpick" data-v="Guest">📶 Guest <small>Защищённая сеть</small></button>${OS.netPick?`<div class="row"><div class="lab">Пароль сети (не менее 8 символов)</div><input type="password" id="wp"></div>`:''}<p><button class="link" data-a="nonet">У меня нет интернета</button></p>`,nb('netok'));
+  case 'oobe3':return pg('Создайте учётную запись',`<div class="row"><div class="lab">Имя пользователя</div><input type="text" id="u1" value="${esc(OS.user)}" autocomplete="off"></div><div class="row"><div class="lab">Пароль (не менее 4 символов)</div><input type="password" id="u2"></div><div class="row"><div class="lab">Повторите пароль</div><input type="password" id="u3"></div>`,nb('acct'));
+  case 'oobe4':return pg('Выберите параметры конфиденциальности',['Службы определения места','Найти моё устройство','Диагностические данные','Персонализированная реклама'].map((t,i)=>`<div class="tg"><span>${t}</span><button class="sw ${i<2?'on':''}" data-a="sw"></button></div>`).join(''),nb('priv','Принять'));
+  case 'oobe5':return `<div class="center" style="background:#0a4a8a">${winLogo}<div style="font-size:22px">Это может занять несколько минут…</div><div class="spinr"></div></div>`;
+  case 'desk':return `<div class="desk"><div class="dic" style="top:16px"><b></b>Корзина</div><div class="dic" style="top:100px"><b></b>Этот компьютер</div><div class="welc"><div class="wt">Добро пожаловать</div><div class="wbd"><b>Здравствуйте, ${esc(OS.user)||'пользователь'}!</b><br>Windows установлена и готова к работе.</div></div><div class="tb"><div class="logo4"><i></i><i></i><i></i><i></i></div><div class="clk">12:00<br>${new Date().toLocaleDateString('ru-RU')}</div></div></div>`;
+
+  /* ---------- macOS ---------- */
+  case 'mrecov':return pg('Утилиты macOS',`<p style="text-align:center;margin:0 0 6px">${OS.mnet?'📶 Wi-Fi: Home_WiFi — подключено':'📶 Wi-Fi: нет подключения'} <button class="link" data-a="mwifi">${OS.mnet?'Сменить сеть':'Подключиться'}</button></p>
+    <button class="opt" data-a="mtm">Восстановить из резервной копии Time Machine</button>
+    <button class="opt" data-a="mcont">Переустановить macOS</button>
+    <button class="opt" data-a="msaf">Safari: онлайн-справка</button>
+    <button class="opt" data-a="mdu">Дисковая утилита</button>`);
+  case 'mwifi':return pg('Подключение к Wi-Fi',`<button class="opt ${OS.netPick==='Home_WiFi'?'on':''}" data-a="netpick" data-v="Home_WiFi">📶 Home_WiFi <small>Защищённая сеть</small></button><button class="opt ${OS.netPick==='Guest'?'on':''}" data-a="netpick" data-v="Guest">📶 Guest <small>Защищённая сеть</small></button>${OS.netPick?`<div class="row"><div class="lab">Пароль сети (не менее 8 символов)</div><input type="password" id="wp"></div>`:''}`,back('mback')+nb('mjoin','Подключиться'));
+  case 'mdu':{const m=OS.mdisk;return pg('Дисковая утилита',`<table><tr><th>Устройство</th><th>Размер</th><th>Формат</th></tr><tr class="dh"><td>MrKhanEdu SSD</td><td>256 ГБ</td><td>—</td></tr><tr><td>Том: «${esc(m.name)}»</td><td>255 ГБ</td><td>${m.erased?'APFS':'NTFS (Windows)'}</td></tr></table>
+    <div class="row"><div class="lab">Имя</div><input type="text" id="dn" value="Macintosh HD"></div>
+    <div class="row"><div class="lab">Формат</div><select id="df"><option>Mac OS Extended (журнальный)</option><option>ExFAT</option><option>MS-DOS (FAT)</option><option>APFS</option></select></div>
+    <div class="row"><div class="lab">Схема</div><select id="ds"><option>Основная загрузочная запись</option><option>Схема разделов Apple</option><option>Карта разделов GUID</option></select></div>`,back('mback')+nb('merase','Стереть'))}
+  case 'minst':return pg('Установка macOS',`<p>Установщик macOS загрузит систему из интернета и установит её на выбранный том. Компьютер несколько раз перезагрузится.</p>`,back('mback')+nb('minst2','Продолжить'));
+  case 'mlic':return pg('Лицензионное соглашение',`<div style="background:#fff;border:1px solid #ccc;padding:10px;height:170px;overflow:auto;font-size:13px">ЛИЦЕНЗИОННОЕ СОГЛАШЕНИЕ НА ПРОГРАММНОЕ ОБЕСПЕЧЕНИЕ macOS. Используя программное обеспечение, вы принимаете условия настоящего соглашения… (учебный текст)</div><label style="display:block;margin-top:12px"><input type="checkbox" id="eula"> Я принимаю условия соглашения</label>`,back('mback')+nb('mlic','Принять'));
+  case 'mtarget':{const m=OS.mdisk;return pg('Выберите диск для установки',`<button class="opt on"><b>${esc(m.name)}</b><small>${m.erased?'APFS · 255 ГБ':'NTFS · 255 ГБ — не подходит для macOS'}</small></button>`,back('mback')+nb('mtarget','Установить'))}
+  case 'mset1':return pg('Добро пожаловать',`<div class="row"><div class="lab">Страна или регион</div><select id="g1"><option>Узбекистан</option><option>Россия</option><option>Казахстан</option><option>США</option></select></div><div class="row"><div class="lab">Раскладка</div><select id="g2"><option>Русская</option><option>U.S.</option></select></div>`,nb('mset1'));
+  case 'mset2':return pg('Войдите с Apple ID',`<p>Apple ID нужен для App Store и iCloud. Можно настроить позже.</p><button class="opt" data-a="mappleid">Войти с Apple ID</button><button class="opt" data-a="mset2">Настроить позже</button>`);
+  case 'mset3':return pg('Создайте учётную запись',`<div class="row"><div class="lab">Полное имя</div><input type="text" id="u1" value="${esc(OS.user)}" autocomplete="off"></div><div class="row"><div class="lab">Пароль (не менее 4 символов)</div><input type="password" id="u2"></div><div class="row"><div class="lab">Подтвердите пароль</div><input type="password" id="u3"></div>`,nb('macct'));
+  case 'mset4':return pg('Аналитика и службы',['Службы геолокации','Отправлять данные аналитики','Siri'].map((t,i)=>`<div class="tg"><span>${t}</span><button class="sw ${i!==1?'on':''}" data-a="sw"></button></div>`).join(''),nb('mset4','Продолжить'));
+  case 'mset5':return `<div class="center" style="background:#1c1c1e"><div style="font-size:22px">Настраиваем ваш Mac…</div><div class="spinr"></div></div>`;
+  case 'mdesk':return macDesk();
+
+  /* ---------- Linux ---------- */
+  case 'grub':return `<div class="mono"><span class="big">GNU GRUB версия 2.12</span><br><button class="gl" data-a="lginst">▶ Установить ${D.name}</button><button class="gl" data-a="lglive">Пробный запуск ${D.short} (Try)</button><button class="gl" data-a="lgsafe">Установка с безопасной графикой</button><button class="gl" data-a="lgmem">Проверка памяти (memtest86+)</button><button class="gl" data-a="lgnext">Загрузиться с диска (Boot from next volume)</button></div>`;
+  case 'live':return linuxDesk(true);
+  case 'llang':return pg(`Добро пожаловать в ${D.short}`,`<div class="row"><div class="lab">Язык</div><select id="f1"><option>Русский</option><option>English</option><option>Oʻzbekcha</option></select></div><div class="row"><div class="lab">Раскладка клавиатуры</div><select id="f3"><option>Русская</option><option>English (US)</option></select></div>`,nb('llang','Продолжить'));
+  case 'lupd':return pg('Обновления и другое ПО',`<button class="opt ${OS.lupd!=='min'?'on':''}" data-a="lupd" data-v="norm">Обычная установка<small>Браузер, офисный пакет, утилиты, игры</small></button><button class="opt ${OS.lupd==='min'?'on':''}" data-a="lupd" data-v="min">Минимальная установка<small>Браузер и основные утилиты</small></button><label style="display:block;margin:10px 0 0"><input type="checkbox" id="lu1" checked> Скачать обновления во время установки</label><label style="display:block"><input type="checkbox" id="lu2" checked> Установить стороннее ПО (драйверы, кодеки)</label>`,nb('lupdnext','Продолжить'));
+  case 'ldisk':return pg('Тип установки',`<button class="opt" data-a="lerase">Стереть диск и установить ${D.short}<small>Все данные на выбранном диске будут удалены. Разметка — автоматическая.</small></button><button class="opt" data-a="lmanual">Другой вариант<small>Ручная разметка: EFI, корневой раздел «/», swap</small></button>`);
+  case 'ltarget':return pg('Выберите диск',OS.disks.map(d=>`<button class="opt ${OS.ltarget===d.id?'on':''}" data-a="ltpick" data-v="${d.id}">${d.name}<small>${fmtMB(d.size)}</small></button>`).join(''),back('ldiskback')+nb('ltarget','Установить'));
+  case 'lman':{const pi=pickInfo();const fr=pi&&pi.free?freeOf(pi.d):'';
+    return pg('Ручная разметка',diskTable(true)+`<div class="tools"><select id="lm"><option value="EFI">EFI (/boot/efi)</option><option value="/">/ (корень)</option><option value="swap">swap</option><option value="/home">/home</option></select><input type="text" id="lsz" placeholder="МБ" value="${fr}"><button class="wbtn g" data-a="ladd">Добавить</button><button class="wbtn g" data-a="ldel">Удалить</button></div>`,back('ldiskback')+nb('lmaninst','Установить'))}
+  case 'luser':return pg('Кто вы?',`<div class="row"><div class="lab">Ваше имя</div><input type="text" id="u0" value="${esc(OS.fullName||'')}" autocomplete="off"></div><div class="row"><div class="lab">Имя компьютера (без пробелов)</div><input type="text" id="u4" value="${esc(OS.host)}" autocomplete="off"></div><div class="row"><div class="lab">Имя пользователя (латиница, строчные)</div><input type="text" id="u1" value="${esc(OS.user)}" autocomplete="off"></div><div class="row"><div class="lab">Пароль (не менее 4 символов)</div><input type="password" id="u2"></div><div class="row"><div class="lab">Повторите пароль</div><input type="password" id="u3"></div><div class="row"><div class="lab">Часовой пояс</div><select id="tz"><option>Asia/Tashkent</option><option>Europe/Moscow</option><option>Asia/Almaty</option><option>UTC</option></select></div>`,nb('luser','Продолжить'));
+  case 'lfin':return pg('Установка завершена',`<p>${D.name} установлена на диск. Извлеките установочную флешку и перезагрузите компьютер.</p>`,nb('lreboot','Перезагрузить'));
+  case 'lboot':return `<div class="center" style="background:${D.bg}"><div style="font-size:30px;font-weight:600">${D.short}</div><div class="spinr"></div></div>`;
+  case 'llogin':return `<div class="login" style="background:${D.bg}"><div class="av">👤</div><div style="font-size:18px">${esc(OS.fullName||OS.user)}</div><input type="password" id="lp" placeholder="Пароль"><button class="wbtn" style="--ac:${D.ac}" data-a="llogin">Войти</button></div>`;
+  case 'ldesk':return linuxDesk(false);
+  }
+  return '';
+}
+
+/* ---- действия ---- */
+function osAct(a,v,el){
+  switch(a){
+  case 'bios':osBios();break;
+  case 'reboot':osBoot();break;
+  case 'anykey':err('Вы нажали клавишу — запустился установщик с флешки, а не система с диска.');osSetupStart();break;
+  case 'up':{const d=OS.draft.order,i=+v;if(i>0)[d[i-1],d[i]]=[d[i],d[i-1]];osRender();break}
+  case 'dn':{const d=OS.draft.order,i=+v;if(i<d.length-1)[d[i+1],d[i]]=[d[i],d[i+1]];osRender();break}
+  case 'tpm':OS.draft.tpm=!OS.draft.tpm;osRender();break;
+  case 'sb':OS.draft.sb=!OS.draft.sb;osRender();break;
+  case 'bsave':OS.order=OS.draft.order;OS.tpm=OS.draft.tpm;OS.sb=OS.draft.sb;toast('Настройки сохранены','ok');osBoot();break;
+  case 'bdisc':toast('Изменения не сохранены','err');osBoot();break;
+  case 'sw':if(el)el.classList.toggle('on');break;
+  case 'pick':OS.pick=v;osRender();break;
+  case 'netpick':OS.netPick=v;osRender();break;
+
+  /* Windows */
+  case 'lang':osSet('inst');break;
+  case 'repair':err('Это установка, а не восстановление — нажмите «Установить».');break;
+  case 'install':
+    if(!OS.tpm||!OS.sb){err('Проверка требований Windows 11 не пройдена.');osSet('compat')}
+    else osSet('key',4);
+    break;
+  case 'key':{
+    const k=val('key').trim().toUpperCase();OS.key=k;
+    if(!/^([A-Z0-9]{5}-){4}[A-Z0-9]{5}$/.test(k)){err('Ключ продукта введён неверно. Формат: XXXXX-XXXXX-XXXXX-XXXXX-XXXXX.');break}
+    OS.edition='Windows 11 Pro';osSet('eula',5);break}
+  case 'nokey':osSet('edition');break;
+  case 'edition':OS.edition=v;osRender();break;
+  case 'editionok':if(!OS.edition)return void err('Выберите версию Windows.');osSet('eula',5);break;
+  case 'eula':
+    OS.eula=!!($('#eula')&&$('#eula').checked);
+    if(!OS.eula)return void err('Чтобы продолжить, примите условия лицензии.');
+    osSet('type',6);break;
+  case 'upg':err('Обновление недоступно: на этом компьютере нет установленной Windows. Выберите выборочную установку.');break;
+  case 'custom':osSet('disk',7);break;
+  case 'create':{
+    const pi=pickInfo();
+    if(!pi||!pi.free)return void err('Выберите незанятое пространство для создания раздела.');
+    OS.creating=true;osRender();break}
+  case 'applycreate':if(createWinPart(parseInt(val('sz'),10)))osRender();break;
+  case 'format':{
+    const pi=pickInfo();
+    if(!pi||pi.free)return void err('Выберите раздел для форматирования.');
+    pi.p.fmt=true;toast('Раздел отформатирован','ok');osRender();break}
+  case 'delete':{
+    const pi=pickInfo();
+    if(!pi||pi.free)return void err('Выберите раздел для удаления.');
+    pi.d.parts.splice(pi.i,1);
+    if(pi.d.parts.every(p=>p.type!=='main'))pi.d.parts=[];
+    OS.pick=null;osRender();break}
+  case 'disknext':{
+    let pi=pickInfo();
+    if(!pi)return void err('Выберите раздел, на который нужно установить Windows.');
+    if(pi.d.kind==='hdd')return void err('Установите Windows на SSD (диск 0) — система будет загружаться намного быстрее.');
+    if(pi.free){if(!createWinPart(freeOf(pi.d)))break;pi={d:pi.d,p:pi.d.parts.find(p=>p.type==='main')}}
+    if(pi.p.type!=='main')return void err('Windows нельзя установить на этот раздел. Выберите основной раздел.');
+    if(pi.p.size<65536)return void err('Раздел слишком мал: для Windows нужно минимум 64 ГБ.');
+    OS.installDisk=pi.d.id;OS.stage=0;osSet('copy',8);break}
+  case 'oobe1':osSet('oobe2');break;
+  case 'netok':
+    if(!OS.netPick)return void err('Выберите сеть или нажмите «У меня нет интернета».');
+    if(val('wp').length<8)return void err('Неверный пароль сети: не менее 8 символов.');
+    osSet('oobe3');break;
+  case 'nonet':OS.netPick=null;osSet('oobe3');break;
+  case 'acct':{
+    const u=val('u1').trim(),p=val('u2'),c=val('u3');OS.user=u;
+    if(!u)return void err('Введите имя пользователя.');
+    if(p.length<4)return void err('Пароль слишком короткий: не менее 4 символов.');
+    if(p!==c)return void err('Пароли не совпадают.');
+    osSet('oobe4');break}
+  case 'priv':osSet('oobe5');break;
+
+  /* macOS */
+  case 'mback':osSet('mrecov');break;
+  case 'mwifi':OS.netPick=null;osSet('mwifi');break;
+  case 'mjoin':
+    if(!OS.netPick)return void err('Выберите сеть Wi-Fi.');
+    if(val('wp').length<8)return void err('Неверный пароль сети: не менее 8 символов.');
+    OS.mnet=true;osReach(3);toast('Подключено к '+OS.netPick,'ok');osSet('mrecov');break;
+  case 'mtm':err('Резервных копий Time Machine нет — это чистая установка.');break;
+  case 'msaf':err('Safari не нужен для установки. Выберите «Переустановить macOS».');break;
+  case 'mdu':osSet('mdu');break;
+  case 'merase':{
+    const n=val('dn').trim(),f=val('df'),s=val('ds');
+    if(!n)return void err('Введите имя тома.');
+    if(f!=='APFS')return void err('Для современной macOS выберите формат APFS.');
+    if(s!=='Карта разделов GUID')return void err('Для загрузки macOS нужна схема «Карта разделов GUID».');
+    OS.mdisk={name:n,erased:true};osReach(4);toast('Диск стёрт и отформатирован в APFS','ok');osSet('mrecov');break}
+  case 'mcont':
+    if(!OS.mnet)return void err('Для загрузки macOS нужна сеть: сначала подключитесь к Wi-Fi.');
+    osSet('minst',5);break;
+  case 'minst2':osSet('mlic');break;
+  case 'mlic':
+    if(!($('#eula')&&$('#eula').checked))return void err('Примите условия соглашения, чтобы продолжить.');
+    osSet('mtarget');break;
+  case 'mtarget':
+    if(!OS.mdisk.erased)return void err('Диск не отформатирован в APFS. Сотрите его в Дисковой утилите.');
+    OS.installDisk='d0';OS.stage=0;osSet('copy',6);break;
+  case 'mset1':osSet('mset2');break;
+  case 'mappleid':err('Вход с Apple ID в симуляции недоступен — выберите «Настроить позже».');break;
+  case 'mset2':osSet('mset3');break;
+  case 'macct':{
+    const u=val('u1').trim(),p=val('u2'),c=val('u3');OS.user=u;
+    if(!u)return void err('Введите имя.');
+    if(p.length<4)return void err('Пароль слишком короткий: не менее 4 символов.');
+    if(p!==c)return void err('Пароли не совпадают.');
+    osSet('mset4');break}
+  case 'mset4':osSet('mset5');break;
+
+  /* Linux */
+  case 'lginst':case 'lgsafe':osSet('llang',4);break;
+  case 'lglive':osSet('live');break;
+  case 'lliveinst':osSet('llang',4);break;
+  case 'lgmem':err('Это проверка памяти, а не установка. Выберите «Установить».');break;
+  case 'lgnext':err('Это загрузка с диска, на котором ещё нет системы. Выберите «Установить».');break;
+  case 'llang':osSet('lupd',5);break;
+  case 'lupd':OS.lupd=v;osRender();break;
+  case 'lupdnext':osSet('ldisk',6);break;
+  case 'lerase':OS.lmode='erase';OS.ltarget=null;osSet('ltarget');break;
+  case 'lmanual':OS.lmode='manual';OS.pick=null;osSet('lman');break;
+  case 'ldiskback':osSet('ldisk');break;
+  case 'ltpick':OS.ltarget=v;osRender();break;
+  case 'ltarget':
+    if(!OS.ltarget)return void err('Выберите диск для установки.');
+    if(OS.ltarget==='d1')return void err('Выберите SSD (диск 0) — на HDD система будет работать медленнее.');
+    {const d=OS.disks[0];d.parts=[{label:'EFI (/boot/efi)',size:512,mount:'EFI',fs:'fat32'},{label:'/',size:d.size-512,mount:'/',fs:'ext4'}];}
+    OS.installDisk='d0';osSet('luser',7);break;
+  case 'ladd':createLinuxPart(val('lm'),parseInt(val('lsz'),10))&&osRender();break;
+  case 'ldel':{
+    const pi=pickInfo();
+    if(!pi||pi.free)return void err('Выберите раздел для удаления.');
+    pi.d.parts.splice(pi.i,1);OS.pick=null;osRender();break}
+  case 'lmaninst':{
+    const withEfi=OS.disks.find(d=>d.parts.some(p=>p.mount==='EFI'));
+    const withRoot=OS.disks.find(d=>d.parts.some(p=>p.mount==='/'));
+    if(!withRoot)return void err('Не задан корневой раздел «/» (ext4, от 20 ГБ).');
+    if(!withEfi)return void err('Не задан раздел EFI (fat32, от 256 МБ): без него система не загрузится.');
+    if(withRoot.kind==='hdd'||withEfi.id!==withRoot.id)return void err('Разделы EFI и «/» должны находиться на SSD (диск 0).');
+    OS.installDisk=withRoot.id;osSet('luser',7);break}
+  case 'luser':{
+    const full=val('u0').trim(),host=val('u4').trim(),u=val('u1').trim(),p=val('u2'),c=val('u3');
+    OS.fullName=full;OS.host=host;OS.user=u;
+    if(!full)return void err('Введите ваше имя.');
+    if(!host||/\s/.test(host))return void err('Имя компьютера не должно быть пустым или содержать пробелы.');
+    if(!/^[a-z][a-z0-9_-]*$/.test(u))return void err('Имя пользователя: латиница в нижнем регистре, без пробелов.');
+    if(p.length<4)return void err('Пароль слишком короткий: не менее 4 символов.');
+    if(p!==c)return void err('Пароли не совпадают.');
+    OS.pw=p;OS.stage=0;osSet('copy',8);break}
+  case 'lreboot':osBoot();break;
+  case 'llogin':
+    if(val('lp')!==OS.pw)return void err('Неверный пароль.');
+    osSet('ldesk',10);break;
+  }
+}
+
+/* ---- интерфейс ---- */
+function osFit(){
+  const w=$('#scrw'),k=w.clientWidth/800;
+  if(!k)return;
+  $('#scr').style.transform=`scale(${k})`;w.style.height=(500*k)+'px';
+}
+new ResizeObserver(osFit).observe($('#osView'));
+const HELP={
+  off:['Подготовка','Выберите ОС справа'+' (для Windows и Linux вставьте флешку) и нажмите «Включить ПК».'],
+  post:['Самотестирование (POST)','Пока идёт проверка, нажмите DEL или F2 (или кнопку на экране), чтобы войти в BIOS.'],
+  'mac:post':['Запуск Mac','Во время запуска удерживайте Win+R — на ПК-клавиатуре клавиша Windows работает как ⌘ Command (или нажмите кнопку на экране) — откроется режим восстановления.'],
+  bios:['BIOS','Поставьте флешку первой в списке загрузки ▲▼. Загляните и в «Безопасность»: Windows 11 проверяет эти параметры. Затем «Сохранить и выйти».'],
+  'linux:bios':['BIOS','Поставьте флешку первой в списке загрузки ▲▼ и «Сохранить и выйти». Linux не требует TPM, а Secure Boot поддерживается.'],
+  noos:['Система не найдена','Компьютер не нашёл, с чего загрузиться. Проверьте, вставлена ли флешка и стоит ли она первой в BIOS.'],
+  mnoos:['Диск пуст','На Mac чистый диск. Перезагрузите и сразу нажмите Win+R.'],
+  compat:['Не пройдены требования','Включите TPM и Secure Boot в BIOS (вход — DEL при включении).'],
+  lang:['Язык установки','Выберите язык и раскладку, затем «Далее».'],
+  inst:['Начало установки','Нажмите «Установить». Восстановление системы здесь не нужно.'],
+  key:['Ключ продукта','Введите ключ или выберите «У меня нет ключа» — Windows активируется позже.'],
+  edition:['Версия Windows','Выберите версию и нажмите «Далее».'],
+  eula:['Лицензия','Прочитайте условия и отметьте согласие.'],
+  type:['Тип установки','Для чистой установки нужна «Выборочная».'],
+  disk:['Диски','Установите Windows на SSD. Выберите незанятое место и нажмите «Создать» (минимум 64 ГБ) либо сразу «Далее».'],
+  copy:['Установка','Подождите. Не доставайте флешку, пока копируются файлы. После перезагрузки не нажимайте клавиши — пусть загрузится диск.'],
+  'mac:copy':['Установка macOS','Подождите: Mac скачает и установит систему, затем перезагрузится.'],
+  usbprompt:['Загрузка с флешки','Не нажимайте клавиши — ПК должен загрузиться с диска. Можно извлечь флешку справа.'],
+  restart:['Перезагрузка','Компьютер перезагружается.'],
+  winboot:['Запуск системы','Подождите.'],
+  oobe1:['Первая настройка','Выберите регион и раскладку.'],oobe2:['Сеть','Подключитесь к сети или выберите «У меня нет интернета».'],
+  oobe3:['Учётная запись','Имя и пароль (минимум 4 символа, оба поля пароля одинаковые).'],oobe4:['Конфиденциальность','Выберите параметры и нажмите «Принять».'],
+  oobe5:['Подготовка','Windows применяет настройки.'],desk:['Готово','Windows установлена. Рабочий стол загружен.'],
+  mrecov:['Утилиты macOS','Порядок: 1) подключитесь к Wi-Fi, 2) сотрите диск в Дисковой утилите, 3) выберите «Переустановить macOS».'],
+  mwifi:['Wi-Fi','Выберите сеть, введите пароль (от 8 символов).'],
+  mdu:['Дисковая утилита','Сотрите диск: формат APFS, схема «Карта разделов GUID».'],
+  minst:['Установка macOS','Нажмите «Продолжить».'],mlic:['Соглашение','Примите условия.'],
+  mtarget:['Выбор диска','Выберите стёртый том APFS и нажмите «Установить».'],
+  mset1:['Ассистент настройки','Выберите страну и раскладку.'],mset2:['Apple ID','Можно настроить позже.'],
+  mset3:['Учётная запись','Имя и пароль (минимум 4 символа).'],mset4:['Службы','Выберите параметры.'],mset5:['Подготовка','Mac применяет настройки.'],
+  mdesk:['Готово','macOS установлена. Рабочий стол загружен.'],
+  grub:['Меню загрузки','Выберите «Установить» (или «Пробный запуск» и затем значок «Установить» на столе).'],
+  live:['Пробный запуск','Это live-сессия. Нажмите на значок «Установить» на рабочем столе.'],
+  llang:['Язык и раскладка','Выберите язык и раскладку.'],
+  lupd:['Обновления и ПО','Выберите тип установки.'],
+  ldisk:['Разметка диска','«Стереть диск» — просто; «Другой вариант» — ручная разметка (EFI + «/»).'],
+  ltarget:['Выбор диска','Установите систему на SSD (диск 0).'],
+  lman:['Ручная разметка','Создайте раздел EFI (от 256 МБ) и корневой «/» (от 20 ГБ) на SSD. Swap — по желанию.'],
+  luser:['Пользователь','Имя компьютера без пробелов, имя пользователя — строчными латинскими буквами, пароль от 4 символов.'],
+  lfin:['Готово к перезагрузке','Перезагрузите компьютер. При запросе загрузки с USB ничего не нажимайте.'],
+  lboot:['Запуск системы','Подождите.'],
+  llogin:['Вход','Введите пароль, который вы задали при установке.'],
+  ldesk:['Готово','Система установлена. Рабочий стол загружен.']
+};
+function osSide(){
+  const usb=OS.sel==='mac'?`<div class="usbrow"><span>Режим восстановления по сети: флешка не нужна.</span></div>`:
+   `<div class="usbrow"><span>Установочная флешка: <b>${OS.usb?'вставлена':'не вставлена'}</b></span><button class="btn" id="usbBtn">${OS.usb?'Достать':'Вставить'}</button></div>`;
+  const dist=OS.sel==='linux'?`<div class="distros">${Object.keys(DISTROS).map(k=>`<div class="dch ${OS.distro===k?'sel':''}" data-distro="${k}">${DISTROS[k].short}</div>`).join('')}</div>`:'';
+  $('#osSide').innerHTML=`<h4>ОПЕРАЦИОННАЯ СИСТЕМА</h4><div class="sub">VIP: доступны все ОС.</div>
+  <div class="oslist"><div class="osc ${OS.sel==='windows'?'sel':''}" data-os="windows"><b>Windows 11</b><small>VIP ✓</small></div><div class="osc ${OS.sel==='mac'?'sel':''}" data-os="mac"><b>macOS</b><small>VIP ✓</small></div><div class="osc ${OS.sel==='linux'?'sel':''}" data-os="linux"><b>Linux</b><small>VIP ✓</small></div></div>${dist}
+  ${usb}
+  <div class="stl">${STP().map((s,i)=>{const c=OS.done||OS.reach>i+1?'ok':OS.reach===i+1?'cur':'';return `<div class="st ${c}"><i>${c==='ok'?'✓':i+1}</i>${s[1]}</div>`}).join('')}</div>`;
+  $('#pwt').textContent=OS.on?'Перезагрузить':'Включить ПК';
+}
+function osPrev(){
+  if(OS.sel==='mac')return `<svg viewBox="0 0 100 100"><rect x="14" y="18" width="72" height="52" rx="5" fill="#3a3f48" stroke="#aab2bd" stroke-width="3"/><rect x="20" y="24" width="60" height="40" fill="#0a84ff"/><rect x="38" y="70" width="24" height="10" fill="#aab2bd"/><rect x="28" y="80" width="44" height="5" rx="2" fill="#aab2bd"/><text x="50" y="52" font-size="20" fill="#fff" text-anchor="middle">macOS</text></svg>`;
+  const col=OS.sel==='linux'?DISTROS[OS.distro].ac:'#0067c0';
+  const mark=OS.sel==='linux'?`<text x="50" y="76" font-size="26" fill="#fff" text-anchor="middle">${DISTROS[OS.distro].short[0]}</text>`:`<g transform="translate(40 56)" fill="#fff"><rect width="9" height="9"/><rect x="11" width="9" height="9"/><rect y="11" width="9" height="9"/><rect x="11" y="11" width="9" height="9"/></g>`;
+  return `<svg viewBox="0 0 100 100"><rect x="30" y="10" width="40" height="30" rx="3" fill="#cfd4da"/><rect x="38" y="16" width="8" height="10" fill="#4a505a"/><rect x="54" y="16" width="8" height="10" fill="#4a505a"/><rect x="26" y="40" width="48" height="50" rx="8" fill="${OS.usb?col:'#4a505a'}"/>${mark}</svg>`;
+}
+function osRender(){
+  $('#scr').innerHTML=osHtml();
+  osFit();osSide();
+  const h=HELP[OS.sel+':'+OS.scr]||HELP[OS.scr]||['',''];
+  $('#info').innerHTML=`<h3><span>${h[0]}</span>${OS.done?'<span class="badge">Готово</span>':''}</h3><p>${h[1]}</p>`;
+  $('#preview').innerHTML=osPrev();renderHead();
+}
+$('#scr').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)osAct(b.dataset.a,b.dataset.v,b)});
+$('#osSide').addEventListener('click',e=>{
+  const c=e.target.closest('[data-os]'),dc=e.target.closest('[data-distro]');
+  if(c||dc){
+    if(OS.on)return void toast('Чтобы выбрать другую ОС, нажмите ↺ «Начать заново».','err');
+    if(c)OS.sel=c.dataset.os;
+    if(dc){OS.sel='linux';OS.distro=dc.dataset.distro}
+    S.errors=0;OS.reach=1;osRender();return;
+  }
+  if(e.target.closest('#usbBtn')){OS.usb=!OS.usb;toast(OS.usb?'Флешка вставлена':'Флешка извлечена','ok');osRender()}
+});
+window.addEventListener('keydown',e=>{
+  if(!OS.on||e.repeat||$('#modal').classList.contains('show'))return;
+  const mod=['Shift','Control','Alt','Meta','AltGraph','CapsLock'].includes(e.key);
+  const combo=e.ctrlKey||e.altKey; /* Ctrl/Alt — это браузер, не ПК */
+  const tag=(e.target&&e.target.tagName)||'';
+  if(OS.scr==='post'){
+    if(OS.sel==='mac'){
+      /* Win+R (⌘R); e.code не зависит от раскладки (R / К) */
+      if(e.code==='KeyR'&&!combo){e.preventDefault();osBios()}
+    }else if(e.key==='Delete'||e.key==='F2'){e.preventDefault();osBios()}
+  }else if(OS.scr==='bios'){
+    if(e.key==='F10'){e.preventDefault();osAct('bsave')}
+    else if(e.key==='Escape'){e.preventDefault();osAct('bdisc')}
+  }else if(OS.scr==='usbprompt'){
+    if(!mod&&!combo&&!e.metaKey){e.preventDefault();osAct('anykey')}
+  }else if(e.key==='Enter'&&!combo&&!e.metaKey&&tag!=='BUTTON'&&tag!=='TEXTAREA'){
+    /* Enter = основная кнопка текущего экрана */
+    const b=document.querySelector('#scr .wf .wbtn:not(.g), #scr .instbig, #scr .login .wbtn');
+    if(b){e.preventDefault();b.click()}
+  }
+});
+$('#power').onclick=osPower;
+$('#reset').onclick=osInit;
+$('#fs').onclick=()=>{const el=document.documentElement;try{document.fullscreenElement?document.exitFullscreen():el.requestFullscreen()}catch(e){}};
+$('#send').onclick=()=>{
+  post('submit');const r=result();
+  showModal(`<h2>Результат отправлен</h2><p>${esc(OSNAME())} · шаг ${r.installed}/${r.total}</p><p>Ошибок: ${r.errors}</p>${r.completed?starsHtml(r.stars):'<p>Установка не завершена.</p>'}<div class="btns"><button class="btn pri" id="m-ok">Продолжить</button></div>`);
+  $('#m-ok').onclick=hideModal;
+};
+window.OSInstallVIP={state:S,os:OS,getResult:result,restart:osInit};
+osInit();
+</script>
+</body>
+</html>

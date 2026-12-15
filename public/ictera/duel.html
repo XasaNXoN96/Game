@@ -1,0 +1,715 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Speed Quiz Duel VIP — MrKhanEdu</title>
+<style>
+:root{--bg:#f1f5f9;--panel:#fff;--panel2:#f4f6f8;--line:#e2e8f0;--text:#0f172a;--muted:#64748b;--red:#e5484d;--green:#0f9d63;--gold:#d99a00;--accent:#2563eb;--arena1:#dbeafe;--arena2:#e0f2fe;--grid:rgba(37,99,235,.09);--cardbg:#fff}
+body.vip{--bg:#07080d;--panel:#0f111a;--panel2:#141722;--line:#272b3a;--text:#e9ecf6;--muted:#8b93a8;--red:#ff2d4d;--gold:#ffc552;--accent:#ff2d4d;--arena1:#0b0d14;--arena2:#151a2a;--grid:rgba(255,255,255,.055);--cardbg:#141722}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:Inter,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+body.vip{background:radial-gradient(900px 500px at 12% -10%,rgba(255,45,77,.16),transparent 60%),radial-gradient(800px 500px at 100% 110%,rgba(80,110,255,.14),transparent 60%),var(--bg)}
+button{font:inherit;cursor:pointer;color:inherit}
+#app{height:100%;display:flex;flex-direction:column;min-height:560px}
+header{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap;background:var(--panel)}
+body.vip header{background:rgba(10,11,18,.75);backdrop-filter:blur(6px)}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800}
+.logo i{width:32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-style:normal}
+.logo small{display:block;font-weight:500;color:var(--muted);font-size:11px;line-height:1}
+.vip-b{font-weight:800;letter-spacing:.12em;font-size:12px;padding:5px 10px;border-radius:7px;color:#2a1b00;background:linear-gradient(135deg,#ffe29a,#ffb347 55%,#ff9a3c);box-shadow:0 0 14px rgba(255,170,60,.5)}
+.levels{display:flex;gap:5px;flex-wrap:wrap}
+.lv{position:relative;border:1px solid var(--line);background:var(--panel);border-radius:8px;min-width:34px;height:30px;padding:0 9px;font-size:13px;font-weight:700;color:var(--muted)}
+.lv.on{color:#fff;background:var(--accent);border-color:var(--accent)}
+.lv.done{color:var(--gold)}.lv.on.done{color:#fff}
+.lv.lock{opacity:.4;cursor:not-allowed}
+.lv small{display:block;position:absolute;left:0;right:0;bottom:-1px;font-size:7px;line-height:7px;letter-spacing:1px;color:var(--gold);text-align:center}
+.sp{flex:1}
+.pill{border-radius:999px;padding:5px 11px;font-size:13px;background:var(--panel2);border:1px solid var(--line);white-space:nowrap}
+.pill.err{color:var(--red)}
+.ib{width:34px;height:34px;border-radius:50%;border:0;background:transparent;display:grid;place-items:center;color:var(--text)}
+.ib:hover{background:var(--panel2)}
+.send{border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:7px 14px;font-weight:600}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(300px,1fr) 300px;gap:14px;padding:14px 16px 16px}
+#arenaWrap{position:relative;min-height:0;display:flex}
+#arena{position:relative;flex:1;border-radius:16px;overflow:hidden;border:1px solid var(--line);touch-action:none;user-select:none;-webkit-user-select:none;min-height:360px;
+  background:linear-gradient(135deg,var(--arena1),var(--arena2));}
+#arena::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:40px 40px}
+#arena.flash-ok{animation:fok .25s}
+#arena.flash-err{animation:ferr .3s}
+@keyframes fok{50%{box-shadow:inset 0 0 0 4px rgba(16,185,129,.55)}}
+@keyframes ferr{25%{transform:translateX(-5px)}50%{transform:translateX(5px);box-shadow:inset 0 0 0 4px rgba(239,68,68,.6)}75%{transform:translateX(-3px)}}
+#side{display:flex;flex-direction:column;gap:12px;min-height:0}
+.box{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--panel);line-height:1.5}
+#lvlName{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+#taskText{font-size:17px;font-weight:700;min-height:52px}
+.bar{height:10px;border-radius:6px;background:var(--panel2);border:1px solid var(--line);overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),#34d399);transition:width .25s}
+.hintbox{font-size:13px;color:var(--muted)}
+.hintbox b{color:var(--text)}
+#touchbar{display:none;gap:6px;margin-top:10px;flex-wrap:wrap}
+.coarse #touchbar{display:flex}
+.chip{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:6px 12px;font-weight:600;font-size:13px}
+.chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+#toast{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);padding:9px 14px;border-radius:10px;font-size:13px;font-weight:600;max-width:92%;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s;z-index:6;background:var(--panel);border:1px solid var(--line)}
+#toast.show{opacity:1}#toast.err{color:var(--red);border-color:var(--red)}#toast.ok{color:var(--green);border-color:var(--green)}
+#modal{position:absolute;inset:0;background:rgba(15,23,42,.6);display:none;place-items:center;z-index:30;padding:16px;backdrop-filter:blur(3px);border-radius:16px}
+#modal.show{display:grid}
+.card{background:var(--cardbg);color:var(--text);border:1px solid var(--line);border-radius:18px;padding:24px 26px;max-width:460px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35);max-height:100%;overflow:auto}
+.card h2{margin:0 0 4px;font-size:21px}.card p{margin:4px 0;color:var(--muted)}
+.card ul{text-align:left;margin:10px 0 0;padding-left:20px;color:var(--text);font-size:13px;line-height:1.55}
+.stars{font-size:36px;letter-spacing:6px;color:#f5b301;margin:8px 0}.stars i{font-style:normal;color:#9aa3b2;opacity:.4}
+.btns{display:flex;gap:8px;margin-top:16px;justify-content:center;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:9px 16px;font-weight:600}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+/* игровые объекты */
+.tgt{position:absolute;border-radius:50%;cursor:pointer;touch-action:none;animation:pop .18s ease-out}
+.tgt svg{width:100%;height:100%;display:block;pointer-events:none}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+.tgt.hit{transform:scale(1.3);opacity:0;transition:.15s}
+.ico{position:absolute;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;text-align:center;border-radius:8px;padding:3px;cursor:default;color:var(--text)}
+.ico svg{pointer-events:none;display:block}
+.ico span{pointer-events:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 3px;border-radius:3px}
+.ico.sel{background:rgba(37,99,235,.22);outline:1px solid rgba(37,99,235,.7)}
+body.vip .ico.sel{background:rgba(255,45,77,.22);outline:1px solid rgba(255,45,77,.8)}
+.ico.armed{background:rgba(37,99,235,.2);outline:1px dotted var(--accent)}
+.ico.drag{cursor:grabbing;z-index:20;filter:drop-shadow(0 8px 10px rgba(0,0,0,.3))}
+.ico.back{transition:left .25s,top .25s}
+.ico.gone{transition:.25s;opacity:0;transform:scale(.5)}
+.fold{position:absolute;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 6px;border:2px dashed var(--line);border-radius:12px;background:rgba(255,255,255,.35);font-weight:700;font-size:12px;text-align:center}
+body.vip .fold{background:rgba(255,255,255,.04)}
+.fold small{font-weight:500;color:var(--muted);font-size:10px}
+.fold.ok{border-color:#10b981;background:rgba(16,185,129,.2)}.fold.bad{border-color:#ef4444;background:rgba(239,68,68,.2)}
+.rubber{position:absolute;border:1.5px solid var(--accent);background:rgba(37,99,235,.15);pointer-events:none;z-index:15}
+body.vip .rubber{background:rgba(255,45,77,.15)}
+.chips{position:absolute;left:0;right:0;display:flex;gap:8px;justify-content:center;pointer-events:none}
+.chips b{min-width:60px;padding:6px 12px;border-radius:999px;border:2px solid var(--line);background:var(--panel);text-align:center;font-size:13px}
+.chips b.on{border-color:var(--green);color:var(--green)}
+.list{position:absolute;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:auto;touch-action:pan-y;overscroll-behavior:contain}
+.row{padding:8px 12px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center;cursor:pointer;font-size:13px}
+.row:hover{background:var(--panel2)}
+.cmenu{position:absolute;z-index:25;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.3);min-width:150px;padding:4px}
+.cmenu div{padding:7px 12px;border-radius:6px;cursor:pointer;font-size:13px}.cmenu div:hover{background:var(--accent);color:#fff}
+.zone{position:absolute;border:2.5px dashed var(--accent);border-radius:10px;background:rgba(37,99,235,.08);pointer-events:none}
+body.vip .zone{background:rgba(255,45,77,.08)}
+.zone.ok{border-color:#10b981;background:rgba(16,185,129,.15)}
+.win{position:absolute;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.25);overflow:hidden;display:flex;flex-direction:column}
+.win .tb{height:30px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 8px;cursor:grab;font-size:12px;font-weight:700;touch-action:none}
+.win .tb span.b{display:flex;gap:6px}.win .tb u{text-decoration:none;width:18px;height:18px;border-radius:4px;background:rgba(255,255,255,.25);display:grid;place-items:center;cursor:pointer;font-size:11px}
+.win .bd{flex:1;padding:10px;display:flex;flex-direction:column;gap:6px}.win .bd i{display:block;height:8px;border-radius:4px;background:var(--line)}
+.win .rs{position:absolute;right:0;bottom:0;width:20px;height:20px;cursor:nwse-resize;background:linear-gradient(135deg,transparent 50%,var(--accent) 50%);touch-action:none}
+.donebtn{position:absolute;left:50%;bottom:16px;transform:translateX(-50%)}
+@media (max-width:900px){main{grid-template-columns:1fr;grid-template-rows:minmax(380px,60vh) auto;overflow:auto}body{overflow:auto}}
+.tg{display:none!important}
+.qd{position:absolute;inset:0;display:flex;flex-direction:column;gap:14px;padding:18px;align-items:center;justify-content:center;overflow:auto}
+.qs{width:min(720px,100%);font-size:clamp(18px,2.4vw,26px);font-weight:800;text-align:center;line-height:1.35;color:var(--text)}
+.qo{width:min(720px,100%);display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.qb{display:flex;align-items:center;gap:10px;padding:14px;border-radius:14px;border:2px solid var(--line);background:var(--panel);cursor:pointer;font:700 16px inherit;color:var(--text);text-align:left;position:relative;min-height:62px}
+.qb:hover:not(:disabled){border-color:var(--accent)}
+.qb i{flex:none;width:30px;height:30px;border-radius:8px;background:var(--panel2);display:grid;place-items:center;font-style:normal;font-size:13px;color:var(--muted)}
+.qb.ok{border-color:#10b981;background:rgba(16,185,129,.2)}.qb.bad{border-color:#ef4444;background:rgba(239,68,68,.18)}.qb.off{opacity:.25}
+.qb .tags{position:absolute;right:8px;top:-9px;display:flex;gap:4px}.qb .tags b{font-size:11px;padding:2px 7px;border-radius:999px;background:var(--accent);color:#fff}.qb .tags b.b2{background:#6366f1}
+.pads{width:min(720px,100%);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.pad{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--muted);font-weight:700}.pad button{width:42px;height:42px;border-radius:10px;border:2px solid var(--line);background:var(--panel);font:800 14px inherit;color:var(--text);cursor:pointer}.pad button:disabled{opacity:.3}
+.pad.p2 button{border-color:#6366f1}
+.qinfo{min-height:24px;font-weight:700;font-size:14px;text-align:center}
+.pus{display:flex;gap:8px}.pus button{padding:7px 14px;border-radius:999px;border:2px solid var(--line);background:var(--panel);font:700 13px inherit;color:var(--text);cursor:pointer}.pus button:disabled{opacity:.35}
+.sbd{display:flex;gap:10px;flex-wrap:wrap}.sbd div{flex:1;padding:8px 12px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);text-align:center;min-width:100px}.sbd b{display:block;font-size:22px}
+.modes{display:flex;gap:8px;justify-content:center;margin:12px 0 4px}.modes button{padding:8px 14px;border-radius:10px;border:2px solid var(--line);background:var(--panel2);font:700 13px inherit;color:var(--text);cursor:pointer}.modes button.on{border-color:var(--accent);background:var(--accent);color:#fff}
+.timebar{width:min(720px,100%);height:10px;border-radius:6px;background:var(--panel2);border:1px solid var(--line);overflow:hidden}.timebar i{display:block;height:100%;background:linear-gradient(90deg,#10b981,#f59e0b,#ef4444);width:100%;transform-origin:left}
+@media(max-width:620px){.qo{grid-template-columns:1fr}}
+.hsel{background:var(--panel2,var(--panel));color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit;font-size:13px;font-weight:600}
+.tg{display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;user-select:none;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel2,var(--panel))}
+.tg input{accent-color:var(--red);margin:0}
+.pill.low{color:var(--red);border-color:var(--red);animation:blink .6s infinite alternate}
+@keyframes blink{to{opacity:.55}}
+#lbm{position:fixed;inset:0;z-index:100;display:none;place-items:center;padding:16px;background:rgba(10,14,22,.6);backdrop-filter:blur(3px)}
+#lbm.show{display:grid}
+#lbc{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:22px;max-width:580px;width:100%;max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+#lbc h2{margin:0 0 12px;font-size:20px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.lbt{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}
+.lbt th{color:var(--muted);text-align:left;font-weight:600;padding:6px;font-size:12px}
+.lbt td{padding:7px 6px;border-top:1px solid var(--line)}
+.lbt tr.me td{color:var(--gold,#e8a200);font-weight:700}
+.lbt .num{text-align:right;font-variant-numeric:tabular-nums}
+.lbe{color:var(--muted);text-align:center;padding:22px 0}
+.pn{margin:10px 0 2px;display:flex;gap:8px;align-items:center;justify-content:center;font-size:13px;color:var(--muted)}
+.pn input{background:var(--panel2,var(--panel));color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font:inherit;width:150px;text-align:center}
+.sc{font-size:22px;font-weight:800;margin:6px 0}
+#lbc .btn{font-size:13px;padding:7px 14px}
+
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="logo"><i>⚔</i><div><span data-i18n="gameTitle"></span><small>MrKhanEdu</small></div></div>
+    <span class="vip-b">VIP</span>
+    <div class="levels" id="levels"></div>
+    <div class="sp"></div>
+    <label class="tg"><input type="checkbox" id="timed"><span data-i18n="timed"></span></label>
+    <span class="pill" id="tm">⏱ 00:00</span>
+    <span class="pill" id="cnt"></span>
+    <span class="pill err" id="errs"></span>
+    <select class="hsel" id="lang"><option value="ru">RU</option><option value="uz">UZ</option><option value="en">EN</option></select>
+    <button class="ib" id="lbBtn" data-i18n-title="lbT">🏆</button>
+    <button class="ib" id="mute" data-i18n-title="muteT"></button>
+    <button class="ib" id="reset" data-i18n-title="resetT">↺</button>
+    <button class="ib" id="fs" data-i18n-title="fsT">⛶</button>
+    <button class="send" id="send" data-i18n="send"></button>
+  </header>
+  <main>
+    <div id="arenaWrap">
+      <div id="arena"></div>
+      <div id="toast"></div>
+      <div id="modal"><div class="card" id="card"></div></div>
+    </div>
+    <div id="side">
+      <div class="box">
+        <div id="lvlName"></div>
+        <div id="taskText"></div>
+        <div class="bar"><i id="bar"></i></div>
+      </div>
+      <div class="box hintbox"><div id="hint"></div></div>
+    </div>
+  </main>
+</div>
+<div id="lbm"><div id="lbc"></div></div>
+<script>
+/* ================= ОБЩИЙ МОДУЛЬ: языки, рекорды, режим на время ================= */
+const GAME='speed-quiz-duel-vip',LIMIT_K=10,LIMIT_B=30;
+const LEADERBOARD_URL='';   // необязательно: адрес API платформы для общих рекордов (POST результат / GET ?game=&level=)
+const LANGS=['ru','uz','en'];
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const QP=(()=>{try{return new URLSearchParams(location.search)}catch(e){return {get(){return null}}}})();
+let lang=QP.get('lang')||LS.get('mrkhan_lang','ru');if(!LANGS.includes(lang))lang='ru';
+if(QP.get('name'))LS.set('mrkhan_player',String(QP.get('name')).slice(0,16));
+const TT={ru:{},uz:{},en:{}};
+const t=(k,...a)=>{let s=TT[lang][k];if(s===undefined)s=TT.ru[k];if(s===undefined)return k;return typeof s==='function'?s(...a):s};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=s=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+const clock={t0:0,acc:0,run:false,start(){this.acc=0;this.t0=Date.now();this.run=true},stop(){if(this.run){this.acc+=Date.now()-this.t0;this.run=false}},resume(){if(!this.run){this.t0=Date.now();this.run=true}},get sec(){return (this.acc+(this.run?Date.now()-this.t0:0))/1000}};
+function applyStatic(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll('[data-i18n]').forEach(e=>e.textContent=t(e.dataset.i18n));
+  document.querySelectorAll('[data-i18n-title]').forEach(e=>e.title=t(e.dataset.i18nTitle));
+  const l=document.getElementById('lang');if(l)l.value=lang;
+  const g=document.getElementById('timed');if(g)g.checked=!!S.timed;
+}
+/* --- режим на время и очки --- */
+const limitFor=i=>LEVELS[i].lim||Math.round(levelPartCount(i)*LIMIT_K+LIMIT_B);
+function scoreOf(er,tm,timed,rem){let s=Math.max(50,1000-er*70-Math.round(tm)*2);if(timed)s=Math.round((s+Math.max(0,rem)*4)*1.25);return s}
+function tickClock(){
+  const el=document.getElementById('tm');if(!el)return;
+  if(S.timed){const rem=Math.max(0,limitFor(S.lvl)-clock.sec);el.textContent='⏳ '+fmt(rem);el.classList.toggle('low',rem<=10&&clock.run);if(clock.run&&rem<=0&&!S.done)timeUp()}
+  else{el.textContent='⏱ '+fmt(clock.sec);el.classList.remove('low')}
+}
+setInterval(tickClock,250);
+function openModal(build){S.mfn=build;const r=build();showModal(r.html,r.cls);if(r.bind)r.bind()}
+function timeUp(){
+  clock.stop();S.busy=true;if(typeof snd!=='undefined'&&snd.err)snd.err();
+  openModal(()=>({html:`<h2>⏳ ${t('timeup')}</h2><p>${t('timeupSub')}</p><div class="btns"><button class="btn pri" id="m-retry">${t('again')}</button></div>`,bind(){document.getElementById('m-retry').onclick=()=>startLevel(S.lvl)}}));
+}
+/* --- рекорды --- */
+const lbAll=()=>LS.get(GAME+'_lb',[]);
+const playerName=()=>LS.get('mrkhan_player',null)||t('player');
+function recordResult(lvl,er,tm,stars){
+  const rem=S.timed?limitFor(lvl)-tm:0,sc=scoreOf(er,tm,S.timed,rem);
+  const e={id:Date.now()+'-'+Math.floor(Math.random()*1e4),n:playerName(),lv:lvl,sc,er,tm:Math.round(tm),timed:!!S.timed,st:stars,d:Date.now()};
+  const a=lbAll();a.push(e);a.sort((x,y)=>y.sc-x.sc);LS.set(GAME+'_lb',a.slice(0,300));
+  if(LEADERBOARD_URL){try{fetch(LEADERBOARD_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({game:GAME,level:lvl+1},e))}).catch(()=>{})}catch(x){}}
+  S.lastRec=e.id;return e;
+}
+const nameField=id=>`<div class="pn"><span>${t('yourName')}</span><input id="pname" maxlength="16" value="${esc(playerName())}" data-id="${id}"></div>`;
+function bindName(){
+  const i=document.getElementById('pname');if(!i)return;
+  const sv=()=>{const n=(i.value.trim()||t('player')).slice(0,16);LS.set('mrkhan_player',n);const a=lbAll();const r=a.find(x=>x.id===i.dataset.id);if(r){r.n=n;LS.set(GAME+'_lb',a)}};
+  i.addEventListener('change',sv);i.addEventListener('blur',sv);
+}
+let lbLv=0,lbPaused=false;
+function showLb(lv){
+  lbLv=lv==null?Math.min(S.lvl,LEVELS.length-1):lv;
+  lbPaused=clock.run&&!S.busy;if(lbPaused)clock.stop();
+  document.getElementById('lbm').classList.add('show');lbDraw();
+}
+function closeLb(){document.getElementById('lbm').classList.remove('show');if(lbPaused&&!S.done&&!S.busy)clock.resume();lbPaused=false}
+async function lbDraw(){
+  let rows=lbAll().filter(e=>e.lv===lbLv);
+  if(LEADERBOARD_URL){try{const r=await fetch(`${LEADERBOARD_URL}?game=${GAME}&level=${lbLv+1}`);const j=await r.json();if(Array.isArray(j))rows=j}catch(e){}}
+  rows=rows.sort((a,b)=>b.sc-a.sc).slice(0,10);
+  const opts=LEVELS.map((l,i)=>`<option value="${i}"${i===lbLv?' selected':''}>${t('level',i+1)} — ${levelTitle(i)}</option>`).join('');
+  document.getElementById('lbc').innerHTML=`<h2><span>🏆 ${t('lb')}</span><button class="btn" id="lb-x">${t('close')}</button></h2><select class="hsel" id="lb-sel" style="width:100%">${opts}</select>`+
+   (rows.length?`<table class="lbt"><tr><th>#</th><th>${t('name')}</th><th class="num">${t('score')}</th><th class="num">${t('time')}</th><th class="num">${t('errors')}</th></tr>${rows.map((r,i)=>`<tr class="${r.id===S.lastRec?'me':''}"><td>${i+1}</td><td>${esc(r.n)}${r.timed?' ⏳':''}</td><td class="num">${r.sc}</td><td class="num">${fmt(r.tm)}</td><td class="num">${r.er}</td></tr>`).join('')}</table><p style="color:var(--muted);font-size:12px;margin:10px 0 0">⏳ — ${t('timedLegend')}</p>`:`<div class="lbe">${t('lbEmpty')}</div>`);
+  document.getElementById('lb-x').onclick=closeLb;
+  document.getElementById('lb-sel').onchange=e=>{lbLv=+e.target.value;lbDraw()};
+}
+document.getElementById('lbBtn').onclick=()=>showLb();
+document.getElementById('lbm').addEventListener('click',e=>{if(e.target.id==='lbm')closeLb()});
+document.getElementById('lang').onchange=e=>{lang=e.target.value;LS.set('mrkhan_lang',lang);applyStatic();renderAll();if(S.mfn&&document.getElementById('modal').classList.contains('show'))openModal(S.mfn);if(document.getElementById('lbm').classList.contains('show'))lbDraw()};
+document.getElementById('timed').onchange=e=>{S.timed=e.target.checked;LS.set('mrkhan_timed',S.timed);startLevel(S.lvl)};
+
+/* ================= ПЕРЕВОДЫ ================= */
+TT.ru={
+ gameTitle:'Мастер мыши',level:n=>`Уровень ${n}`,cnt:(a,b)=>`Выполнено: ${a}/${b}`,errs:n=>`Ошибки: ${n}`,send:'Отправить',resetT:'Начать уровень заново',fsT:'Во весь экран',lbT:'Рекорды',timed:'На время',muteT:'Звук',
+ start:'Начать',introSub:n=>`Заданий: ${n}`,limitN:s=>`Лимит времени: ${s}`,howto:'Как выполнять',tasksWord:'Задание',
+ h_click:'Нажимайте левой кнопкой мыши (ЛКМ) по появляющимся мишеням. Промах и опоздание — ошибки.',
+ h_move:'Мишени движутся — следите за ними и нажимайте точно.',
+ h_dbl:'Двойной клик: два быстрых нажатия ЛКМ подряд по значку папки, не двигая мышь.',
+ h_btn:'Синяя мишень — левая кнопка (ЛКМ), оранжевая — правая (ПКМ). Нажмите нужной кнопкой.',
+ h_combo:'Выполните комбинацию кликов по порядку: ЛКМ, ПКМ или двойной ЛКМ — как показано в цепочке сверху.',
+ h_drag:'Зажмите файл левой кнопкой, перетащите в подходящую папку и отпустите.',
+ h_lasso:'Зажмите ЛКМ на пустом месте и протяните рамку так, чтобы захватить только нужные файлы. Отпустите кнопку.',
+ h_ctrl:'Зажмите Ctrl и кликайте по нужным файлам по одному, затем нажмите «Готово».',
+ h_wheel:'Крутите колёсико мыши (или пальцем), найдите нужный файл в длинном списке и нажмите на него.',
+ h_menu:'Нажмите правой кнопкой (ПКМ) на нужный файл и выберите команду в меню. На сенсорном экране — долгое нажатие.',
+ h_window:'Перетащите окно за заголовок в пунктирную область, затем потяните правый нижний уголок, чтобы подогнать размер. Кнопки окна не нажимайте!',
+ t_click:'Нажмите ЛКМ по мишени',t_dbl:'Откройте папку двойным кликом ЛКМ',t_btnL:'Нажмите ЛЕВОЙ кнопкой (ЛКМ) по синей мишени',t_btnR:'Нажмите ПРАВОЙ кнопкой (ПКМ) по оранжевой мишени',
+ t_combo:'Выполните комбинацию по порядку',t_drag:n=>`Разложите файлы по папкам. Осталось: ${n}`,t_lasso:k=>`Выделите рамкой все файлы: «${k}»`,t_ctrl:k=>`Ctrl+клик: выберите все файлы «${k}» и нажмите «Готово»`,
+ t_wheel:n=>`Найдите файл «${n}» и нажмите на него`,t_menu:(f,a)=>`ПКМ по файлу «${f}» → «${a}»`,t_win1:'Шаг 1: перетащите окно за заголовок в пунктирную область',t_win2:'Шаг 2: потяните нижний правый уголок, чтобы размер совпал с рамкой',
+ e_miss:'Промах! Нажимайте точно по мишени.',e_late:'Опоздали! Мишень исчезла.',e_single:'Нужен ДВОЙНОЙ клик — два быстрых нажатия.',e_wrongbtn:'Не та кнопка мыши!',e_seq:'Комбинация сбита. Начните сначала.',
+ e_folder:'Не та папка! Посмотрите на тип файла.',e_sel:'Выделено не то. Попробуйте ещё раз.',e_file:'Это не тот файл.',e_option:'Не та команда меню.',e_close:'Не закрывайте окно! Тяните за заголовок.',
+ f_doc:'Документы',f_img:'Изображения',f_music:'Музыка',f_video:'Видео',f_zip:'Архивы',
+ m_copy:'Копировать',m_cut:'Вырезать',m_delete:'Удалить',m_rename:'Переименовать',m_props:'Свойства',
+ done:'Готово',ctrlBtn:'Ctrl (для сенсорных экранов)',rmbBtn:'Режим ПКМ',touchNote:'Сенсорный экран',
+ lvDone:n=>`Уровень ${n} пройден ✓`,allDone:'Вы прошли все уровни! 🎉',scoreN:n=>`${n} очков`,errorsN:n=>`Ошибок: ${n}`,timeN:s=>`Время: ${s}`,again:'Заново',next:'Следующий уровень',
+ sent:'Результат отправлен',lvlLine:(n,a,b)=>`Уровень ${n}: ${a}/${b}`,notDone:'Уровень не завершён.',cont:'Продолжить',lockedLvl:'Сначала пройдите предыдущий уровень',
+ lb:'Рекорды',close:'Закрыть',name:'Имя',score:'Очки',time:'Время',errors:'Ошибки',lbEmpty:'Пока нет результатов. Пройдите уровень!',timedLegend:'режим на время (очки ×1,25)',
+ yourName:'Ваше имя',player:'Игрок',timeup:'Время вышло!',timeupSub:'Попробуйте ещё раз — действуйте быстрее.',
+ lvt_free1:'Точный клик',lvt_free2:'Двойной клик',lvt_free3:'Левая и правая кнопки',lvt_free4:'Перетаскивание файлов',lvt_free5:'Выделение рамкой',
+ lvt_vip1:'Снайпер',lvt_vip2:'Движущиеся цели',lvt_vip3:'Молниеносный двойной клик',lvt_vip4:'ЛКМ/ПКМ спринт',lvt_vip5:'Комбо-клики',lvt_vip6:'Сортировка файлов',lvt_vip7:'Рамка и Ctrl',lvt_vip8:'Колёсико и контекстное меню',lvt_vip9:'Управление окном',lvt_vip10:'Босс: рабочий стол'
+};
+TT.uz={
+ gameTitle:'Sichqoncha ustasi',level:n=>`Daraja ${n}`,cnt:(a,b)=>`Bajarildi: ${a}/${b}`,errs:n=>`Xatolar: ${n}`,send:'Yuborish',resetT:'Darajani qayta boshlash',fsT:'To‘liq ekran',lbT:'Rekordlar',timed:'Vaqtga',muteT:'Ovoz',
+ start:'Boshlash',introSub:n=>`Topshiriqlar: ${n}`,limitN:s=>`Vaqt chegarasi: ${s}`,howto:'Qanday bajariladi',tasksWord:'Topshiriq',
+ h_click:'Paydo bo‘layotgan nishonlarga sichqonchaning chap tugmasi (LTT) bilan bosing. O‘tkazib yuborish va kechikish — xato.',
+ h_move:'Nishonlar harakatlanadi — ularni kuzating va aniq bosing.',
+ h_dbl:'Ikki marta bosish: sichqonchani qimirlatmay, papka belgisiga LTT bilan tez ketma-ket ikki marta bosing.',
+ h_btn:'Ko‘k nishon — chap tugma (LTT), to‘q sariq — o‘ng tugma (OTT). Kerakli tugma bilan bosing.',
+ h_combo:'Bosishlar kombinatsiyasini tartib bilan bajaring: LTT, OTT yoki ikki marta LTT — yuqoridagi zanjirdagidek.',
+ h_drag:'Faylni chap tugma bilan ushlab, mos papkaga sudrab, qo‘yib yuboring.',
+ h_lasso:'Bo‘sh joyda LTT ni bosib turib, faqat kerakli fayllarni qamrab oladigan ramka torting. Tugmani qo‘yib yuboring.',
+ h_ctrl:'Ctrl ni bosib turing va kerakli fayllarni birma-bir bosing, so‘ng «Tayyor» tugmasini bosing.',
+ h_wheel:'Sichqoncha g‘ildiragini (yoki barmoq bilan) aylantiring, uzun ro‘yxatdan kerakli faylni topib bosing.',
+ h_menu:'Kerakli faylga o‘ng tugma (OTT) bilan bosing va menyudan buyruqni tanlang. Sensorli ekranda — uzoq bosish.',
+ h_window:'Oynani sarlavhasidan punktir maydonga sudrang, so‘ng o‘ng pastki burchakdan tortib o‘lchamini moslang. Oyna tugmalarini bosmang!',
+ t_click:'Nishonga LTT bilan bosing',t_dbl:'Papkani LTT bilan ikki marta bosib oching',t_btnL:'Ko‘k nishonga CHAP tugma (LTT) bilan bosing',t_btnR:'To‘q sariq nishonga O‘NG tugma (OTT) bilan bosing',
+ t_combo:'Kombinatsiyani tartib bilan bajaring',t_drag:n=>`Fayllarni papkalarga ajrating. Qoldi: ${n}`,t_lasso:k=>`Ramka bilan barcha fayllarni tanlang: «${k}»`,t_ctrl:k=>`Ctrl+bosish: barcha «${k}» fayllarini tanlang va «Tayyor» ni bosing`,
+ t_wheel:n=>`«${n}» faylini toping va bosing`,t_menu:(f,a)=>`«${f}» fayliga OTT → «${a}»`,t_win1:'1-qadam: oynani sarlavhasidan punktir maydonga sudrang',t_win2:'2-qadam: o‘lcham ramkaga mos kelishi uchun o‘ng pastki burchakni torting',
+ e_miss:'O‘tkazib yubordingiz! Nishonga aniq bosing.',e_late:'Kech qoldingiz! Nishon yo‘qoldi.',e_single:'IKKI MARTA bosish kerak — tez ikki bosish.',e_wrongbtn:'Sichqoncha tugmasi noto‘g‘ri!',e_seq:'Kombinatsiya buzildi. Boshidan boshlang.',
+ e_folder:'Papka noto‘g‘ri! Fayl turiga qarang.',e_sel:'Noto‘g‘ri tanlandi. Yana urinib ko‘ring.',e_file:'Bu kerakli fayl emas.',e_option:'Menyu buyrug‘i noto‘g‘ri.',e_close:'Oynani yopmang! Sarlavhasidan torting.',
+ f_doc:'Hujjatlar',f_img:'Rasmlar',f_music:'Musiqa',f_video:'Video',f_zip:'Arxivlar',
+ m_copy:'Nusxalash',m_cut:'Kesib olish',m_delete:'O‘chirish',m_rename:'Nomini o‘zgartirish',m_props:'Xossalar',
+ done:'Tayyor',ctrlBtn:'Ctrl (sensorli ekran uchun)',rmbBtn:'OTT rejimi',touchNote:'Sensorli ekran',
+ lvDone:n=>`${n}-daraja o‘tildi ✓`,allDone:'Barcha darajalarni o‘tdingiz! 🎉',scoreN:n=>`${n} ball`,errorsN:n=>`Xatolar: ${n}`,timeN:s=>`Vaqt: ${s}`,again:'Qaytadan',next:'Keyingi daraja',
+ sent:'Natija yuborildi',lvlLine:(n,a,b)=>`${n}-daraja: ${a}/${b}`,notDone:'Daraja tugallanmagan.',cont:'Davom etish',lockedLvl:'Avval oldingi darajani o‘ting',
+ lb:'Rekordlar',close:'Yopish',name:'Ism',score:'Ball',time:'Vaqt',errors:'Xatolar',lbEmpty:'Hozircha natija yo‘q. Darajani o‘ting!',timedLegend:'vaqtga rejimi (ball ×1,25)',
+ yourName:'Ismingiz',player:'O‘yinchi',timeup:'Vaqt tugadi!',timeupSub:'Yana urinib ko‘ring — tezroq harakat qiling.',
+ lvt_free1:'Aniq bosish',lvt_free2:'Ikki marta bosish',lvt_free3:'Chap va o‘ng tugmalar',lvt_free4:'Fayllarni sudrash',lvt_free5:'Ramka bilan tanlash',
+ lvt_vip1:'Snayper',lvt_vip2:'Harakatlanuvchi nishonlar',lvt_vip3:'Chaqqon ikki marta bosish',lvt_vip4:'LTT/OTT sprinti',lvt_vip5:'Kombo-bosishlar',lvt_vip6:'Fayllarni saralash',lvt_vip7:'Ramka va Ctrl',lvt_vip8:'G‘ildirak va kontekst menyu',lvt_vip9:'Oynani boshqarish',lvt_vip10:'Boss: ish stoli'
+};
+TT.en={
+ gameTitle:'Mouse Master',level:n=>`Level ${n}`,cnt:(a,b)=>`Done: ${a}/${b}`,errs:n=>`Errors: ${n}`,send:'Submit',resetT:'Restart level',fsT:'Fullscreen',lbT:'Leaderboard',timed:'Timed',muteT:'Sound',
+ start:'Start',introSub:n=>`Tasks: ${n}`,limitN:s=>`Time limit: ${s}`,howto:'How to play',tasksWord:'Task',
+ h_click:'Click the targets that appear with the left mouse button. A miss or being late counts as an error.',
+ h_move:'The targets move — follow them and click precisely.',
+ h_dbl:'Double click: two quick left clicks in a row on the folder icon without moving the mouse.',
+ h_btn:'Blue target — left button, orange target — right button. Click with the matching button.',
+ h_combo:'Perform the click combination in order: left, right or double left — as shown in the chain above.',
+ h_drag:'Hold a file with the left button, drag it onto the matching folder and release.',
+ h_lasso:'Hold the left button on an empty spot and drag a selection box that covers only the needed files. Release the button.',
+ h_ctrl:'Hold Ctrl and click the needed files one by one, then press “Done”.',
+ h_wheel:'Scroll the mouse wheel (or with your finger), find the needed file in the long list and click it.',
+ h_menu:'Right-click the needed file and choose the command in the menu. On a touch screen — long press.',
+ h_window:'Drag the window by its title bar into the dashed area, then pull the bottom-right corner to fit the size. Do not press the window buttons!',
+ t_click:'Click the target with the left button',t_dbl:'Open the folder with a left double click',t_btnL:'Click the blue target with the LEFT button',t_btnR:'Click the orange target with the RIGHT button',
+ t_combo:'Perform the combination in order',t_drag:n=>`Sort the files into folders. Left: ${n}`,t_lasso:k=>`Select all “${k}” files with a selection box`,t_ctrl:k=>`Ctrl+click: select all “${k}” files and press “Done”`,
+ t_wheel:n=>`Find the file “${n}” and click it`,t_menu:(f,a)=>`Right-click “${f}” → “${a}”`,t_win1:'Step 1: drag the window by its title bar into the dashed area',t_win2:'Step 2: pull the bottom-right corner until the size matches the frame',
+ e_miss:'Missed! Click the target precisely.',e_late:'Too late! The target disappeared.',e_single:'A DOUBLE click is needed — two quick clicks.',e_wrongbtn:'Wrong mouse button!',e_seq:'Combination broken. Start again.',
+ e_folder:'Wrong folder! Look at the file type.',e_sel:'Wrong selection. Try again.',e_file:'That is not the right file.',e_option:'Wrong menu command.',e_close:'Do not close the window! Drag its title bar.',
+ f_doc:'Documents',f_img:'Images',f_music:'Music',f_video:'Video',f_zip:'Archives',
+ m_copy:'Copy',m_cut:'Cut',m_delete:'Delete',m_rename:'Rename',m_props:'Properties',
+ done:'Done',ctrlBtn:'Ctrl (for touch screens)',rmbBtn:'Right-click mode',touchNote:'Touch screen',
+ lvDone:n=>`Level ${n} complete ✓`,allDone:'You finished all levels! 🎉',scoreN:n=>`${n} points`,errorsN:n=>`Errors: ${n}`,timeN:s=>`Time: ${s}`,again:'Retry',next:'Next level',
+ sent:'Result submitted',lvlLine:(n,a,b)=>`Level ${n}: ${a}/${b}`,notDone:'The level is not finished.',cont:'Continue',lockedLvl:'Finish the previous level first',
+ lb:'Leaderboard',close:'Close',name:'Name',score:'Score',time:'Time',errors:'Errors',lbEmpty:'No results yet. Finish a level!',timedLegend:'timed mode (score ×1.25)',
+ yourName:'Your name',player:'Player',timeup:'Time is up!',timeupSub:'Try again — act faster.',
+ lvt_free1:'Precise click',lvt_free2:'Double click',lvt_free3:'Left and right buttons',lvt_free4:'Drag files',lvt_free5:'Selection box',
+ lvt_vip1:'Sniper',lvt_vip2:'Moving targets',lvt_vip3:'Lightning double click',lvt_vip4:'Left/right sprint',lvt_vip5:'Click combos',lvt_vip6:'File sorting',lvt_vip7:'Box and Ctrl',lvt_vip8:'Wheel and context menu',lvt_vip9:'Window control',lvt_vip10:'Boss: the desktop'
+};
+Object.assign(TT.ru,{
+ gameTitle:'Дуэль знаний',m_bot:'🤖 Против бота',m_duel:'👥 Дуэль 1×1',mode_label:'Режим',p1:'Игрок 1',p2:'Игрок 2',botN:'Бот',you:'Вы',
+ h_bot:'Отвечайте быстрее бота: верный ответ даёт 50 очков и до 50 бонусных за скорость. Выбирайте ответ нажатием или клавишами 1–4.',
+ h_duel:'Два игрока за одним экраном. Игрок 1: клавиши A S D F, Игрок 2: J K L ;. Ответить можно и кнопками на экране. Побеждает тот, у кого больше очков.',
+ h_vip:'VIP: серия из 3 верных ответов даёт +20 очков, неверный ответ стоит −10. Подсказки «50/50» и «×2» — по одной за матч.',
+ t_round:(n,N)=>`Вопрос ${n} из ${N}`,pu_5050:'50/50',pu_x2:'×2 очки',pu_used:'Подсказка использована',
+ rv_ok:'Верно',rv_bad:'Неверно',rv_none:'Не успели',streakN:n=>`Серия ${n}! +20`,
+ res_win:'Победа! 🏆',res_lose:'Бот оказался быстрее',res_draw:'Ничья',res_p1win:'Победил Игрок 1! 🏆',res_p2win:'Победил Игрок 2! 🏆',res_acc:(a,b)=>`Верных ответов: ${a} из ${b}`,res_score:(a,b)=>`Счёт: ${a} : ${b}`,
+ share:'📋 Скопировать вызов',copied:'Ссылка-вызов скопирована! Друг получит те же вопросы.',challengeN:n=>`Вызов друга: наберите больше ${n} очков!`,retryLose:'Чтобы открыть следующий уровень, нужно выиграть или сыграть вничью.',
+ lvt_free1:'Компьютер и железо',lvt_free2:'Windows и файлы',lvt_free3:'Интернет',lvt_free4:'Безопасность',lvt_free5:'Числа и коды',
+ lvt_vip1:'Железо: продвинутый',lvt_vip2:'Операционные системы',lvt_vip3:'Сети и протоколы',lvt_vip4:'Кибербезопасность',lvt_vip5:'Двоичная и шестнадцатеричная',lvt_vip6:'HTML и CSS',lvt_vip7:'Основы программирования',lvt_vip8:'Excel и офис',lvt_vip9:'Алгоритмы и логика',lvt_vip10:'Финал: микс'
+});
+Object.assign(TT.uz,{
+ gameTitle:'Bilimlar duyeli',m_bot:'🤖 Botga qarshi',m_duel:'👥 Duyel 1×1',mode_label:'Rejim',p1:'1-o‘yinchi',p2:'2-o‘yinchi',botN:'Bot',you:'Siz',
+ h_bot:'Botdan tezroq javob bering: to‘g‘ri javob 50 ball va tezlik uchun 50 gacha bonus beradi. Javobni bosing yoki 1–4 tugmalarini ishlating.',
+ h_duel:'Bitta ekranda ikki o‘yinchi. 1-o‘yinchi: A S D F tugmalari, 2-o‘yinchi: J K L ;. Ekrandagi tugmalar bilan ham javob berish mumkin. Ko‘p ball yig‘gan yutadi.',
+ h_vip:'VIP: ketma-ket 3 ta to‘g‘ri javob +20 ball beradi, noto‘g‘ri javob −10. «50/50» va «×2» maslahatlari — matchda bittadan.',
+ t_round:(n,N)=>`${N} savoldan ${n}-si`,pu_5050:'50/50',pu_x2:'×2 ball',pu_used:'Maslahat ishlatilgan',
+ rv_ok:'To‘g‘ri',rv_bad:'Noto‘g‘ri',rv_none:'Ulgurmadi',streakN:n=>`${n}-seriya! +20`,
+ res_win:'G‘alaba! 🏆',res_lose:'Bot tezroq bo‘ldi',res_draw:'Durang',res_p1win:'1-o‘yinchi yutdi! 🏆',res_p2win:'2-o‘yinchi yutdi! 🏆',res_acc:(a,b)=>`To‘g‘ri javoblar: ${b} tadan ${a}`,res_score:(a,b)=>`Hisob: ${a} : ${b}`,
+ share:'📋 Chaqiruvni nusxalash',copied:'Chaqiruv havolasi nusxalandi! Do‘st xuddi shu savollarni oladi.',challengeN:n=>`Do‘st chaqiruvi: ${n} balldan ko‘p to‘plang!`,retryLose:'Keyingi darajani ochish uchun yutish yoki durang o‘ynash kerak.',
+ lvt_free1:'Kompyuter va qurilmalar',lvt_free2:'Windows va fayllar',lvt_free3:'Internet',lvt_free4:'Xavfsizlik',lvt_free5:'Sonlar va kodlar',
+ lvt_vip1:'Qurilmalar: ilg‘or',lvt_vip2:'Operatsion tizimlar',lvt_vip3:'Tarmoqlar va protokollar',lvt_vip4:'Kiberxavfsizlik',lvt_vip5:'Ikkilik va o‘n oltilik',lvt_vip6:'HTML va CSS',lvt_vip7:'Dasturlash asoslari',lvt_vip8:'Excel va ofis',lvt_vip9:'Algoritmlar va mantiq',lvt_vip10:'Final: aralash'
+});
+Object.assign(TT.en,{
+ gameTitle:'Speed Quiz Duel',m_bot:'🤖 Versus bot',m_duel:'👥 Duel 1×1',mode_label:'Mode',p1:'Player 1',p2:'Player 2',botN:'Bot',you:'You',
+ h_bot:'Answer faster than the bot: a correct answer gives 50 points plus up to 50 speed bonus. Click an answer or use keys 1–4.',
+ h_duel:'Two players on one screen. Player 1: keys A S D F, Player 2: J K L ;. You can also answer with the on-screen buttons. The higher score wins.',
+ h_vip:'VIP: a streak of 3 correct answers gives +20 points, a wrong answer costs −10. The “50/50” and “×2” helpers can be used once per match.',
+ t_round:(n,N)=>`Question ${n} of ${N}`,pu_5050:'50/50',pu_x2:'×2 points',pu_used:'Helper already used',
+ rv_ok:'Correct',rv_bad:'Wrong',rv_none:'Out of time',streakN:n=>`Streak ${n}! +20`,
+ res_win:'Victory! 🏆',res_lose:'The bot was faster',res_draw:'A draw',res_p1win:'Player 1 wins! 🏆',res_p2win:'Player 2 wins! 🏆',res_acc:(a,b)=>`Correct answers: ${a} of ${b}`,res_score:(a,b)=>`Score: ${a} : ${b}`,
+ share:'📋 Copy challenge link',copied:'Challenge link copied! Your friend gets the same questions.',challengeN:n=>`Friend’s challenge: score more than ${n} points!`,retryLose:'To unlock the next level you need to win or draw.',
+ lvt_free1:'Computer and hardware',lvt_free2:'Windows and files',lvt_free3:'The internet',lvt_free4:'Security',lvt_free5:'Numbers and codes',
+ lvt_vip1:'Hardware: advanced',lvt_vip2:'Operating systems',lvt_vip3:'Networks and protocols',lvt_vip4:'Cybersecurity',lvt_vip5:'Binary and hexadecimal',lvt_vip6:'HTML and CSS',lvt_vip7:'Programming basics',lvt_vip8:'Excel and office',lvt_vip9:'Algorithms and logic',lvt_vip10:'Finale: mixed'
+});
+/* ===== банк вопросов: [ru, uz, en], формат «вопрос|верный|неверный|неверный|неверный» ===== */
+const QB={
+F1:[
+ ['Что называют «мозгом» компьютера?|Процессор|Блок питания|Монитор|Клавиатура','Kompyuterning «miyasi» nima deb ataladi?|Protsessor|Quvvat bloki|Monitor|Klaviatura','What is called the “brain” of the computer?|Processor|Power supply|Monitor|Keyboard'],
+ ['Где данные сохраняются после выключения питания?|SSD или жёсткий диск|Оперативная память|Кулер|Видеокарта','Quvvat o‘chirilgandan keyin ma’lumotlar qayerda saqlanadi?|SSD yoki qattiq disk|Operativ xotira|Kuler|Videokarta','Where is data kept after the power is turned off?|SSD or hard drive|RAM|Cooler|Graphics card'],
+ ['Какая деталь выводит изображение на монитор?|Видеокарта|Звуковая карта|Блок питания|Мышь','Qaysi qism tasvirni monitorga chiqaradi?|Videokarta|Ovoz kartasi|Quvvat bloki|Sichqoncha','Which part sends the image to the monitor?|Graphics card|Sound card|Power supply|Mouse'],
+ ['Что охлаждает процессор?|Кулер|Принтер|Клавиатура|Мышь','Protsessorni nima sovutadi?|Kuler|Printer|Klaviatura|Sichqoncha','What cools the processor?|Cooler|Printer|Keyboard|Mouse'],
+ ['Какое устройство относится к устройствам ввода?|Клавиатура|Монитор|Принтер|Колонки','Qaysi qurilma kiritish qurilmasi hisoblanadi?|Klaviatura|Monitor|Printer|Karnaylar','Which device is an input device?|Keyboard|Monitor|Printer|Speakers'],
+ ['Что даёт электричество всем деталям ПК?|Блок питания|Кулер|Оперативная память|Корпус','Kompyuter qismlariga elektr quvvatini nima beradi?|Quvvat bloki|Kuler|Operativ xotira|Korpus','What supplies electricity to all PC parts?|Power supply|Cooler|RAM|Case'],
+ ['Что соединяет все детали компьютера на одной плате?|Материнская плата|Корпус|Монитор|Колонки','Kompyuter qismlarini bitta platada nima birlashtiradi?|Ona plata|Korpus|Monitor|Karnaylar','What connects all computer parts on one board?|Motherboard|Case|Monitor|Speakers'],
+ ['Что быстрее запускает программы?|SSD|HDD|Дискета|CD-диск','Dasturlarni qaysi biri tezroq ishga tushiradi?|SSD|HDD|Disketa|CD-disk','What launches programs faster?|SSD|HDD|Floppy disk|CD']
+],
+F2:[
+ ['Какая комбинация копирует выделенное?|Ctrl+C|Ctrl+V|Ctrl+X|Ctrl+Z','Qaysi kombinatsiya belgilanganni nusxalaydi?|Ctrl+C|Ctrl+V|Ctrl+X|Ctrl+Z','Which shortcut copies the selection?|Ctrl+C|Ctrl+V|Ctrl+X|Ctrl+Z'],
+ ['Какая комбинация вставляет скопированное?|Ctrl+V|Ctrl+C|Ctrl+A|Ctrl+S','Qaysi kombinatsiya nusxalanganni qo‘yadi?|Ctrl+V|Ctrl+C|Ctrl+A|Ctrl+S','Which shortcut pastes the copied item?|Ctrl+V|Ctrl+C|Ctrl+A|Ctrl+S'],
+ ['Какая комбинация отменяет последнее действие?|Ctrl+Z|Ctrl+P|Ctrl+N|Ctrl+S','Qaysi kombinatsiya oxirgi amalni bekor qiladi?|Ctrl+Z|Ctrl+P|Ctrl+N|Ctrl+S','Which shortcut undoes the last action?|Ctrl+Z|Ctrl+P|Ctrl+N|Ctrl+S'],
+ ['Какое расширение у документа Word?|.docx|.exe|.mp3|.png','Word hujjatining kengaytmasi qanday?|.docx|.exe|.mp3|.png','What is the extension of a Word document?|.docx|.exe|.mp3|.png'],
+ ['Как открыть Диспетчер задач?|Ctrl+Shift+Esc|Ctrl+P|Ctrl+N|Ctrl+Tab','Vazifalar dispetcherini qanday ochish mumkin?|Ctrl+Shift+Esc|Ctrl+P|Ctrl+N|Ctrl+Tab','How do you open Task Manager?|Ctrl+Shift+Esc|Ctrl+P|Ctrl+N|Ctrl+Tab'],
+ ['Как закрыть активное окно?|Alt+F4|Win+L|Ctrl+A|F5','Faol oynani qanday yopish mumkin?|Alt+F4|Win+L|Ctrl+A|F5','How do you close the active window?|Alt+F4|Win+L|Ctrl+A|F5'],
+ ['Куда попадают удалённые файлы?|В Корзину|В Диспетчер задач|В Панель управления|В Загрузки навсегда','O‘chirilgan fayllar qayerga tushadi?|Savatga|Vazifalar dispetcheriga|Boshqaruv paneliga|Yuklamalarga abadiy','Where do deleted files go?|To the Recycle Bin|To Task Manager|To Control Panel|To Downloads forever'],
+ ['Какое расширение у картинки?|.jpg|.docx|.mp3|.zip','Rasmning kengaytmasi qanday?|.jpg|.docx|.mp3|.zip','What is the extension of a picture?|.jpg|.docx|.mp3|.zip']
+],
+F3:[
+ ['Что такое браузер?|Программа для просмотра сайтов|Устройство для печати|Вид кабеля|Часть процессора','Brauzer nima?|Saytlarni ko‘rish dasturi|Chop etish qurilmasi|Kabel turi|Protsessor qismi','What is a browser?|A program for viewing websites|A printing device|A type of cable|Part of a processor'],
+ ['Что означает https в адресе сайта?|Защищённое соединение|Бесплатный сайт|Мобильная версия|Быстрый интернет','Sayt manzilidagi https nimani anglatadi?|Himoyalangan ulanish|Bepul sayt|Mobil versiya|Tez internet','What does https in a site address mean?|A secure connection|A free site|A mobile version|Fast internet'],
+ ['Что такое Wi-Fi?|Беспроводная сеть|Тип процессора|Вид памяти|Операционная система','Wi-Fi nima?|Simsiz tarmoq|Protsessor turi|Xotira turi|Operatsion tizim','What is Wi-Fi?|A wireless network|A processor type|A kind of memory|An operating system'],
+ ['Как называется адрес сайта?|URL|RAM|GPU|BIOS','Sayt manzili qanday nomlanadi?|URL|RAM|GPU|BIOS','What is a website address called?|URL|RAM|GPU|BIOS'],
+ ['Что делает поисковая система?|Ищет информацию в интернете|Печатает документы|Охлаждает ПК|Сжимает файлы','Qidiruv tizimi nima qiladi?|Internetda ma’lumot qidiradi|Hujjat chop etadi|Kompyuterni sovutadi|Fayllarni siqadi','What does a search engine do?|Searches for information on the internet|Prints documents|Cools the PC|Compresses files'],
+ ['Что такое электронная почта?|Обмен письмами через интернет|Тип кабеля|Вид монитора|Программа для рисования','Elektron pochta nima?|Internet orqali xat almashish|Kabel turi|Monitor turi|Rasm chizish dasturi','What is email?|Exchanging letters over the internet|A type of cable|A kind of monitor|A drawing program'],
+ ['Какое устройство раздаёт интернет по дому?|Роутер|Принтер|Сканер|Колонка','Uyda internetni qaysi qurilma tarqatadi?|Router|Printer|Skaner|Karnay','Which device shares internet around the home?|Router|Printer|Scanner|Speaker'],
+ ['Что такое скачивание (download)?|Загрузка файла из интернета на устройство|Отправка письма|Печать документа|Удаление файла','Yuklab olish (download) nima?|Internetdan faylni qurilmaga yuklash|Xat yuborish|Hujjat chop etish|Faylni o‘chirish','What is downloading?|Getting a file from the internet onto your device|Sending an email|Printing a document|Deleting a file']
+],
+F4:[
+ ['Какой пароль надёжнее?|Tr9#kLp2!x|12345678|password|qwerty','Qaysi parol ishonchliroq?|Tr9#kLp2!x|12345678|password|qwerty','Which password is stronger?|Tr9#kLp2!x|12345678|password|qwerty'],
+ ['Что делать с письмом от незнакомца с вложением .exe?|Не открывать и удалить|Открыть сразу|Переслать друзьям|Сохранить на рабочий стол','Notanish kishidan .exe ilovali xat kelsa nima qilish kerak?|Ochmay o‘chirish|Darhol ochish|Do‘stlarga yuborish|Ish stoliga saqlash','What should you do with an email from a stranger with an .exe attachment?|Do not open it, delete it|Open it right away|Forward it to friends|Save it to the desktop'],
+ ['Можно ли называть код из SMS другим людям?|Нет, никому|Да, сотруднику банка|Да, друзьям|Да, если просят срочно','SMS dagi kodni boshqalarga aytish mumkinmi?|Yo‘q, hech kimga|Ha, bank xodimiga|Ha, do‘stlarga|Ha, shoshilinch so‘rashsa','Can you tell an SMS code to other people?|No, to nobody|Yes, to a bank employee|Yes, to friends|Yes, if they ask urgently'],
+ ['Что такое антивирус?|Программа защиты от вредоносного ПО|Вид процессора|Игра|Браузер','Antivirus nima?|Zararli dasturlardan himoya dasturi|Protsessor turi|O‘yin|Brauzer','What is antivirus software?|A program that protects against malware|A processor type|A game|A browser'],
+ ['Что такое фишинг?|Обман с поддельными сайтами и письмами|Вид антивируса|Тип пароля|Игра','Fishing nima?|Soxta sayt va xatlar bilan aldash|Antivirus turi|Parol turi|O‘yin','What is phishing?|Fraud with fake websites and messages|A type of antivirus|A kind of password|A game'],
+ ['Что означает замок рядом с адресом сайта?|Соединение шифруется|Сайт гарантированно честный|Сайт платный|Сайт заблокирован','Sayt manzili yonidagi qulf nimani anglatadi?|Ulanish shifrlangan|Sayt albatta halol|Sayt pullik|Sayt bloklangan','What does the padlock next to a site address mean?|The connection is encrypted|The site is guaranteed honest|The site is paid|The site is blocked'],
+ ['Пришла ссылка «Вы выиграли приз». Что делать?|Игнорировать: это похоже на мошенничество|Перейти и ввести данные|Переслать всем|Ввести номер карты','«Siz sovrin yutdingiz» degan havola keldi. Nima qilish kerak?|E’tibor bermaslik: bu aldovga o‘xshaydi|Kirib ma’lumot kiritish|Hammaga yuborish|Karta raqamini kiritish','You got a link saying “You won a prize”. What should you do?|Ignore it: it looks like a scam|Open it and enter your data|Forward it to everyone|Enter your card number'],
+ ['Можно ли использовать один пароль на всех сайтах?|Нет, пароли должны быть разными|Да, так удобнее|Да, если он длинный|Да, если его знают друзья','Barcha saytlarda bitta paroldan foydalanish mumkinmi?|Yo‘q, parollar har xil bo‘lishi kerak|Ha, qulayroq|Ha, agar u uzun bo‘lsa|Ha, agar do‘stlar bilsa','Can you use one password on all sites?|No, passwords should be different|Yes, it is more convenient|Yes, if it is long|Yes, if your friends know it']
+],
+F5:[
+ ['Сколько бит в одном байте?|8|4|16|10','Bir baytda nechta bit bor?|8|4|16|10','How many bits are in one byte?|8|4|16|10'],
+ ['Двоичное число 101 равно десятичному…|5|3|6|10','Ikkilik 101 soni o‘nlik sanoq tizimida…|5|3|6|10','The binary number 101 equals decimal…|5|3|6|10'],
+ ['Число 8 в двоичной системе — это…|1000|100|1010|111','O‘nlik 8 soni ikkilikda…|1000|100|1010|111','The number 8 in binary is…|1000|100|1010|111'],
+ ['Сколько байт в 1 килобайте (по двоичному счёту)?|1024|1000|100|512','1 kilobaytda nechta bayt bor (ikkilik hisobda)?|1024|1000|100|512','How many bytes are in 1 kilobyte (binary counting)?|1024|1000|100|512'],
+ ['Какие цифры использует двоичная система?|0 и 1|0–9|1 и 2|0–7','Ikkilik tizim qaysi raqamlardan foydalanadi?|0 va 1|0–9|1 va 2|0–7','Which digits does the binary system use?|0 and 1|0–9|1 and 2|0–7'],
+ ['1010 в двоичной системе равно…|10|8|12|5','Ikkilikdagi 1010 soni…|10|8|12|5','1010 in binary equals…|10|8|12|5'],
+ ['Что больше?|1 ГБ|1 МБ|1 КБ|1 байт','Qaysi biri katta?|1 GB|1 MB|1 KB|1 bayt','Which is bigger?|1 GB|1 MB|1 KB|1 byte'],
+ ['Сколько значений можно записать в 1 бите?|2|1|8|10','1 bitda nechta qiymat yozish mumkin?|2|1|8|10','How many values can be stored in 1 bit?|2|1|8|10']
+],
+V1:[
+ ['NVMe-накопитель работает по шине…|PCIe|VGA|PS/2|IDE','NVMe saqlagich qaysi shinada ishlaydi?|PCIe|VGA|PS/2|IDE','An NVMe drive works over the…|PCIe bus|VGA bus|PS/2 bus|IDE bus'],
+ ['Какой режим памяти удваивает ширину канала?|Dual Channel|Single Channel|ECC|Swap','Qaysi xotira rejimi kanal kengligini ikki baravar oshiradi?|Dual Channel|Single Channel|ECC|Swap','Which memory mode doubles the channel width?|Dual Channel|Single Channel|ECC|Swap'],
+ ['В ГГц измеряется…|Тактовая частота процессора|Объём памяти|Ёмкость диска|Яркость монитора','GGts da nima o‘lchanadi?|Protsessor takt chastotasi|Xotira hajmi|Disk sig‘imi|Monitor yorqinligi','GHz measures…|Processor clock speed|Memory size|Disk capacity|Monitor brightness'],
+ ['Зачем нужна термопаста?|Для передачи тепла от процессора к кулеру|Чтобы склеить процессор|Чтобы повысить частоту|Чтобы питать процессор','Termopasta nima uchun kerak?|Issiqlikni protsessordan kulerga uzatish uchun|Protsessorni yopishtirish uchun|Chastotani oshirish uchun|Protsessorni quvvatlash uchun','What is thermal paste for?|Transferring heat from the processor to the cooler|Gluing the processor|Raising the frequency|Powering the processor'],
+ ['Каким кабелем питается мощная видеокарта?|PCIe 8-pin или 12V-2x6|SATA данные|ATX 24-pin|Аудио 3,5 мм','Kuchli videokarta qaysi kabel bilan quvvatlanadi?|PCIe 8-pin yoki 12V-2x6|SATA ma’lumot|ATX 24-pin|Audio 3,5 mm','Which cable powers a powerful graphics card?|PCIe 8-pin or 12V-2x6|SATA data|ATX 24-pin|3.5 mm audio'],
+ ['Что хранит настройки BIOS без питания?|Батарейка CMOS|Оперативная память|Кулер|Видеокарта','Quvvatsiz BIOS sozlamalarini nima saqlaydi?|CMOS batareyasi|Operativ xotira|Kuler|Videokarta','What keeps BIOS settings without power?|The CMOS battery|RAM|The cooler|The graphics card']
+],
+V2:[
+ ['Какая файловая система стандартна для Windows?|NTFS|ext4|APFS|HFS+','Windows uchun standart fayl tizimi qaysi?|NTFS|ext4|APFS|HFS+','Which file system is standard for Windows?|NTFS|ext4|APFS|HFS+'],
+ ['Что такое драйвер?|Программа, позволяющая ОС работать с устройством|Вирус|Тип памяти|Браузер','Drayver nima?|OT ga qurilma bilan ishlash imkonini beruvchi dastur|Virus|Xotira turi|Brauzer','What is a driver?|Software that lets the OS work with a device|A virus|A memory type|A browser'],
+ ['Какая команда в окне «Выполнить» открывает командную строку?|cmd|notepad|calc|mspaint','«Bajarish» oynasida qaysi buyruq buyruq satrini ochadi?|cmd|notepad|calc|mspaint','Which command in the Run window opens the command line?|cmd|notepad|calc|mspaint'],
+ ['Что показывает команда ipconfig?|Сетевые настройки компьютера|Список файлов|Температуру CPU|Версию BIOS','ipconfig buyrug‘i nimani ko‘rsatadi?|Kompyuterning tarmoq sozlamalarini|Fayllar ro‘yxatini|CPU haroratini|BIOS versiyasini','What does the ipconfig command show?|The computer’s network settings|A list of files|CPU temperature|The BIOS version'],
+ ['Какая схема разделов нужна для загрузки UEFI?|GPT|MBR|FAT32|RAID','UEFI yuklash uchun qaysi bo‘lim sxemasi kerak?|GPT|MBR|FAT32|RAID','Which partition scheme is needed for UEFI boot?|GPT|MBR|FAT32|RAID'],
+ ['Что такое файл подкачки?|Часть диска, используемая как расширение ОЗУ|Видеопамять|Кэш процессора|Память флешки','Sahifalash fayli nima?|Operativ xotira o‘rnini bosuvchi disk qismi|Videoxotira|Protsessor keshi|Fleshka xotirasi','What is a page file?|Part of the disk used as an extension of RAM|Video memory|Processor cache|Flash drive memory']
+],
+V3:[
+ ['Какой протокол превращает доменное имя в IP-адрес?|DNS|DHCP|FTP|SMTP','Qaysi protokol domen nomini IP-manzilga aylantiradi?|DNS|DHCP|FTP|SMTP','Which protocol turns a domain name into an IP address?|DNS|DHCP|FTP|SMTP'],
+ ['Что делает DHCP?|Автоматически выдаёт IP-адреса|Шифрует трафик|Хранит сайты|Сжимает файлы','DHCP nima qiladi?|IP-manzillarni avtomatik beradi|Trafikni shifrlaydi|Saytlarni saqlaydi|Fayllarni siqadi','What does DHCP do?|Automatically assigns IP addresses|Encrypts traffic|Stores websites|Compresses files'],
+ ['Маске /24 соответствует…|255.255.255.0|255.255.0.0|255.0.0.0|255.255.255.128','/24 niqobiga qaysi biri mos keladi?|255.255.255.0|255.255.0.0|255.0.0.0|255.255.255.128','The /24 mask corresponds to…|255.255.255.0|255.255.0.0|255.0.0.0|255.255.255.128'],
+ ['Какой порт по умолчанию использует HTTPS?|443|80|21|25','HTTPS standart bo‘yicha qaysi portdan foydalanadi?|443|80|21|25','Which port does HTTPS use by default?|443|80|21|25'],
+ ['Какой кабель используется в проводной сети Ethernet?|Витая пара с RJ-45|Коаксиал HDMI|VGA|Аудио 3,5 мм','Simli Ethernet tarmog‘ida qaysi kabel ishlatiladi?|RJ-45 li o‘ralgan juftlik|HDMI koaksial|VGA|Audio 3,5 mm','Which cable is used in a wired Ethernet network?|Twisted pair with RJ-45|HDMI coax|VGA|3.5 mm audio'],
+ ['Что такое IP-адрес?|Уникальный адрес устройства в сети|Пароль Wi-Fi|Название сайта|Тип кабеля','IP-manzil nima?|Qurilmaning tarmoqdagi noyob manzili|Wi-Fi paroli|Sayt nomi|Kabel turi','What is an IP address?|A unique address of a device on a network|A Wi-Fi password|A website name|A cable type']
+],
+V4:[
+ ['Что такое двухфакторная аутентификация?|Подтверждение входа вторым способом|Два пароля подряд|Два антивируса|Два монитора','Ikki bosqichli autentifikatsiya nima?|Kirishni ikkinchi usul bilan tasdiqlash|Ketma-ket ikkita parol|Ikkita antivirus|Ikkita monitor','What is two-factor authentication?|Confirming login a second way|Two passwords in a row|Two antiviruses|Two monitors'],
+ ['Что делает шифрование?|Делает данные нечитаемыми без ключа|Ускоряет интернет|Удаляет вирусы|Увеличивает память','Shifrlash nima qiladi?|Ma’lumotni kalitsiz o‘qib bo‘lmaydigan qiladi|Internetni tezlashtiradi|Viruslarni o‘chiradi|Xotirani oshiradi','What does encryption do?|Makes data unreadable without a key|Speeds up the internet|Removes viruses|Increases memory'],
+ ['Что делает вирус-шифровальщик (ransomware)?|Блокирует файлы и требует выкуп|Ускоряет ПК|Защищает данные|Чистит реестр','Shifrlovchi virus (ransomware) nima qiladi?|Fayllarni bloklab to‘lov talab qiladi|Kompyuterni tezlashtiradi|Ma’lumotni himoyalaydi|Reyestrni tozalaydi','What does ransomware do?|Locks files and demands a ransom|Speeds up the PC|Protects data|Cleans the registry'],
+ ['Как называется атака с подменой сайта похожим адресом?|Фишинг|DDoS|Брандмауэр|Бэкап','Saytni o‘xshash manzil bilan almashtirish hujumi nima deyiladi?|Fishing|DDoS|Brandmauer|Zaxira nusxa','What is an attack that replaces a site with a look-alike address called?|Phishing|DDoS|Firewall|Backup'],
+ ['Что такое брандмауэр (firewall)?|Фильтр сетевого трафика|Ускоритель Wi-Fi|Хранилище паролей|Очистка диска','Brandmauer (firewall) nima?|Tarmoq trafigi filtri|Wi-Fi tezlatgichi|Parollar ombori|Diskni tozalash','What is a firewall?|A network traffic filter|A Wi-Fi booster|A password store|A disk cleaner'],
+ ['Зачем делать резервные копии (backup)?|Чтобы восстановить данные после сбоя или атаки|Чтобы ускорить ПК|Чтобы удалить вирусы|Чтобы увеличить диск','Zaxira nusxalar (backup) nima uchun kerak?|Nosozlik yoki hujumdan keyin ma’lumotni tiklash uchun|Kompyuterni tezlashtirish uchun|Viruslarni o‘chirish uchun|Diskni kattalashtirish uchun','Why make backups?|To restore data after a failure or attack|To speed up the PC|To remove viruses|To enlarge the disk']
+],
+V5:[
+ ['11110000 в двоичной системе равно…|240|15|120|255','Ikkilikdagi 11110000 soni…|240|15|120|255','11110000 in binary equals…|240|15|120|255'],
+ ['Шестнадцатеричное 0xFF равно…|255|15|256|128','O‘n oltilik 0xFF soni…|255|15|256|128','Hexadecimal 0xFF equals…|255|15|256|128'],
+ ['Число 13 в двоичной системе — это…|1101|1011|1110|1001','O‘nlik 13 soni ikkilikda…|1101|1011|1110|1001','The number 13 in binary is…|1101|1011|1110|1001'],
+ ['Сколько разных значений хранит 1 байт?|256|255|128|512','1 bayt nechta turli qiymatni saqlaydi?|256|255|128|512','How many different values does 1 byte hold?|256|255|128|512'],
+ ['Шестнадцатеричная цифра A — это в десятичной…|10|11|9|16','O‘n oltilik A raqami o‘nlikda…|10|11|9|16','The hexadecimal digit A in decimal is…|10|11|9|16'],
+ ['10000000 в двоичной системе равно…|128|64|256|100','Ikkilikdagi 10000000 soni…|128|64|256|100','10000000 in binary equals…|128|64|256|100']
+],
+V6:[
+ ['Какой тег создаёт ссылку?|<a>|<p>|<img>|<div>','Qaysi teg havola yaratadi?|<a>|<p>|<img>|<div>','Which tag creates a link?|<a>|<p>|<img>|<div>'],
+ ['Какое свойство CSS задаёт цвет текста?|color|background|font-size|margin','Qaysi CSS xossasi matn rangini belgilaydi?|color|background|font-size|margin','Which CSS property sets the text colour?|color|background|font-size|margin'],
+ ['Что делает display: flex?|Включает гибкую раскладку|Скрывает элемент|Добавляет рамку|Меняет шрифт','display: flex nima qiladi?|Moslashuvchan joylashuvni yoqadi|Elementni yashiradi|Ramka qo‘shadi|Shriftni o‘zgartiradi','What does display: flex do?|Enables flexible layout|Hides the element|Adds a border|Changes the font'],
+ ['Какой тег задаёт самый крупный заголовок?|<h1>|<h6>|<title>|<head>','Eng katta sarlavhani qaysi teg beradi?|<h1>|<h6>|<title>|<head>','Which tag makes the largest heading?|<h1>|<h6>|<title>|<head>'],
+ ['Что центрирует элементы по главной оси flexbox?|justify-content: center|align-items: end|flex-wrap: wrap|gap: 10px','Flexbox asosiy o‘qida elementlarni nima markazlaydi?|justify-content: center|align-items: end|flex-wrap: wrap|gap: 10px','What centres items along the flexbox main axis?|justify-content: center|align-items: end|flex-wrap: wrap|gap: 10px'],
+ ['Какое расширение у файла стилей?|.css|.html|.js|.png','Uslublar faylining kengaytmasi qanday?|.css|.html|.js|.png','What is the extension of a stylesheet?|.css|.html|.js|.png']
+],
+V7:[
+ ['Что такое переменная?|Именованная область памяти для данных|Тип монитора|Вид цикла|Ошибка','O‘zgaruvchi nima?|Ma’lumot uchun nomlangan xotira joyi|Monitor turi|Tsikl turi|Xato','What is a variable?|A named place in memory for data|A monitor type|A kind of loop|An error'],
+ ['Какой цикл повторяет код заданное число раз?|for|if|else|return','Qaysi tsikl kodni belgilangan marta takrorlaydi?|for|if|else|return','Which loop repeats code a set number of times?|for|if|else|return'],
+ ['Чему равно 2 + 2 * 2?|6|8|4|2','2 + 2 * 2 nimaga teng?|6|8|4|2','What is 2 + 2 * 2?|6|8|4|2'],
+ ['Что такое массив?|Упорядоченный набор элементов|Одно число|Тип ошибки|Вид сети','Massiv nima?|Elementlarning tartiblangan to‘plami|Bitta son|Xato turi|Tarmoq turi','What is an array?|An ordered collection of elements|A single number|A type of error|A kind of network'],
+ ['Что делает оператор if?|Выполняет код при истинном условии|Повторяет код|Выводит ошибку|Удаляет переменную','if operatori nima qiladi?|Shart rost bo‘lsa kodni bajaradi|Kodni takrorlaydi|Xato chiqaradi|O‘zgaruvchini o‘chiradi','What does the if statement do?|Runs code when the condition is true|Repeats code|Shows an error|Deletes a variable'],
+ ['Что такое баг?|Ошибка в программе|Вид антивируса|Тип процессора|Новая функция','Bag nima?|Dasturdagi xato|Antivirus turi|Protsessor turi|Yangi funksiya','What is a bug?|An error in a program|A type of antivirus|A processor type|A new feature']
+],
+V8:[
+ ['С какого символа начинается формула в Excel?|=|#|&|@','Excel da formula qaysi belgidan boshlanadi?|=|#|&|@','Which character starts a formula in Excel?|=|#|&|@'],
+ ['Какая функция суммирует диапазон?|SUM|COUNT|MAX|MIN','Qaysi funksiya diapazonni yig‘adi?|SUM|COUNT|MAX|MIN','Which function adds up a range?|SUM|COUNT|MAX|MIN'],
+ ['Что означает ссылка $A$1?|Абсолютная ссылка на ячейку|Относительная ссылка|Диапазон ячеек|Имя листа','$A$1 havolasi nimani anglatadi?|Katakchaga mutlaq havola|Nisbiy havola|Katakchalar diapazoni|Varaq nomi','What does the reference $A$1 mean?|An absolute cell reference|A relative reference|A range of cells|A sheet name'],
+ ['Какая комбинация сохраняет документ?|Ctrl+S|Ctrl+O|Ctrl+P|Ctrl+N','Qaysi kombinatsiya hujjatni saqlaydi?|Ctrl+S|Ctrl+O|Ctrl+P|Ctrl+N','Which shortcut saves a document?|Ctrl+S|Ctrl+O|Ctrl+P|Ctrl+N'],
+ ['Что делает F4 при редактировании формулы?|Переключает тип ссылки ($)|Сохраняет файл|Печатает лист|Закрывает окно','Formulani tahrirlashda F4 nima qiladi?|Havola turini ($) almashtiradi|Faylni saqlaydi|Varaqni chop etadi|Oynani yopadi','What does F4 do while editing a formula?|Toggles the reference type ($)|Saves the file|Prints the sheet|Closes the window'],
+ ['Какая комбинация выделяет всё?|Ctrl+A|Ctrl+Z|Ctrl+F|Ctrl+W','Qaysi kombinatsiya hammasini belgilaydi?|Ctrl+A|Ctrl+Z|Ctrl+F|Ctrl+W','Which shortcut selects everything?|Ctrl+A|Ctrl+Z|Ctrl+F|Ctrl+W']
+],
+V9:[
+ ['Во сколько раз бинарный поиск сокращает область поиска за шаг?|В 2 раза|В 10 раз|На 1 элемент|Не сокращает','Ikkilik qidiruv har qadamda qidiruv sohasini necha marta qisqartiradi?|2 marta|10 marta|1 elementga|Qisqartirmaydi','By what factor does binary search shrink the search area each step?|By half|By ten|By one element|It does not'],
+ ['Что такое алгоритм?|Последовательность чётких действий для решения задачи|Вид монитора|Язык разметки|Вирус','Algoritm nima?|Masalani yechish uchun aniq amallar ketma-ketligi|Monitor turi|Belgilash tili|Virus','What is an algorithm?|A sequence of clear steps to solve a task|A monitor type|A markup language|A virus'],
+ ['Результат логического И (AND) для 1 и 0 —|0|1|2|Ошибка','1 va 0 uchun mantiqiy VA (AND) natijasi —|0|1|2|Xato','The result of logical AND for 1 and 0 is —|0|1|2|An error'],
+ ['Результат логического ИЛИ (OR) для 1 и 0 —|1|0|2|Ошибка','1 va 0 uchun mantiqiy YOKI (OR) natijasi —|1|0|2|Xato','The result of logical OR for 1 and 0 is —|1|0|2|An error'],
+ ['Какая сортировка сравнивает соседние элементы и меняет их местами?|Пузырьковая|Бинарная|Хеш|Рекурсивная','Qaysi saralash qo‘shni elementlarni solishtirib, o‘rnini almashtiradi?|Pufakchali|Ikkilik|Xesh|Rekursiv','Which sort compares neighbouring items and swaps them?|Bubble sort|Binary sort|Hash sort|Recursive sort'],
+ ['Что такое рекурсия?|Функция вызывает сама себя|Цикл for|Тип данных|Ошибка памяти','Rekursiya nima?|Funksiyaning o‘zini o‘zi chaqirishi|for tsikli|Ma’lumot turi|Xotira xatosi','What is recursion?|A function calling itself|A for loop|A data type|A memory error']
+]
+};
+const FREE_CATS=['F1','F2','F3','F4','F5'],VIP_CATS=['V1','V2','V3','V4','V5','V6','V7','V8','V9'];
+const VIP_POOL=VIP_CATS.reduce((a,c)=>a.concat(QB[c].map((_,i)=>c+':'+i)),[]);
+/* разбор вопроса на текущем языке */
+function getQ(key){const [c,i]=key.split(':');const arr=QB[c][+i],li=lang==='ru'?0:lang==='uz'?1:2;const p=arr[li].split('|');return {stem:p[0],opts:p.slice(1)}}
+
+/* ================= ДАННЫЕ ================= */
+const EDITION='vip',VIPED=EDITION==='vip';
+const $=s=>document.querySelector(s);
+const A=$('#arena');
+let rng=Math.random;
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const rnd=(a,b)=>a+rng()*(b-a),ri=(a,b)=>Math.floor(rnd(a,b+1)),pick=a=>a[Math.floor(rng()*a.length)];
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const rep=(n,f)=>Array.from({length:n},(_,i)=>f(i));
+const el=h=>{const d=document.createElement('div');d.innerHTML=h.trim();return d.firstChild};
+const starsFor=e=>e<=1?3:e<=4?2:1;
+const QN=8,SEC=VIPED?10:13,FAST=!!QP.get('fast');
+const FDIFF=[.12,.3,.45,.6,.8],VDIFF=[.35,.45,.55,.65,.72,.8,.86,.92,.97,1];
+const LEVELS=rep(VIPED?10:5,()=>({n:QN,lim:300}));
+const levelTitle=i=>t('lvt_'+EDITION+(i+1));
+const levelPartCount=i=>QN;
+function genMatch(i){
+  let keys;
+  if(!VIPED)keys=shuffle(QB[FREE_CATS[i]].map((_,k)=>FREE_CATS[i]+':'+k));
+  else if(i<9){const own=shuffle(QB[VIP_CATS[i]].map((_,k)=>VIP_CATS[i]+':'+k));const others=shuffle(VIP_POOL.filter(k=>!own.includes(k))).slice(0,2);keys=shuffle(own.concat(others))}
+  else keys=shuffle(VIP_POOL).slice(0,QN);
+  const d=(VIPED?VDIFF:FDIFF)[i];
+  return keys.slice(0,QN).map(key=>({t:'round',key,perm:shuffle([0,1,2,3]),d}));
+}
+let _mode=LS.get('mrkhan_duel_mode','bot');
+
+/* ================= СОСТОЯНИЕ ================= */
+const S={lvl:0,round:0,errors:0,total:0,busy:true,done:false,running:false,tasks:[],mfn:null,lastRec:null,timed:LS.get('mrkhan_timed',false),touchR:false,ctrlOn:false};
+let prog=LS.get(GAME+'_prog',{unlocked:0,stars:[]});
+let cur=null,curTask=null,finalTime=0;
+const live=()=>S.running&&!S.busy&&!S.done;
+const isLocked=i=>VIPED&&i>prog.unlocked;
+const asz=()=>{const r=A.getBoundingClientRect();return {w:r.width,h:r.height}};
+const rel=e=>{const r=A.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}};
+const btnOf=e=>e.pointerType==='mouse'?(e.button===2?'R':e.button===0?'L':'M'):(S.touchR?'R':'L');
+try{if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('coarse')}catch(e){}
+if(VIPED)document.body.classList.add('vip');
+
+/* ================= ЗВУК ================= */
+let ac=null,muted=LS.get('mrkhan_quiz_mute',false);
+function tone(f,d,type,v,delay,slide){
+  if(muted)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+    const tt=ac.currentTime+(delay||0),o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,tt);if(slide)o.frequency.exponentialRampToValueAtTime(slide,tt+d);
+    g.gain.setValueAtTime(v||.07,tt);g.gain.exponentialRampToValueAtTime(.0001,tt+d);o.connect(g).connect(ac.destination);o.start(tt);o.stop(tt+d+.02)}catch(e){}}
+const snd={hit(){tone(720,.07,'triangle',.09)},ok(){[523,659,784,1047].forEach((f,i)=>tone(f,.16,'triangle',.08,i*.08))},err(){tone(170,.2,'sawtooth',.06,0,90)},pick(){tone(520,.05,'sine',.04)}};
+const renderMute=()=>{$('#mute').textContent=muted?'🔇':'🔊'};
+
+/* ================= ХОД ИГРЫ ================= */
+let toastT;
+function toast(msg,kind){const x=$('#toast');x.textContent=msg;x.className=`${kind} show`;clearTimeout(toastT);toastT=setTimeout(()=>x.classList.remove('show'),2300)}
+function flash(c){A.classList.remove('flash-ok','flash-err');void A.offsetWidth;A.classList.add(c)}
+function err(msg){S.errors++;toast(msg,'err');snd.err();flash('flash-err');$('#errs').textContent=t('errs',S.errors)}
+function ok(){S.round++;flash('flash-ok');renderHead();renderSide();setTimeout(()=>{if(S.running&&!S.done)nextTask()},260)}
+function stopTask(){if(cur&&cur.stop)cur.stop();cur=null;A.innerHTML=''}
+function nextTask(){
+  stopTask();
+  if(S.round>=S.tasks.length)return finishLevel();
+  curTask=S.tasks[S.round];cur=CH[curTask.t](curTask);renderSide();applyArenaLabels();
+}
+function startLevel(i){
+  stopTask();S.lvl=i;S.round=0;S.errors=0;S.done=false;S.running=false;S.busy=true;S.tasks=LEVELS[i].gen();S.lastRec=null;
+  clock.run=false;clock.acc=0;if(i===0)S.total=0;hideModal();renderAll();showIntro();
+}
+function showIntro(){
+  openModal(()=>({html:`<h2>${t('level',S.lvl+1)}: ${levelTitle(S.lvl)}</h2><p>${t('introSub',LEVELS[S.lvl].n)}${S.timed?' · ⏳ '+t('limitN',fmt(limitFor(S.lvl))):''}</p><ul>${LEVELS[S.lvl].how.map(h=>`<li>${t(h)}</li>`).join('')}</ul><div class="btns"><button class="btn" id="m-lb">🏆 ${t('lb')}</button><button class="btn pri" id="go">${t('start')}</button></div>`,
+    bind(){$('#go').onclick=begin;$('#m-lb').onclick=()=>showLb(S.lvl)}}));
+}
+function begin(){hideModal();S.busy=false;S.running=true;clock.start();nextTask()}
+function finishLevel(){
+  stopTask();S.done=true;S.running=false;clock.stop();finalTime=clock.sec;
+  const st=starsFor(S.errors);prog.stars[S.lvl]=Math.max(prog.stars[S.lvl]||0,st);prog.unlocked=Math.max(prog.unlocked,S.lvl+1);LS.set(GAME+'_prog',prog);
+  S.total+=S.errors;const rec=recordResult(S.lvl,S.errors,finalTime,st);snd.ok();post('level',{score:rec.sc});renderHead();
+  const last=S.lvl===LEVELS.length-1;
+  openModal(()=>({html:`<h2>${t('lvDone',S.lvl+1)}</h2><p>${levelTitle(S.lvl)}</p>${starsHtml(st)}<div class="sc">${t('scoreN',rec.sc)}</div><p>${t('errorsN',S.errors)} · ${t('timeN',fmt(finalTime))}${S.timed?' · ⏳':''}</p>${last?`<p>${t('allDone')}</p>`:''}${nameField(rec.id)}<div class="btns"><button class="btn" id="m-lb">🏆 ${t('lb')}</button><button class="btn" id="m-again">${t('again')}</button>${last?'':`<button class="btn pri" id="m-next">${t('next')}</button>`}</div>`,
+    bind(){bindName();$('#m-again').onclick=()=>startLevel(S.lvl);$('#m-lb').onclick=()=>showLb(S.lvl);const n=$('#m-next');if(n)n.onclick=()=>startLevel(S.lvl+1)}}));
+}
+const starsHtml=n=>`<div class="stars">${'★'.repeat(n)}<i>${'★'.repeat(3-n)}</i></div>`;
+function showModal(html,cls){$('#card').className='card '+(cls||'');$('#card').innerHTML=html;$('#modal').classList.add('show')}
+function hideModal(){S.mfn=null;$('#modal').classList.remove('show')}
+function result(extra){return Object.assign({game:GAME,vip:VIPED,level:S.lvl+1,title:levelTitle(S.lvl),installed:Math.min(S.round,LEVELS[S.lvl].n),total:LEVELS[S.lvl].n,errors:S.errors,completed:S.done,stars:S.done?starsFor(S.errors):0,timed:!!S.timed,time:Math.round(finalTime||0)},extra||{})}
+function post(type,extra){
+  const d=Object.assign({source:'mrkhanedu-game',type,player:playerName(),lang},result(),extra||{});
+  try{window.dispatchEvent(new CustomEvent('mrkhanedu:game',{detail:d}))}catch(e){}
+  try{if(window.parent&&window.parent!==window)window.parent.postMessage(d,'*')}catch(e){}
+}
+
+/* ================= РЕНДЕР ================= */
+function renderHead(){
+  $('#levels').innerHTML=LEVELS.map((l,i)=>{const st=prog.stars[i]||0,lock=isLocked(i);return `<button class="lv${i===S.lvl?' on':''}${st?' done':''}${lock?' lock':''}" data-i="${i}" title="${lock?t('lockedLvl'):levelTitle(i)}">${lock?'🔒':i+1}${st?`<small>${'★'.repeat(st)}</small>`:''}</button>`}).join('');
+  $('#cnt').textContent=t('cnt',Math.min(S.round,LEVELS[S.lvl].n),LEVELS[S.lvl].n);
+  $('#errs').textContent=t('errs',S.errors);
+}
+function renderSide(){
+  $('#lvlName').textContent=`${t('level',S.lvl+1)} · ${levelTitle(S.lvl)}`;
+  $('#taskText').textContent=(cur&&cur.text)?cur.text():(S.done?t('lvDone',S.lvl+1):'');
+  $('#hint').textContent=curTask&&S.running&&!S.done?t(({click:'h_click',dbl:'h_dbl',btn:'h_btn',combo:'h_combo',drag:'h_drag',lasso:'h_lasso',ctrl:'h_ctrl',wheel:'h_wheel',menu:'h_menu',window:'h_window'})[curTask.t]):'';
+  $('#bar').style.width=(100*Math.min(S.round,LEVELS[S.lvl].n)/LEVELS[S.lvl].n)+'%';
+  
+}
+function applyArenaLabels(){A.querySelectorAll('[data-k]').forEach(e=>{const a=e.dataset.a?JSON.parse(e.dataset.a):[];e.textContent=t(e.dataset.k,...a)})}
+function renderAll(){applyStatic();renderHead();renderSide();applyArenaLabels();tickClock()}
+
+/* ================= ЗАДАНИЯ ================= */
+const CH={};
+A.addEventListener('contextmenu',e=>e.preventDefault());
+A.addEventListener('pointerdown',e=>{if(!live()||!cur||!cur.onBg)return;if(e.target===A||e.target.classList.contains('bgok'))cur.onBg(e)});
+
+
+/* ================= ДУЭЛЬ ================= */
+CH.round=task=>{
+  const duel=S.mode==='duel',N=S.tasks.length;let rem=SEC,answered=[null,null],times=[0,0],resolved=false,x2=false,hidden=[];
+  const p=task.d;let botT=0,botIdx=0;
+  if(!duel){const pc=VIPED?.55+.4*p:.4+.5*p;botT=FAST?.25:Math.max(1.4,Math.min(SEC-.5,SEC*(0.78-0.5*p)*rnd(.7,1.25)));botIdx=rng()<pc?task.perm.indexOf(0):pick(task.perm.map((_,i)=>i).filter(i=>task.perm[i]!==0))}
+  const wrap=el(`<div class="qd"><div class="timebar"><i></i></div><div class="qs"></div><div class="qo"></div>${duel?`<div class="pads"><div class="pad"><span data-k="p1"></span>${['A','S','D','F'].map((k,i)=>`<button data-p="0" data-i="${i}">${k}</button>`).join('')}</div><div class="pad p2">${[ 'J','K','L',';'].map((k,i)=>`<button data-p="1" data-i="${i}">${k}</button>`).join('')}<span data-k="p2"></span></div></div>`:VIPED?`<div class="pus"><button id="pu1" data-k="pu_5050"></button><button id="pu2" data-k="pu_x2"></button></div>`:''}<div class="qinfo"></div></div>`);
+  A.appendChild(wrap);const bar=wrap.querySelector('.timebar i'),qs=wrap.querySelector('.qs'),qo=wrap.querySelector('.qo'),info=wrap.querySelector('.qinfo');
+  function render(){const q=getQ(task.key);qs.textContent=q.stem;qo.innerHTML=task.perm.map((o,i)=>`<button class="qb${hidden.includes(i)?' off':''}" data-i="${i}"><i>${'ABCD'[i]}</i><span>${esc(q.opts[o])}</span><span class="tags"></span></button>`).join('');
+    qo.querySelectorAll('.qb').forEach(b=>b.addEventListener('click',()=>answer(0,+b.dataset.i)));
+    if(resolved)reveal(true)}
+  function answer(pi,i){if(!live()||resolved||answered[pi]!==null||hidden.includes(i))return;
+    answered[pi]=i;times[pi]=rem;snd.pick();
+    const b=qo.querySelectorAll('.qb')[i];if(pi===0&&!duel)b.style.borderColor='var(--accent)';
+    if(duel){b.style.borderColor=pi?'#6366f1':'var(--accent)';wrap.querySelectorAll(`.pad button[data-p="${pi}"]`).forEach(x=>x.disabled=true)}
+    if(!duel&&pi===0)qo.querySelectorAll('.qb').forEach(x=>x.disabled=true);
+    if(answered[0]!==null&&answered[1]!==null)resolve()}
+  function resolve(){if(resolved)return;resolved=true;clearInterval(iv);
+    const pts=[0,0],gain=[];
+    for(let pi=0;pi<2;pi++){const a=answered[pi];const okk=a!==null&&task.perm[a]===0;
+      if(okk){pts[pi]=50+Math.round(50*times[pi]/SEC);S.cor[pi]++;if(pi===0){S.streak++;if(VIPED&&!duel&&S.streak>=3){pts[0]+=20;toast(t('streakN',S.streak),'ok')}if(x2)pts[0]*=2}}
+      else{if(pi===0){S.streak=0;S.errors++}if(VIPED&&!duel&&pi===0)pts[0]=a!==null?-10:0}
+      S.pts[pi]=Math.max(0,S.pts[pi]+pts[pi]);gain[pi]=pts[pi]}
+    S.gain=gain;reveal(false);renderSide();snd[task.perm[answered[0]??-1]===0?'hit':'err']();
+    setTimeout(()=>{if(S.running&&!S.done)ok()},FAST?350:1700)}
+  function reveal(){const correct=task.perm.indexOf(0);qo.querySelectorAll('.qb').forEach((b,i)=>{b.disabled=true;if(i===correct)b.classList.add('ok');else if(answered[0]===i||answered[1]===i)b.classList.add('bad');
+      const tg=b.querySelector('.tags');tg.innerHTML=(answered[0]===i?`<b>${t(duel?'p1':'you')}</b>`:'')+(answered[1]===i?`<b class="b2">${t(duel?'p2':'botN')}</b>`:'')});
+    const g=S.gain||[0,0];info.textContent=`${t(duel?'p1':'you')}: ${g[0]>=0?'+':''}${g[0]}  ·  ${t(duel?'p2':'botN')}: ${g[1]>=0?'+':''}${g[1]}`}
+  let iv=setInterval(()=>{if(!live()||resolved)return;rem-=.05;bar.style.transform=`scaleX(${Math.max(0,rem/SEC)})`;
+    if(!duel&&answered[1]===null&&SEC-rem>=botT){answered[1]=botIdx;times[1]=SEC-botT;info.textContent='🤖 …';if(answered[0]!==null)resolve()}
+    if(rem<=0)resolve()},50);
+  const kd=e=>{if(!live()||resolved||e.repeat)return;const k=e.key.toLowerCase();
+    if(duel){const i1=['a','s','d','f'].indexOf(k),i2=['j','k','l',';'].indexOf(k);if(i1>=0)answer(0,i1);else if(i2>=0)answer(1,i2)}
+    else{const i=['1','2','3','4'].indexOf(k);if(i>=0)answer(0,i)}};
+  window.addEventListener('keydown',kd);
+  wrap.querySelectorAll('.pad button').forEach(b=>b.addEventListener('click',()=>answer(+b.dataset.p,+b.dataset.i)));
+  if(VIPED&&!duel){
+    const p1=wrap.querySelector('#pu1'),p2=wrap.querySelector('#pu2');p1.disabled=!S.pu.f;p2.disabled=!S.pu.x;
+    p1.onclick=()=>{if(!live()||resolved||answered[0]!==null||!S.pu.f)return;S.pu.f=0;p1.disabled=true;const c=task.perm.indexOf(0);hidden=shuffle([0,1,2,3].filter(i=>i!==c)).slice(0,2);qo.querySelectorAll('.qb').forEach((b,i)=>{if(hidden.includes(i)){b.classList.add('off');b.disabled=true}});snd.pick()};
+    p2.onclick=()=>{if(!live()||resolved||!S.pu.x)return;S.pu.x=0;x2=true;p2.disabled=true;p2.textContent='×2 ✓';snd.pick()};
+  }
+  render();
+  return {stop(){clearInterval(iv);window.removeEventListener('keydown',kd);wrap.remove()},text:()=>t('t_round',Math.min(S.round+1,N),N),relang:render};
+};
+/* ===== переопределения общего каркаса ===== */
+function startLevel(i,seed){
+  stopTask();S.lvl=i;S.round=0;S.errors=0;S.done=false;S.running=false;S.busy=true;S.timed=false;S.mode=S.mode||_mode;
+  S.seed=seed||Math.floor(Math.random()*900000)+100000;rng=mulberry(S.seed);S.tasks=genMatch(i);S.pts=[0,0];S.cor=[0,0];S.streak=0;S.pu={f:1,x:1};S.lastRec=null;S.gain=[0,0];
+  clock.run=false;clock.acc=0;hideModal();renderAll();showIntro();
+}
+function renderAll(){applyStatic();renderHead();renderSide();applyArenaLabels();tickClock();if(cur&&cur.relang)cur.relang()}
+function renderSide(){
+  const N=LEVELS[S.lvl].n,duel=S.mode==='duel';
+  $('#lvlName').textContent=`${t('level',S.lvl+1)} · ${levelTitle(S.lvl)}`;
+  $('#taskText').textContent=cur&&cur.text?cur.text():(S.done?t('t_round',N,N):t('t_round',1,N));
+  $('#hint').innerHTML=`<div class="sbd"><div><span>${t(duel?'p1':'you')}</span><b>${S.pts[0]}</b></div><div><span>${t(duel?'p2':'botN')}</span><b>${S.pts[1]}</b></div></div><p style="margin:10px 0 0">${t(duel?'h_duel':'h_bot')}${VIPED&&!duel?' '+t('h_vip'):''}</p>`;
+  $('#bar').style.width=(100*Math.min(S.round,N)/N)+'%';
+}
+function showIntro(){
+  openModal(()=>({html:`<h2>${t('level',S.lvl+1)}: ${levelTitle(S.lvl)}</h2><p>${t('introSub',LEVELS[S.lvl].n)} · ${SEC} s</p><div class="modes"><button data-m="bot" class="${S.mode==='bot'?'on':''}">${t('m_bot')}</button><button data-m="duel" class="${S.mode==='duel'?'on':''}">${t('m_duel')}</button></div><ul><li>${t(S.mode==='duel'?'h_duel':'h_bot')}</li>${VIPED&&S.mode==='bot'?`<li>${t('h_vip')}</li>`:''}${S.beat?`<li><b>${t('challengeN',S.beat)}</b></li>`:''}</ul><div class="btns"><button class="btn" id="m-lb">🏆 ${t('lb')}</button><button class="btn pri" id="go">${t('start')}</button></div>`,
+    bind(){document.querySelectorAll('#card .modes button').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;_mode=S.mode;LS.set('mrkhan_duel_mode',_mode);S.pts=[0,0];renderSide();openModal(S.mfn)});$('#go').onclick=begin;$('#m-lb').onclick=()=>showLb(S.lvl)}}));
+}
+const N0=()=>LEVELS[S.lvl].n;
+function recordResult(lvl,er,tm,stars,pts){
+  const e={id:Date.now()+'-'+Math.floor(Math.random()*1e4),n:playerName(),lv:lvl,sc:pts,er,tm:Math.round(tm),timed:false,st:stars,d:Date.now()};
+  const a=lbAll();a.push(e);a.sort((x,y)=>y.sc-x.sc);LS.set(GAME+'_lb',a.slice(0,300));
+  if(LEADERBOARD_URL){try{fetch(LEADERBOARD_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({game:GAME,level:lvl+1},e))}).catch(()=>{})}catch(x){}}
+  S.lastRec=e.id;return e;
+}
+function finishLevel(){
+  stopTask();S.done=true;S.running=false;clock.stop();finalTime=clock.sec;
+  const duel=S.mode==='duel',N=LEVELS[S.lvl].n,p1=S.pts[0],p2=S.pts[1],win=p1>p2,draw=p1===p2;
+  let st=0;if(!duel){const acc=S.cor[0]/N;st=win?(acc>=.9?3:acc>=.7?2:1):draw?1:0}
+  const pass=duel||win||draw;
+  if(pass&&!duel){prog.stars[S.lvl]=Math.max(prog.stars[S.lvl]||0,st);prog.unlocked=Math.max(prog.unlocked,S.lvl+1);LS.set(GAME+'_prog',prog)}
+  const rec=duel?null:recordResult(S.lvl,S.errors,finalTime,st,p1);if(win||draw)snd.ok();else snd.err();
+  post('level',{score:p1,opponent:p2,mode:S.mode,seed:S.seed,win});renderHead();
+  const last=S.lvl===LEVELS.length-1;
+  const title=duel?(win?'res_p1win':draw?'res_draw':'res_p2win'):(win?'res_win':draw?'res_draw':'res_lose');
+  openModal(()=>({html:`<h2>${t(title)}</h2><p>${t('level',S.lvl+1)}: ${levelTitle(S.lvl)}</p>${!duel?starsHtml(st):''}<div class="sc">${t('res_score',p1,p2)}</div><p>${t('res_acc',S.cor[0],N)}${duel?' / '+S.cor[1]:''} · ${t('timeN',fmt(finalTime))}</p>${!duel&&!pass?`<p>${t('retryLose')}</p>`:''}${!duel?nameField(rec.id):''}<div class="btns"><button class="btn" id="m-lb">🏆 ${t('lb')}</button>${VIPED?`<button class="btn" id="m-share">${t('share')}</button>`:''}<button class="btn" id="m-again">${t('again')}</button>${pass&&!last?`<button class="btn pri" id="m-next">${t('next')}</button>`:''}</div>`,
+    bind(){if(!duel)bindName();$('#m-again').onclick=()=>startLevel(S.lvl);$('#m-lb').onclick=()=>showLb(S.lvl);const n=$('#m-next');if(n)n.onclick=()=>startLevel(S.lvl+1);
+      const sh=$('#m-share');if(sh)sh.onclick=()=>{const u=location.origin==='null'||location.protocol==='file:'?location.href.split('?')[0]:location.origin+location.pathname;const link=`${u}?seed=${S.seed}&lvl=${S.lvl+1}&beat=${p1}&lang=${lang}`;
+        try{navigator.clipboard.writeText(link).then(()=>toast(t('copied'),'ok'),()=>prompt('',link))}catch(e){prompt('',link)}}}}));
+}
+function result(extra){return Object.assign({game:GAME,vip:VIPED,level:S.lvl+1,title:levelTitle(S.lvl),installed:Math.min(S.round,LEVELS[S.lvl].n),total:LEVELS[S.lvl].n,errors:S.errors,completed:S.done,stars:S.done&&S.mode==='bot'?(S.pts[0]>S.pts[1]?(S.cor[0]/LEVELS[S.lvl].n>=.9?3:S.cor[0]/LEVELS[S.lvl].n>=.7?2:1):S.pts[0]===S.pts[1]?1:0):0,timed:false,time:Math.round(finalTime||0),score:S.pts[0],mode:S.mode},extra||{})}
+function initGame(){
+  const sd=parseInt(QP.get('seed')||'',10),lv=parseInt(QP.get('lvl')||'',10),bt=parseInt(QP.get('beat')||'',10);
+  if(sd&&lv>=1&&lv<=LEVELS.length){S.beat=bt||0;S.mode='bot';startLevel(lv-1,sd)}else startLevel(0);
+}
+
+/* ================= СОБЫТИЯ ================= */
+$('#levels').addEventListener('click',e=>{const b=e.target.closest('.lv');if(!b)return;const i=+b.dataset.i;if(isLocked(i)){toast(t('lockedLvl'),'err');return}startLevel(i)});
+$('#reset').onclick=()=>startLevel(S.lvl);
+$('#send').onclick=()=>{post('submit');const r=result();openModal(()=>({html:`<h2>${t('sent')}</h2><p>${t('lvlLine',r.level,r.installed,r.total)}</p><p>${t('errorsN',r.errors)}</p>${r.completed?starsHtml(r.stars):`<p>${t('notDone')}</p>`}<div class="btns"><button class="btn pri" id="m-ok">${t('cont')}</button></div>`,bind(){$('#m-ok').onclick=()=>{hideModal()}}}))};
+$('#fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
+$('#mute').onclick=()=>{muted=!muted;LS.set('mrkhan_quiz_mute',muted);renderMute();snd.pick()};
+renderMute();
+window.QuizGame={state:S,levels:LEVELS,startLevel,begin,cur:()=>cur,task:()=>curTask,result,prog};
+initGame();
+
+</script>
+</body>
+</html>

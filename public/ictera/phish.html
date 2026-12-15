@@ -1,0 +1,674 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phishing Hunter VIP — MrKhanEdu</title>
+<style>
+:root{--bg:#f1f5f9;--panel:#fff;--panel2:#f4f6f8;--line:#e2e8f0;--text:#0f172a;--muted:#64748b;--red:#e5484d;--green:#0f9d63;--gold:#d99a00;--accent:#2563eb;--arena1:#dbeafe;--arena2:#e0f2fe;--grid:rgba(37,99,235,.09);--cardbg:#fff}
+body.vip{--bg:#07080d;--panel:#0f111a;--panel2:#141722;--line:#272b3a;--text:#e9ecf6;--muted:#8b93a8;--red:#ff2d4d;--gold:#ffc552;--accent:#ff2d4d;--arena1:#0b0d14;--arena2:#151a2a;--grid:rgba(255,255,255,.055);--cardbg:#141722}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:Inter,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+body.vip{background:radial-gradient(900px 500px at 12% -10%,rgba(255,45,77,.16),transparent 60%),radial-gradient(800px 500px at 100% 110%,rgba(80,110,255,.14),transparent 60%),var(--bg)}
+button{font:inherit;cursor:pointer;color:inherit}
+#app{height:100%;display:flex;flex-direction:column;min-height:560px}
+header{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap;background:var(--panel)}
+body.vip header{background:rgba(10,11,18,.75);backdrop-filter:blur(6px)}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800}
+.logo i{width:32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-style:normal}
+.logo small{display:block;font-weight:500;color:var(--muted);font-size:11px;line-height:1}
+.vip-b{font-weight:800;letter-spacing:.12em;font-size:12px;padding:5px 10px;border-radius:7px;color:#2a1b00;background:linear-gradient(135deg,#ffe29a,#ffb347 55%,#ff9a3c);box-shadow:0 0 14px rgba(255,170,60,.5)}
+.levels{display:flex;gap:5px;flex-wrap:wrap}
+.lv{position:relative;border:1px solid var(--line);background:var(--panel);border-radius:8px;min-width:34px;height:30px;padding:0 9px;font-size:13px;font-weight:700;color:var(--muted)}
+.lv.on{color:#fff;background:var(--accent);border-color:var(--accent)}
+.lv.done{color:var(--gold)}.lv.on.done{color:#fff}
+.lv.lock{opacity:.4;cursor:not-allowed}
+.lv small{display:block;position:absolute;left:0;right:0;bottom:-1px;font-size:7px;line-height:7px;letter-spacing:1px;color:var(--gold);text-align:center}
+.sp{flex:1}
+.pill{border-radius:999px;padding:5px 11px;font-size:13px;background:var(--panel2);border:1px solid var(--line);white-space:nowrap}
+.pill.err{color:var(--red)}
+.ib{width:34px;height:34px;border-radius:50%;border:0;background:transparent;display:grid;place-items:center;color:var(--text)}
+.ib:hover{background:var(--panel2)}
+.send{border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:7px 14px;font-weight:600}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(300px,1fr) 300px;gap:14px;padding:14px 16px 16px}
+#arenaWrap{position:relative;min-height:0;display:flex}
+#arena{position:relative;flex:1;border-radius:16px;overflow:hidden;border:1px solid var(--line);touch-action:none;user-select:none;-webkit-user-select:none;min-height:360px;
+  background:linear-gradient(135deg,var(--arena1),var(--arena2));}
+#arena::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:40px 40px}
+#arena.flash-ok{animation:fok .25s}
+#arena.flash-err{animation:ferr .3s}
+@keyframes fok{50%{box-shadow:inset 0 0 0 4px rgba(16,185,129,.55)}}
+@keyframes ferr{25%{transform:translateX(-5px)}50%{transform:translateX(5px);box-shadow:inset 0 0 0 4px rgba(239,68,68,.6)}75%{transform:translateX(-3px)}}
+#side{display:flex;flex-direction:column;gap:12px;min-height:0}
+.box{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--panel);line-height:1.5}
+#lvlName{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+#taskText{font-size:17px;font-weight:700;min-height:52px}
+.bar{height:10px;border-radius:6px;background:var(--panel2);border:1px solid var(--line);overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),#34d399);transition:width .25s}
+.hintbox{font-size:13px;color:var(--muted)}
+.hintbox b{color:var(--text)}
+#touchbar{display:none;gap:6px;margin-top:10px;flex-wrap:wrap}
+.coarse #touchbar{display:flex}
+.chip{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:6px 12px;font-weight:600;font-size:13px}
+.chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+#toast{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);padding:9px 14px;border-radius:10px;font-size:13px;font-weight:600;max-width:92%;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s;z-index:6;background:var(--panel);border:1px solid var(--line)}
+#toast.show{opacity:1}#toast.err{color:var(--red);border-color:var(--red)}#toast.ok{color:var(--green);border-color:var(--green)}
+#modal{position:absolute;inset:0;background:rgba(15,23,42,.6);display:none;place-items:center;z-index:30;padding:16px;backdrop-filter:blur(3px);border-radius:16px}
+#modal.show{display:grid}
+.card{background:var(--cardbg);color:var(--text);border:1px solid var(--line);border-radius:18px;padding:24px 26px;max-width:460px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35);max-height:100%;overflow:auto}
+.card h2{margin:0 0 4px;font-size:21px}.card p{margin:4px 0;color:var(--muted)}
+.card ul{text-align:left;margin:10px 0 0;padding-left:20px;color:var(--text);font-size:13px;line-height:1.55}
+.stars{font-size:36px;letter-spacing:6px;color:#f5b301;margin:8px 0}.stars i{font-style:normal;color:#9aa3b2;opacity:.4}
+.btns{display:flex;gap:8px;margin-top:16px;justify-content:center;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:9px 16px;font-weight:600}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+/* игровые объекты */
+.tgt{position:absolute;border-radius:50%;cursor:pointer;touch-action:none;animation:pop .18s ease-out}
+.tgt svg{width:100%;height:100%;display:block;pointer-events:none}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+.tgt.hit{transform:scale(1.3);opacity:0;transition:.15s}
+.ico{position:absolute;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;text-align:center;border-radius:8px;padding:3px;cursor:default;color:var(--text)}
+.ico svg{pointer-events:none;display:block}
+.ico span{pointer-events:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 3px;border-radius:3px}
+.ico.sel{background:rgba(37,99,235,.22);outline:1px solid rgba(37,99,235,.7)}
+body.vip .ico.sel{background:rgba(255,45,77,.22);outline:1px solid rgba(255,45,77,.8)}
+.ico.armed{background:rgba(37,99,235,.2);outline:1px dotted var(--accent)}
+.ico.drag{cursor:grabbing;z-index:20;filter:drop-shadow(0 8px 10px rgba(0,0,0,.3))}
+.ico.back{transition:left .25s,top .25s}
+.ico.gone{transition:.25s;opacity:0;transform:scale(.5)}
+.fold{position:absolute;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 6px;border:2px dashed var(--line);border-radius:12px;background:rgba(255,255,255,.35);font-weight:700;font-size:12px;text-align:center}
+body.vip .fold{background:rgba(255,255,255,.04)}
+.fold small{font-weight:500;color:var(--muted);font-size:10px}
+.fold.ok{border-color:#10b981;background:rgba(16,185,129,.2)}.fold.bad{border-color:#ef4444;background:rgba(239,68,68,.2)}
+.rubber{position:absolute;border:1.5px solid var(--accent);background:rgba(37,99,235,.15);pointer-events:none;z-index:15}
+body.vip .rubber{background:rgba(255,45,77,.15)}
+.chips{position:absolute;left:0;right:0;display:flex;gap:8px;justify-content:center;pointer-events:none}
+.chips b{min-width:60px;padding:6px 12px;border-radius:999px;border:2px solid var(--line);background:var(--panel);text-align:center;font-size:13px}
+.chips b.on{border-color:var(--green);color:var(--green)}
+.list{position:absolute;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:auto;touch-action:pan-y;overscroll-behavior:contain}
+.row{padding:8px 12px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center;cursor:pointer;font-size:13px}
+.row:hover{background:var(--panel2)}
+.cmenu{position:absolute;z-index:25;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.3);min-width:150px;padding:4px}
+.cmenu div{padding:7px 12px;border-radius:6px;cursor:pointer;font-size:13px}.cmenu div:hover{background:var(--accent);color:#fff}
+.zone{position:absolute;border:2.5px dashed var(--accent);border-radius:10px;background:rgba(37,99,235,.08);pointer-events:none}
+body.vip .zone{background:rgba(255,45,77,.08)}
+.zone.ok{border-color:#10b981;background:rgba(16,185,129,.15)}
+.win{position:absolute;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.25);overflow:hidden;display:flex;flex-direction:column}
+.win .tb{height:30px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 8px;cursor:grab;font-size:12px;font-weight:700;touch-action:none}
+.win .tb span.b{display:flex;gap:6px}.win .tb u{text-decoration:none;width:18px;height:18px;border-radius:4px;background:rgba(255,255,255,.25);display:grid;place-items:center;cursor:pointer;font-size:11px}
+.win .bd{flex:1;padding:10px;display:flex;flex-direction:column;gap:6px}.win .bd i{display:block;height:8px;border-radius:4px;background:var(--line)}
+.win .rs{position:absolute;right:0;bottom:0;width:20px;height:20px;cursor:nwse-resize;background:linear-gradient(135deg,transparent 50%,var(--accent) 50%);touch-action:none}
+.donebtn{position:absolute;left:50%;bottom:16px;transform:translateX(-50%)}
+@media (max-width:900px){main{grid-template-columns:1fr;grid-template-rows:minmax(380px,60vh) auto;overflow:auto}body{overflow:auto}}
+.ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;overflow:auto}
+.card2{width:min(560px,96%);background:#fff;color:#111827;border-radius:14px;box-shadow:0 12px 36px rgba(0,0,0,.28);overflow:hidden;font-family:"Segoe UI",system-ui,sans-serif;text-align:left}
+.em .hd{padding:12px 16px;border-bottom:1px solid #e5e7eb;font-size:13px;color:#4b5563;line-height:1.6}.em .hd b{color:#111827}
+.em .sb{padding:14px 16px 4px;font-weight:700;font-size:16px}.em .bd{padding:4px 16px 16px;font-size:14px;line-height:1.55;color:#1f2937}
+.lnk{display:inline-block;margin-top:8px;color:#2563eb;text-decoration:underline;font-size:13px;word-break:break-all}
+.attc{display:inline-flex;gap:6px;align-items:center;margin-top:10px;padding:6px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:12px;background:#f9fafb}
+.btnfake{display:inline-block;margin-top:10px;padding:9px 18px;background:#2563eb;color:#fff;border-radius:6px;font-weight:600;font-size:13px}
+.sms{background:#e5e7eb;padding:16px}.sms .nm{font-size:12px;color:#6b7280;margin-bottom:6px;font-weight:600}.sms .bub{background:#fff;border-radius:16px 16px 16px 4px;padding:12px 14px;font-size:14px;line-height:1.5;color:#111827;box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.tg{background:#9bbbd4}.tg .th{background:#517da2;color:#fff;padding:10px 14px;font-weight:600;font-size:14px}.tg .tb{padding:16px}.tg .bub{background:#fff;border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.5;color:#111827;max-width:92%}
+.tg .ib{display:block;margin-top:8px;padding:8px;background:#e8f1fb;color:#2563eb;text-align:center;border-radius:6px;font-size:12px;word-break:break-all}
+.brw .abar{display:flex;align-items:center;gap:8px;background:#f3f4f6;padding:10px 12px;border-bottom:1px solid #e5e7eb;font-size:13px}
+.brw .url{flex:1;background:#fff;border:1px solid #d1d5db;border-radius:999px;padding:6px 12px;word-break:break-all;font-family:ui-monospace,Menlo,monospace}
+.brw .lock{font-size:12px;font-weight:600}.brw .lock.ok{color:#047857}.brw .lock.no{color:#b91c1c}
+.brw .pg{padding:22px 26px;display:flex;flex-direction:column;gap:10px}.brw .pg h4{margin:0;font-size:18px}.brw .pg .fld{border:1px solid #d1d5db;border-radius:6px;padding:9px;color:#9ca3af;font-size:13px}
+.phbtns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}.phb{padding:14px 26px;border-radius:12px;font:700 16px inherit;border:2px solid var(--line);background:var(--panel);cursor:pointer;color:var(--text)}.phb.s:hover{border-color:#10b981}.phb.p:hover{border-color:#ef4444}
+.reasons{width:min(560px,96%);display:grid;gap:8px}.rsn{padding:11px 14px;border-radius:10px;border:2px solid var(--line);background:var(--panel);cursor:pointer;text-align:left;color:var(--text);font:inherit}.rsn:hover{border-color:var(--accent)}.rsn.ok{border-color:#10b981;background:rgba(16,185,129,.18)}.rsn.bad{border-color:#ef4444;background:rgba(239,68,68,.15)}
+.urlopts{width:min(560px,96%);display:grid;gap:8px}.uo{padding:12px 14px;border-radius:10px;border:2px solid var(--line);background:var(--panel);cursor:pointer;text-align:left;font:600 14px ui-monospace,Menlo,monospace;color:var(--text);word-break:break-all}.uo:hover{border-color:var(--accent)}.uo.ok{border-color:#10b981;background:rgba(16,185,129,.18)}.uo.bad{border-color:#ef4444;background:rgba(239,68,68,.15)}
+.fl{cursor:pointer;border-radius:4px;padding:1px 3px;outline:1px dashed transparent}.fl:hover{background:#fef3c7}.fl.on{background:#fecaca;outline:1px solid #ef4444}
+.expl{width:min(560px,96%);padding:10px 14px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:13px}
+.hsel{background:var(--panel2,var(--panel));color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit;font-size:13px;font-weight:600}
+.tg{display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;user-select:none;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel2,var(--panel))}
+.tg input{accent-color:var(--red);margin:0}
+.pill.low{color:var(--red);border-color:var(--red);animation:blink .6s infinite alternate}
+@keyframes blink{to{opacity:.55}}
+#lbm{position:fixed;inset:0;z-index:100;display:none;place-items:center;padding:16px;background:rgba(10,14,22,.6);backdrop-filter:blur(3px)}
+#lbm.show{display:grid}
+#lbc{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:22px;max-width:580px;width:100%;max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+#lbc h2{margin:0 0 12px;font-size:20px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.lbt{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}
+.lbt th{color:var(--muted);text-align:left;font-weight:600;padding:6px;font-size:12px}
+.lbt td{padding:7px 6px;border-top:1px solid var(--line)}
+.lbt tr.me td{color:var(--gold,#e8a200);font-weight:700}
+.lbt .num{text-align:right;font-variant-numeric:tabular-nums}
+.lbe{color:var(--muted);text-align:center;padding:22px 0}
+.pn{margin:10px 0 2px;display:flex;gap:8px;align-items:center;justify-content:center;font-size:13px;color:var(--muted)}
+.pn input{background:var(--panel2,var(--panel));color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font:inherit;width:150px;text-align:center}
+.sc{font-size:22px;font-weight:800;margin:6px 0}
+#lbc .btn{font-size:13px;padding:7px 14px}
+.timebar{width:min(360px,70%);height:8px;border-radius:5px;background:var(--panel2);border:1px solid var(--line);overflow:hidden}.timebar i{display:block;height:100%;background:var(--accent);width:100%}
+
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="logo"><i>🎣</i><div><span data-i18n="gameTitle"></span><small>MrKhanEdu</small></div></div>
+    <span class="vip-b">VIP</span>
+    <div class="levels" id="levels"></div>
+    <div class="sp"></div>
+    <label class="tg"><input type="checkbox" id="timed"><span data-i18n="timed"></span></label>
+    <span class="pill" id="tm">⏱ 00:00</span>
+    <span class="pill" id="cnt"></span>
+    <span class="pill err" id="errs"></span>
+    <select class="hsel" id="lang"><option value="ru">RU</option><option value="uz">UZ</option><option value="en">EN</option></select>
+    <button class="ib" id="lbBtn" data-i18n-title="lbT">🏆</button>
+    <button class="ib" id="mute" data-i18n-title="muteT"></button>
+    <button class="ib" id="reset" data-i18n-title="resetT">↺</button>
+    <button class="ib" id="fs" data-i18n-title="fsT">⛶</button>
+    <button class="send" id="send" data-i18n="send"></button>
+  </header>
+  <main>
+    <div id="arenaWrap">
+      <div id="arena"></div>
+      <div id="toast"></div>
+      <div id="modal"><div class="card" id="card"></div></div>
+    </div>
+    <div id="side">
+      <div class="box">
+        <div id="lvlName"></div>
+        <div id="taskText"></div>
+        <div class="bar"><i id="bar"></i></div>
+      </div>
+      <div class="box hintbox"><div id="hint"></div></div>
+    </div>
+  </main>
+</div>
+<div id="lbm"><div id="lbc"></div></div>
+<script>
+/* ================= ОБЩИЙ МОДУЛЬ: языки, рекорды, режим на время ================= */
+const GAME='phishing-hunter-vip',LIMIT_K=12,LIMIT_B=30;
+const LEADERBOARD_URL='';   // необязательно: адрес API платформы для общих рекордов (POST результат / GET ?game=&level=)
+const LANGS=['ru','uz','en'];
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const QP=(()=>{try{return new URLSearchParams(location.search)}catch(e){return {get(){return null}}}})();
+let lang=QP.get('lang')||LS.get('mrkhan_lang','ru');if(!LANGS.includes(lang))lang='ru';
+if(QP.get('name'))LS.set('mrkhan_player',String(QP.get('name')).slice(0,16));
+const TT={ru:{},uz:{},en:{}};
+const t=(k,...a)=>{let s=TT[lang][k];if(s===undefined)s=TT.ru[k];if(s===undefined)return k;return typeof s==='function'?s(...a):s};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=s=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+const clock={t0:0,acc:0,run:false,start(){this.acc=0;this.t0=Date.now();this.run=true},stop(){if(this.run){this.acc+=Date.now()-this.t0;this.run=false}},resume(){if(!this.run){this.t0=Date.now();this.run=true}},get sec(){return (this.acc+(this.run?Date.now()-this.t0:0))/1000}};
+function applyStatic(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll('[data-i18n]').forEach(e=>e.textContent=t(e.dataset.i18n));
+  document.querySelectorAll('[data-i18n-title]').forEach(e=>e.title=t(e.dataset.i18nTitle));
+  const l=document.getElementById('lang');if(l)l.value=lang;
+  const g=document.getElementById('timed');if(g)g.checked=!!S.timed;
+}
+/* --- режим на время и очки --- */
+const limitFor=i=>LEVELS[i].lim||Math.round(levelPartCount(i)*LIMIT_K+LIMIT_B);
+function scoreOf(er,tm,timed,rem){let s=Math.max(50,1000-er*70-Math.round(tm)*2);if(timed)s=Math.round((s+Math.max(0,rem)*4)*1.25);return s}
+function tickClock(){
+  const el=document.getElementById('tm');if(!el)return;
+  if(S.timed){const rem=Math.max(0,limitFor(S.lvl)-clock.sec);el.textContent='⏳ '+fmt(rem);el.classList.toggle('low',rem<=10&&clock.run);if(clock.run&&rem<=0&&!S.done)timeUp()}
+  else{el.textContent='⏱ '+fmt(clock.sec);el.classList.remove('low')}
+}
+setInterval(tickClock,250);
+function openModal(build){S.mfn=build;const r=build();showModal(r.html,r.cls);if(r.bind)r.bind()}
+function timeUp(){
+  clock.stop();S.busy=true;if(typeof snd!=='undefined'&&snd.err)snd.err();
+  openModal(()=>({html:`<h2>⏳ ${t('timeup')}</h2><p>${t('timeupSub')}</p><div class="btns"><button class="btn pri" id="m-retry">${t('again')}</button></div>`,bind(){document.getElementById('m-retry').onclick=()=>startLevel(S.lvl)}}));
+}
+/* --- рекорды --- */
+const lbAll=()=>LS.get(GAME+'_lb',[]);
+const playerName=()=>LS.get('mrkhan_player',null)||t('player');
+function recordResult(lvl,er,tm,stars){
+  const rem=S.timed?limitFor(lvl)-tm:0,sc=scoreOf(er,tm,S.timed,rem);
+  const e={id:Date.now()+'-'+Math.floor(Math.random()*1e4),n:playerName(),lv:lvl,sc,er,tm:Math.round(tm),timed:!!S.timed,st:stars,d:Date.now()};
+  const a=lbAll();a.push(e);a.sort((x,y)=>y.sc-x.sc);LS.set(GAME+'_lb',a.slice(0,300));
+  if(LEADERBOARD_URL){try{fetch(LEADERBOARD_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({game:GAME,level:lvl+1},e))}).catch(()=>{})}catch(x){}}
+  S.lastRec=e.id;return e;
+}
+const nameField=id=>`<div class="pn"><span>${t('yourName')}</span><input id="pname" maxlength="16" value="${esc(playerName())}" data-id="${id}"></div>`;
+function bindName(){
+  const i=document.getElementById('pname');if(!i)return;
+  const sv=()=>{const n=(i.value.trim()||t('player')).slice(0,16);LS.set('mrkhan_player',n);const a=lbAll();const r=a.find(x=>x.id===i.dataset.id);if(r){r.n=n;LS.set(GAME+'_lb',a)}};
+  i.addEventListener('change',sv);i.addEventListener('blur',sv);
+}
+let lbLv=0,lbPaused=false;
+function showLb(lv){
+  lbLv=lv==null?Math.min(S.lvl,LEVELS.length-1):lv;
+  lbPaused=clock.run&&!S.busy;if(lbPaused)clock.stop();
+  document.getElementById('lbm').classList.add('show');lbDraw();
+}
+function closeLb(){document.getElementById('lbm').classList.remove('show');if(lbPaused&&!S.done&&!S.busy)clock.resume();lbPaused=false}
+async function lbDraw(){
+  let rows=lbAll().filter(e=>e.lv===lbLv);
+  if(LEADERBOARD_URL){try{const r=await fetch(`${LEADERBOARD_URL}?game=${GAME}&level=${lbLv+1}`);const j=await r.json();if(Array.isArray(j))rows=j}catch(e){}}
+  rows=rows.sort((a,b)=>b.sc-a.sc).slice(0,10);
+  const opts=LEVELS.map((l,i)=>`<option value="${i}"${i===lbLv?' selected':''}>${t('level',i+1)} — ${levelTitle(i)}</option>`).join('');
+  document.getElementById('lbc').innerHTML=`<h2><span>🏆 ${t('lb')}</span><button class="btn" id="lb-x">${t('close')}</button></h2><select class="hsel" id="lb-sel" style="width:100%">${opts}</select>`+
+   (rows.length?`<table class="lbt"><tr><th>#</th><th>${t('name')}</th><th class="num">${t('score')}</th><th class="num">${t('time')}</th><th class="num">${t('errors')}</th></tr>${rows.map((r,i)=>`<tr class="${r.id===S.lastRec?'me':''}"><td>${i+1}</td><td>${esc(r.n)}${r.timed?' ⏳':''}</td><td class="num">${r.sc}</td><td class="num">${fmt(r.tm)}</td><td class="num">${r.er}</td></tr>`).join('')}</table><p style="color:var(--muted);font-size:12px;margin:10px 0 0">⏳ — ${t('timedLegend')}</p>`:`<div class="lbe">${t('lbEmpty')}</div>`);
+  document.getElementById('lb-x').onclick=closeLb;
+  document.getElementById('lb-sel').onchange=e=>{lbLv=+e.target.value;lbDraw()};
+}
+document.getElementById('lbBtn').onclick=()=>showLb();
+document.getElementById('lbm').addEventListener('click',e=>{if(e.target.id==='lbm')closeLb()});
+document.getElementById('lang').onchange=e=>{lang=e.target.value;LS.set('mrkhan_lang',lang);applyStatic();renderAll();if(S.mfn&&document.getElementById('modal').classList.contains('show'))openModal(S.mfn);if(document.getElementById('lbm').classList.contains('show'))lbDraw()};
+document.getElementById('timed').onchange=e=>{S.timed=e.target.checked;LS.set('mrkhan_timed',S.timed);startLevel(S.lvl)};
+
+/* ================= ПЕРЕВОДЫ ================= */
+TT.ru={
+ gameTitle:'Мастер мыши',level:n=>`Уровень ${n}`,cnt:(a,b)=>`Выполнено: ${a}/${b}`,errs:n=>`Ошибки: ${n}`,send:'Отправить',resetT:'Начать уровень заново',fsT:'Во весь экран',lbT:'Рекорды',timed:'На время',muteT:'Звук',
+ start:'Начать',introSub:n=>`Заданий: ${n}`,limitN:s=>`Лимит времени: ${s}`,howto:'Как выполнять',tasksWord:'Задание',
+ h_click:'Нажимайте левой кнопкой мыши (ЛКМ) по появляющимся мишеням. Промах и опоздание — ошибки.',
+ h_move:'Мишени движутся — следите за ними и нажимайте точно.',
+ h_dbl:'Двойной клик: два быстрых нажатия ЛКМ подряд по значку папки, не двигая мышь.',
+ h_btn:'Синяя мишень — левая кнопка (ЛКМ), оранжевая — правая (ПКМ). Нажмите нужной кнопкой.',
+ h_combo:'Выполните комбинацию кликов по порядку: ЛКМ, ПКМ или двойной ЛКМ — как показано в цепочке сверху.',
+ h_drag:'Зажмите файл левой кнопкой, перетащите в подходящую папку и отпустите.',
+ h_lasso:'Зажмите ЛКМ на пустом месте и протяните рамку так, чтобы захватить только нужные файлы. Отпустите кнопку.',
+ h_ctrl:'Зажмите Ctrl и кликайте по нужным файлам по одному, затем нажмите «Готово».',
+ h_wheel:'Крутите колёсико мыши (или пальцем), найдите нужный файл в длинном списке и нажмите на него.',
+ h_menu:'Нажмите правой кнопкой (ПКМ) на нужный файл и выберите команду в меню. На сенсорном экране — долгое нажатие.',
+ h_window:'Перетащите окно за заголовок в пунктирную область, затем потяните правый нижний уголок, чтобы подогнать размер. Кнопки окна не нажимайте!',
+ t_click:'Нажмите ЛКМ по мишени',t_dbl:'Откройте папку двойным кликом ЛКМ',t_btnL:'Нажмите ЛЕВОЙ кнопкой (ЛКМ) по синей мишени',t_btnR:'Нажмите ПРАВОЙ кнопкой (ПКМ) по оранжевой мишени',
+ t_combo:'Выполните комбинацию по порядку',t_drag:n=>`Разложите файлы по папкам. Осталось: ${n}`,t_lasso:k=>`Выделите рамкой все файлы: «${k}»`,t_ctrl:k=>`Ctrl+клик: выберите все файлы «${k}» и нажмите «Готово»`,
+ t_wheel:n=>`Найдите файл «${n}» и нажмите на него`,t_menu:(f,a)=>`ПКМ по файлу «${f}» → «${a}»`,t_win1:'Шаг 1: перетащите окно за заголовок в пунктирную область',t_win2:'Шаг 2: потяните нижний правый уголок, чтобы размер совпал с рамкой',
+ e_miss:'Промах! Нажимайте точно по мишени.',e_late:'Опоздали! Мишень исчезла.',e_single:'Нужен ДВОЙНОЙ клик — два быстрых нажатия.',e_wrongbtn:'Не та кнопка мыши!',e_seq:'Комбинация сбита. Начните сначала.',
+ e_folder:'Не та папка! Посмотрите на тип файла.',e_sel:'Выделено не то. Попробуйте ещё раз.',e_file:'Это не тот файл.',e_option:'Не та команда меню.',e_close:'Не закрывайте окно! Тяните за заголовок.',
+ f_doc:'Документы',f_img:'Изображения',f_music:'Музыка',f_video:'Видео',f_zip:'Архивы',
+ m_copy:'Копировать',m_cut:'Вырезать',m_delete:'Удалить',m_rename:'Переименовать',m_props:'Свойства',
+ done:'Готово',ctrlBtn:'Ctrl (для сенсорных экранов)',rmbBtn:'Режим ПКМ',touchNote:'Сенсорный экран',
+ lvDone:n=>`Уровень ${n} пройден ✓`,allDone:'Вы прошли все уровни! 🎉',scoreN:n=>`${n} очков`,errorsN:n=>`Ошибок: ${n}`,timeN:s=>`Время: ${s}`,again:'Заново',next:'Следующий уровень',
+ sent:'Результат отправлен',lvlLine:(n,a,b)=>`Уровень ${n}: ${a}/${b}`,notDone:'Уровень не завершён.',cont:'Продолжить',lockedLvl:'Сначала пройдите предыдущий уровень',
+ lb:'Рекорды',close:'Закрыть',name:'Имя',score:'Очки',time:'Время',errors:'Ошибки',lbEmpty:'Пока нет результатов. Пройдите уровень!',timedLegend:'режим на время (очки ×1,25)',
+ yourName:'Ваше имя',player:'Игрок',timeup:'Время вышло!',timeupSub:'Попробуйте ещё раз — действуйте быстрее.',
+ lvt_free1:'Точный клик',lvt_free2:'Двойной клик',lvt_free3:'Левая и правая кнопки',lvt_free4:'Перетаскивание файлов',lvt_free5:'Выделение рамкой',
+ lvt_vip1:'Снайпер',lvt_vip2:'Движущиеся цели',lvt_vip3:'Молниеносный двойной клик',lvt_vip4:'ЛКМ/ПКМ спринт',lvt_vip5:'Комбо-клики',lvt_vip6:'Сортировка файлов',lvt_vip7:'Рамка и Ctrl',lvt_vip8:'Колёсико и контекстное меню',lvt_vip9:'Управление окном',lvt_vip10:'Босс: рабочий стол'
+};
+TT.uz={
+ gameTitle:'Sichqoncha ustasi',level:n=>`Daraja ${n}`,cnt:(a,b)=>`Bajarildi: ${a}/${b}`,errs:n=>`Xatolar: ${n}`,send:'Yuborish',resetT:'Darajani qayta boshlash',fsT:'To‘liq ekran',lbT:'Rekordlar',timed:'Vaqtga',muteT:'Ovoz',
+ start:'Boshlash',introSub:n=>`Topshiriqlar: ${n}`,limitN:s=>`Vaqt chegarasi: ${s}`,howto:'Qanday bajariladi',tasksWord:'Topshiriq',
+ h_click:'Paydo bo‘layotgan nishonlarga sichqonchaning chap tugmasi (LTT) bilan bosing. O‘tkazib yuborish va kechikish — xato.',
+ h_move:'Nishonlar harakatlanadi — ularni kuzating va aniq bosing.',
+ h_dbl:'Ikki marta bosish: sichqonchani qimirlatmay, papka belgisiga LTT bilan tez ketma-ket ikki marta bosing.',
+ h_btn:'Ko‘k nishon — chap tugma (LTT), to‘q sariq — o‘ng tugma (OTT). Kerakli tugma bilan bosing.',
+ h_combo:'Bosishlar kombinatsiyasini tartib bilan bajaring: LTT, OTT yoki ikki marta LTT — yuqoridagi zanjirdagidek.',
+ h_drag:'Faylni chap tugma bilan ushlab, mos papkaga sudrab, qo‘yib yuboring.',
+ h_lasso:'Bo‘sh joyda LTT ni bosib turib, faqat kerakli fayllarni qamrab oladigan ramka torting. Tugmani qo‘yib yuboring.',
+ h_ctrl:'Ctrl ni bosib turing va kerakli fayllarni birma-bir bosing, so‘ng «Tayyor» tugmasini bosing.',
+ h_wheel:'Sichqoncha g‘ildiragini (yoki barmoq bilan) aylantiring, uzun ro‘yxatdan kerakli faylni topib bosing.',
+ h_menu:'Kerakli faylga o‘ng tugma (OTT) bilan bosing va menyudan buyruqni tanlang. Sensorli ekranda — uzoq bosish.',
+ h_window:'Oynani sarlavhasidan punktir maydonga sudrang, so‘ng o‘ng pastki burchakdan tortib o‘lchamini moslang. Oyna tugmalarini bosmang!',
+ t_click:'Nishonga LTT bilan bosing',t_dbl:'Papkani LTT bilan ikki marta bosib oching',t_btnL:'Ko‘k nishonga CHAP tugma (LTT) bilan bosing',t_btnR:'To‘q sariq nishonga O‘NG tugma (OTT) bilan bosing',
+ t_combo:'Kombinatsiyani tartib bilan bajaring',t_drag:n=>`Fayllarni papkalarga ajrating. Qoldi: ${n}`,t_lasso:k=>`Ramka bilan barcha fayllarni tanlang: «${k}»`,t_ctrl:k=>`Ctrl+bosish: barcha «${k}» fayllarini tanlang va «Tayyor» ni bosing`,
+ t_wheel:n=>`«${n}» faylini toping va bosing`,t_menu:(f,a)=>`«${f}» fayliga OTT → «${a}»`,t_win1:'1-qadam: oynani sarlavhasidan punktir maydonga sudrang',t_win2:'2-qadam: o‘lcham ramkaga mos kelishi uchun o‘ng pastki burchakni torting',
+ e_miss:'O‘tkazib yubordingiz! Nishonga aniq bosing.',e_late:'Kech qoldingiz! Nishon yo‘qoldi.',e_single:'IKKI MARTA bosish kerak — tez ikki bosish.',e_wrongbtn:'Sichqoncha tugmasi noto‘g‘ri!',e_seq:'Kombinatsiya buzildi. Boshidan boshlang.',
+ e_folder:'Papka noto‘g‘ri! Fayl turiga qarang.',e_sel:'Noto‘g‘ri tanlandi. Yana urinib ko‘ring.',e_file:'Bu kerakli fayl emas.',e_option:'Menyu buyrug‘i noto‘g‘ri.',e_close:'Oynani yopmang! Sarlavhasidan torting.',
+ f_doc:'Hujjatlar',f_img:'Rasmlar',f_music:'Musiqa',f_video:'Video',f_zip:'Arxivlar',
+ m_copy:'Nusxalash',m_cut:'Kesib olish',m_delete:'O‘chirish',m_rename:'Nomini o‘zgartirish',m_props:'Xossalar',
+ done:'Tayyor',ctrlBtn:'Ctrl (sensorli ekran uchun)',rmbBtn:'OTT rejimi',touchNote:'Sensorli ekran',
+ lvDone:n=>`${n}-daraja o‘tildi ✓`,allDone:'Barcha darajalarni o‘tdingiz! 🎉',scoreN:n=>`${n} ball`,errorsN:n=>`Xatolar: ${n}`,timeN:s=>`Vaqt: ${s}`,again:'Qaytadan',next:'Keyingi daraja',
+ sent:'Natija yuborildi',lvlLine:(n,a,b)=>`${n}-daraja: ${a}/${b}`,notDone:'Daraja tugallanmagan.',cont:'Davom etish',lockedLvl:'Avval oldingi darajani o‘ting',
+ lb:'Rekordlar',close:'Yopish',name:'Ism',score:'Ball',time:'Vaqt',errors:'Xatolar',lbEmpty:'Hozircha natija yo‘q. Darajani o‘ting!',timedLegend:'vaqtga rejimi (ball ×1,25)',
+ yourName:'Ismingiz',player:'O‘yinchi',timeup:'Vaqt tugadi!',timeupSub:'Yana urinib ko‘ring — tezroq harakat qiling.',
+ lvt_free1:'Aniq bosish',lvt_free2:'Ikki marta bosish',lvt_free3:'Chap va o‘ng tugmalar',lvt_free4:'Fayllarni sudrash',lvt_free5:'Ramka bilan tanlash',
+ lvt_vip1:'Snayper',lvt_vip2:'Harakatlanuvchi nishonlar',lvt_vip3:'Chaqqon ikki marta bosish',lvt_vip4:'LTT/OTT sprinti',lvt_vip5:'Kombo-bosishlar',lvt_vip6:'Fayllarni saralash',lvt_vip7:'Ramka va Ctrl',lvt_vip8:'G‘ildirak va kontekst menyu',lvt_vip9:'Oynani boshqarish',lvt_vip10:'Boss: ish stoli'
+};
+TT.en={
+ gameTitle:'Mouse Master',level:n=>`Level ${n}`,cnt:(a,b)=>`Done: ${a}/${b}`,errs:n=>`Errors: ${n}`,send:'Submit',resetT:'Restart level',fsT:'Fullscreen',lbT:'Leaderboard',timed:'Timed',muteT:'Sound',
+ start:'Start',introSub:n=>`Tasks: ${n}`,limitN:s=>`Time limit: ${s}`,howto:'How to play',tasksWord:'Task',
+ h_click:'Click the targets that appear with the left mouse button. A miss or being late counts as an error.',
+ h_move:'The targets move — follow them and click precisely.',
+ h_dbl:'Double click: two quick left clicks in a row on the folder icon without moving the mouse.',
+ h_btn:'Blue target — left button, orange target — right button. Click with the matching button.',
+ h_combo:'Perform the click combination in order: left, right or double left — as shown in the chain above.',
+ h_drag:'Hold a file with the left button, drag it onto the matching folder and release.',
+ h_lasso:'Hold the left button on an empty spot and drag a selection box that covers only the needed files. Release the button.',
+ h_ctrl:'Hold Ctrl and click the needed files one by one, then press “Done”.',
+ h_wheel:'Scroll the mouse wheel (or with your finger), find the needed file in the long list and click it.',
+ h_menu:'Right-click the needed file and choose the command in the menu. On a touch screen — long press.',
+ h_window:'Drag the window by its title bar into the dashed area, then pull the bottom-right corner to fit the size. Do not press the window buttons!',
+ t_click:'Click the target with the left button',t_dbl:'Open the folder with a left double click',t_btnL:'Click the blue target with the LEFT button',t_btnR:'Click the orange target with the RIGHT button',
+ t_combo:'Perform the combination in order',t_drag:n=>`Sort the files into folders. Left: ${n}`,t_lasso:k=>`Select all “${k}” files with a selection box`,t_ctrl:k=>`Ctrl+click: select all “${k}” files and press “Done”`,
+ t_wheel:n=>`Find the file “${n}” and click it`,t_menu:(f,a)=>`Right-click “${f}” → “${a}”`,t_win1:'Step 1: drag the window by its title bar into the dashed area',t_win2:'Step 2: pull the bottom-right corner until the size matches the frame',
+ e_miss:'Missed! Click the target precisely.',e_late:'Too late! The target disappeared.',e_single:'A DOUBLE click is needed — two quick clicks.',e_wrongbtn:'Wrong mouse button!',e_seq:'Combination broken. Start again.',
+ e_folder:'Wrong folder! Look at the file type.',e_sel:'Wrong selection. Try again.',e_file:'That is not the right file.',e_option:'Wrong menu command.',e_close:'Do not close the window! Drag its title bar.',
+ f_doc:'Documents',f_img:'Images',f_music:'Music',f_video:'Video',f_zip:'Archives',
+ m_copy:'Copy',m_cut:'Cut',m_delete:'Delete',m_rename:'Rename',m_props:'Properties',
+ done:'Done',ctrlBtn:'Ctrl (for touch screens)',rmbBtn:'Right-click mode',touchNote:'Touch screen',
+ lvDone:n=>`Level ${n} complete ✓`,allDone:'You finished all levels! 🎉',scoreN:n=>`${n} points`,errorsN:n=>`Errors: ${n}`,timeN:s=>`Time: ${s}`,again:'Retry',next:'Next level',
+ sent:'Result submitted',lvlLine:(n,a,b)=>`Level ${n}: ${a}/${b}`,notDone:'The level is not finished.',cont:'Continue',lockedLvl:'Finish the previous level first',
+ lb:'Leaderboard',close:'Close',name:'Name',score:'Score',time:'Time',errors:'Errors',lbEmpty:'No results yet. Finish a level!',timedLegend:'timed mode (score ×1.25)',
+ yourName:'Your name',player:'Player',timeup:'Time is up!',timeupSub:'Try again — act faster.',
+ lvt_free1:'Precise click',lvt_free2:'Double click',lvt_free3:'Left and right buttons',lvt_free4:'Drag files',lvt_free5:'Selection box',
+ lvt_vip1:'Sniper',lvt_vip2:'Moving targets',lvt_vip3:'Lightning double click',lvt_vip4:'Left/right sprint',lvt_vip5:'Click combos',lvt_vip6:'File sorting',lvt_vip7:'Box and Ctrl',lvt_vip8:'Wheel and context menu',lvt_vip9:'Window control',lvt_vip10:'Boss: the desktop'
+};
+/* ===== переводы Phishing Hunter ===== */
+Object.assign(TT.ru,{
+ gameTitle:'Охотник за фишингом',btn_safe:'✅ Безопасно',btn_phish:'🎣 Фишинг!',
+ h_phish:'Прочитайте сообщение, письмо или сайт и решите: безопасно или фишинг. Смотрите на адрес отправителя, ссылку, просьбы и срочность.',
+ h_reason:'Если вы выбрали «Фишинг», назовите главный признак угрозы из списка.',
+ h_url:'Выберите настоящий официальный адрес. Читайте домен справа налево: главное — слово перед первым «/».',
+ h_flags:'Нажимайте на подозрительные места в письме, чтобы отметить их, затем «Готово». Нужно отметить все признаки и ничего лишнего.',
+ h_ttl:'На каждое задание ограничено время — решайте быстро.',
+ t_phish:'Безопасно или фишинг?',t_reason:'Какой признак угрозы вы заметили?',t_url:b=>`Какой адрес — настоящий сайт «${b}»?`,t_flags:'Отметьте все подозрительные места в письме и нажмите «Готово»',
+ e_missed:'Это фишинг! Признак:',e_false:'Это настоящее сообщение — вы подняли ложную тревогу.',e_reason:'Это не тот признак. Правильно:',e_urlw:'Это поддельный адрес. Настоящий:',e_flags:'Отмечено не то: пропущены признаки или отмечено лишнее.',
+ ok_safe:'Верно: сообщение безопасно.',ok_phish:'Верно, это фишинг!',ok_url:'Верно, это настоящий адрес.',ok_flags:'Все признаки найдены!',
+ r_domain:'Адрес сайта не совпадает с официальным',r_urgency:'Давление и срочность',r_pwreq:'Просят пароль, код или данные карты',r_prize:'Обещают приз или лёгкие деньги',r_attach:'Опасное вложение',r_http:'Нет HTTPS (сайт «Не защищён»)',r_shorturl:'Сокращённая ссылка скрывает адрес',r_greeting:'Безличное обращение',r_sender:'Поддельный адрес отправителя',r_typo:'Опечатки и странные символы в адресе',
+ em_from:'От',em_to:'Кому',em_subj:'Тема',em_att:'Вложение',br_nosec:'Не защищено',site_login:'Войти',site_user:'Логин',site_pass:'Пароль',me:'Вы',
+ fp_sender:'Адрес отправителя',fp_greet:'Обращение',fp_urgent:'Текст письма',fp_link:'Ссылка',fp_attach:'Вложение',fp_tone:'Подпись',
+ fp_greet_bad:'Уважаемый клиент!',fp_greet_good:'Здравствуйте, Анвар!',fp_urgent_bad:'Действуйте немедленно, иначе аккаунт будет заблокирован!',fp_urgent_good:'Ваша выписка за месяц готова.',fp_tone_bad:'Падтвердите даные срочна!!!',fp_tone_good:'Спасибо, что пользуетесь нашим банком.',
+ p_pay1_t:'Карта ограничена',p_pay1_b:'Ваша карта временно ограничена. Подтвердите данные по ссылке:',
+ p_pwcode_t:'Служба безопасности банка',p_pwcode_b:'Здравствуйте! Мы остановили подозрительный перевод. Назовите код из SMS, чтобы отменить его.',
+ p_prize1_t:'Поздравляем! Вы выиграли!',p_prize1_b:'Вы стали победителем розыгрыша и выиграли новый смартфон. Нажмите кнопку, чтобы забрать приз.',
+ p_urg1_t:'Аккаунт будет удалён',p_urg1_b:'Ваш аккаунт будет удалён через 1 час. Немедленно войдите, чтобы сохранить данные.',
+ p_typo1_t:'Вход в личный кабинет',p_typo1_b:'',p_http1_t:'Вход в личный кабинет',p_http1_b:'',
+ p_att1_t:'Счёт на оплату',p_att1_b:'Во вложении счёт за услуги. Откройте файл, чтобы посмотреть детали.',
+ p_greet1_t:'Проблема с аккаунтом',p_greet1_b:'Уважаемый клиент! Мы обнаружили проблему с вашим аккаунтом. Ответьте на это письмо.',
+ p_short1_t:'Почта',p_short1_b:'Ваша посылка ждёт вас. Подробности:',
+ p_job1_t:'Удалённая работа',p_job1_b:'Работа без опыта! До 5 000 000 сум в день. Пришлите фото паспорта и номер карты.',
+ p_itpw_t:'Пароль истекает',p_itpw_b:'Ваш пароль скоро истечёт. Пришлите текущий пароль ответным письмом, мы продлим его.',
+ p_mom1_t:'Мама (новый номер)',p_mom1_b:'Привет, это мама с нового номера. Срочно переведи мне деньги на карту, потом объясню!',
+ p_upd1_t:'Ваш браузер устарел',p_upd1_b:'Скачайте обновление прямо сейчас',
+ p_sms2_t:'Магазин',p_sms2_b:'Ваш заказ отправлен. Отследить доставку:',
+ p_otp1_t:'Код',p_otp1_b:'Код подтверждения: 482913. Никому не сообщайте код.',
+ p_gov1_t:'Заявка принята',p_gov1_b:'Ваше обращение зарегистрировано. Статус можно посмотреть в личном кабинете.',
+ p_pay2_t:'Вход',p_pay2_b:'',p_tgcode_t:'Telegram',p_tgcode_b:'Код для входа: 31485. Не передавайте его никому, даже сотрудникам Telegram.',
+ p_hw1_t:'Домашнее задание',p_hw1_b:'Здравствуйте, Анвар! Задание по информатике — в Google Classroom. Срок сдачи — пятница.',
+ p_bal1_t:'Банк',p_bal1_b:'Покупка 45 000 сум. Баланс карты: 1 200 000 сум.',p_uzum2_t:'Вход',p_uzum2_b:'',
+ lvt_free1:'Письма и SMS',lvt_free2:'Назови признак',lvt_free3:'Настоящий адрес',lvt_free4:'Мессенджеры и сайты',lvt_free5:'Экзамен охотника',
+ lvt_vip1:'Блиц: фишинг или нет',lvt_vip2:'Причина угрозы',lvt_vip3:'Поддельные домены',lvt_vip4:'Найди все признаки',lvt_vip5:'Мессенджеры',lvt_vip6:'Фальшивые сайты',lvt_vip7:'Социальная инженерия',lvt_vip8:'Вложения и ссылки',lvt_vip9:'Скоростной экзамен',lvt_vip10:'Босс: смена охотника'
+});
+Object.assign(TT.uz,{
+ gameTitle:'Fishing ovchisi',btn_safe:'✅ Xavfsiz',btn_phish:'🎣 Fishing!',
+ h_phish:'Xabar, xat yoki saytni o‘qing va qaror qiling: xavfsizmi yoki fishing. Jo‘natuvchi manzili, havola, iltimoslar va shoshilinchlikka qarang.',
+ h_reason:'Agar «Fishing» ni tanlasangiz, ro‘yxatdan xavfning asosiy belgisini ayting.',
+ h_url:'Haqiqiy rasmiy manzilni tanlang. Domenni o‘ngdan chapga o‘qing: asosiysi — birinchi «/» dan oldingi so‘z.',
+ h_flags:'Xatdagi shubhali joylarni bosib belgilang, so‘ng «Tayyor». Barcha belgilarni belgilash kerak, ortiqchasini emas.',
+ h_ttl:'Har bir topshiriq uchun vaqt cheklangan — tez qaror qiling.',
+ t_phish:'Xavfsizmi yoki fishing?',t_reason:'Xavfning qaysi belgisini payqadingiz?',t_url:b=>`Qaysi manzil «${b}» ning haqiqiy sayti?`,t_flags:'Xatdagi barcha shubhali joylarni belgilab, «Tayyor» ni bosing',
+ e_missed:'Bu fishing! Belgisi:',e_false:'Bu haqiqiy xabar — siz yolg‘on signal berdingiz.',e_reason:'Bu boshqa belgi. To‘g‘risi:',e_urlw:'Bu soxta manzil. Haqiqiysi:',e_flags:'Noto‘g‘ri belgilandi: belgilar o‘tkazib yuborilgan yoki ortiqcha belgilangan.',
+ ok_safe:'To‘g‘ri: xabar xavfsiz.',ok_phish:'To‘g‘ri, bu fishing!',ok_url:'To‘g‘ri, bu haqiqiy manzil.',ok_flags:'Barcha belgilar topildi!',
+ r_domain:'Sayt manzili rasmiy manzilga mos emas',r_urgency:'Bosim va shoshilinchlik',r_pwreq:'Parol, kod yoki karta ma’lumotini so‘rashadi',r_prize:'Sovrin yoki oson pul va’da qilinadi',r_attach:'Xavfli ilova',r_http:'HTTPS yo‘q (sayt «Himoyalanmagan»)',r_shorturl:'Qisqartirilgan havola manzilni yashiradi',r_greeting:'Shaxssiz murojaat',r_sender:'Jo‘natuvchi manzili soxta',r_typo:'Manzilda xatolar va g‘alati belgilar',
+ em_from:'Kimdan',em_to:'Kimga',em_subj:'Mavzu',em_att:'Ilova',br_nosec:'Himoyalanmagan',site_login:'Kirish',site_user:'Login',site_pass:'Parol',me:'Siz',
+ fp_sender:'Jo‘natuvchi manzili',fp_greet:'Murojaat',fp_urgent:'Xat matni',fp_link:'Havola',fp_attach:'Ilova',fp_tone:'Imzo',
+ fp_greet_bad:'Hurmatli mijoz!',fp_greet_good:'Assalomu alaykum, Anvar!',fp_urgent_bad:'Darhol harakat qiling, aks holda akkaunt bloklanadi!',fp_urgent_good:'Oylik ko‘chirmangiz tayyor.',fp_tone_bad:'Tasdiqlang malumotni tezda!!!',fp_tone_good:'Bankimizdan foydalanganingiz uchun rahmat.',
+ p_pay1_t:'Karta cheklangan',p_pay1_b:'Kartangiz vaqtincha cheklangan. Ma’lumotlarni havola orqali tasdiqlang:',
+ p_pwcode_t:'Bank xavfsizlik xizmati',p_pwcode_b:'Assalomu alaykum! Shubhali o‘tkazmani to‘xtatdik. Uni bekor qilish uchun SMS dagi kodni ayting.',
+ p_prize1_t:'Tabriklaymiz! Siz yutdingiz!',p_prize1_b:'Siz o‘yinda g‘olib bo‘lib, yangi smartfon yutib oldingiz. Sovrinni olish uchun tugmani bosing.',
+ p_urg1_t:'Akkaunt o‘chiriladi',p_urg1_b:'Akkauntingiz 1 soatdan keyin o‘chiriladi. Ma’lumotlarni saqlash uchun darhol kiring.',
+ p_typo1_t:'Shaxsiy kabinetga kirish',p_typo1_b:'',p_http1_t:'Shaxsiy kabinetga kirish',p_http1_b:'',
+ p_att1_t:'To‘lov hisobi',p_att1_b:'Ilovada xizmatlar hisobi. Tafsilotlarni ko‘rish uchun faylni oching.',
+ p_greet1_t:'Akkaunt bilan muammo',p_greet1_b:'Hurmatli mijoz! Akkauntingizda muammo aniqlandi. Ushbu xatga javob bering.',
+ p_short1_t:'Pochta',p_short1_b:'Posilkangiz sizni kutmoqda. Tafsilotlar:',
+ p_job1_t:'Masofaviy ish',p_job1_b:'Tajribasiz ish! Kuniga 5 000 000 so‘mgacha. Pasport rasmi va karta raqamini yuboring.',
+ p_itpw_t:'Parol muddati tugayapti',p_itpw_b:'Parolingiz muddati tez orada tugaydi. Joriy parolni javob xatida yuboring, biz uni uzaytiramiz.',
+ p_mom1_t:'Onam (yangi raqam)',p_mom1_b:'Salom, men onangman, yangi raqamdan. Shoshilinch kartamga pul o‘tkaz, keyin tushuntiraman!',
+ p_upd1_t:'Brauzeringiz eskirgan',p_upd1_b:'Yangilanishni hoziroq yuklab oling',
+ p_sms2_t:'Do‘kon',p_sms2_b:'Buyurtmangiz jo‘natildi. Yetkazishni kuzatish:',
+ p_otp1_t:'Kod',p_otp1_b:'Tasdiqlash kodi: 482913. Kodni hech kimga aytmang.',
+ p_gov1_t:'Ariza qabul qilindi',p_gov1_b:'Murojaatingiz ro‘yxatga olindi. Holatini shaxsiy kabinetda ko‘rishingiz mumkin.',
+ p_pay2_t:'Kirish',p_pay2_b:'',p_tgcode_t:'Telegram',p_tgcode_b:'Kirish kodi: 31485. Uni hech kimga bermang, hatto Telegram xodimlariga ham.',
+ p_hw1_t:'Uy vazifasi',p_hw1_b:'Assalomu alaykum, Anvar! Informatika topshirig‘i Google Classroom da. Topshirish muddati — juma.',
+ p_bal1_t:'Bank',p_bal1_b:'Xarid 45 000 so‘m. Karta balansi: 1 200 000 so‘m.',p_uzum2_t:'Kirish',p_uzum2_b:'',
+ lvt_free1:'Xatlar va SMS',lvt_free2:'Belgisini ayting',lvt_free3:'Haqiqiy manzil',lvt_free4:'Messenjerlar va saytlar',lvt_free5:'Ovchi imtihoni',
+ lvt_vip1:'Blits: fishingmi yoki yo‘q',lvt_vip2:'Xavf sababi',lvt_vip3:'Soxta domenlar',lvt_vip4:'Barcha belgilarni toping',lvt_vip5:'Messenjerlar',lvt_vip6:'Soxta saytlar',lvt_vip7:'Ijtimoiy muhandislik',lvt_vip8:'Ilovalar va havolalar',lvt_vip9:'Tezkor imtihon',lvt_vip10:'Boss: ovchi smenasi'
+});
+Object.assign(TT.en,{
+ gameTitle:'Phishing Hunter',btn_safe:'✅ Safe',btn_phish:'🎣 Phishing!',
+ h_phish:'Read the message, email or website and decide: safe or phishing. Look at the sender address, the link, the requests and the urgency.',
+ h_reason:'If you chose “Phishing”, name the main sign of the threat from the list.',
+ h_url:'Choose the real official address. Read the domain right to left: what matters is the word before the first “/”.',
+ h_flags:'Click suspicious parts of the email to mark them, then “Done”. Mark every sign and nothing extra.',
+ h_ttl:'Each task has a time limit — decide quickly.',
+ t_phish:'Safe or phishing?',t_reason:'Which sign of a threat did you notice?',t_url:b=>`Which address is the real “${b}” website?`,t_flags:'Mark all suspicious parts of the email and press “Done”',
+ e_missed:'This is phishing! The sign:',e_false:'This is a genuine message — you raised a false alarm.',e_reason:'That is not the right sign. Correct:',e_urlw:'That is a fake address. The real one:',e_flags:'Wrong marks: signs were missed or extra parts were marked.',
+ ok_safe:'Correct: the message is safe.',ok_phish:'Correct, it is phishing!',ok_url:'Correct, that is the real address.',ok_flags:'All signs found!',
+ r_domain:'The site address does not match the official one',r_urgency:'Pressure and urgency',r_pwreq:'Asks for a password, code or card details',r_prize:'Promises a prize or easy money',r_attach:'Dangerous attachment',r_http:'No HTTPS (site is “Not secure”)',r_shorturl:'A shortened link hides the address',r_greeting:'Impersonal greeting',r_sender:'Fake sender address',r_typo:'Typos and odd characters in the address',
+ em_from:'From',em_to:'To',em_subj:'Subject',em_att:'Attachment',br_nosec:'Not secure',site_login:'Log in',site_user:'Username',site_pass:'Password',me:'You',
+ fp_sender:'Sender address',fp_greet:'Greeting',fp_urgent:'Email text',fp_link:'Link',fp_attach:'Attachment',fp_tone:'Signature',
+ fp_greet_bad:'Dear customer!',fp_greet_good:'Hello, Anvar!',fp_urgent_bad:'Act immediately or your account will be blocked!',fp_urgent_good:'Your monthly statement is ready.',fp_tone_bad:'Confirm ur dataa urgentl!!!',fp_tone_good:'Thank you for banking with us.',
+ p_pay1_t:'Card restricted',p_pay1_b:'Your card has been temporarily restricted. Confirm your details at the link:',
+ p_pwcode_t:'Bank security service',p_pwcode_b:'Hello! We stopped a suspicious transfer. Tell us the code from the SMS to cancel it.',
+ p_prize1_t:'Congratulations! You won!',p_prize1_b:'You won the draw and a new smartphone. Click the button to claim your prize.',
+ p_urg1_t:'Account will be deleted',p_urg1_b:'Your account will be deleted in 1 hour. Log in immediately to keep your data.',
+ p_typo1_t:'Account login',p_typo1_b:'',p_http1_t:'Account login',p_http1_b:'',
+ p_att1_t:'Invoice for payment',p_att1_b:'The invoice for services is attached. Open the file to see the details.',
+ p_greet1_t:'Problem with your account',p_greet1_b:'Dear customer! We found a problem with your account. Reply to this email.',
+ p_short1_t:'Post',p_short1_b:'Your parcel is waiting for you. Details:',
+ p_job1_t:'Remote job',p_job1_b:'No experience needed! Up to 5,000,000 UZS a day. Send a photo of your passport and your card number.',
+ p_itpw_t:'Password expiring',p_itpw_b:'Your password will expire soon. Reply with your current password and we will extend it.',
+ p_mom1_t:'Mom (new number)',p_mom1_b:'Hi, it is Mom from a new number. Urgently send me money to my card, I will explain later!',
+ p_upd1_t:'Your browser is out of date',p_upd1_b:'Download the update right now',
+ p_sms2_t:'Shop',p_sms2_b:'Your order has been shipped. Track the delivery:',
+ p_otp1_t:'Code',p_otp1_b:'Confirmation code: 482913. Do not share this code with anyone.',
+ p_gov1_t:'Request received',p_gov1_b:'Your request has been registered. You can check the status in your personal account.',
+ p_pay2_t:'Log in',p_pay2_b:'',p_tgcode_t:'Telegram',p_tgcode_b:'Login code: 31485. Do not give it to anyone, even Telegram employees.',
+ p_hw1_t:'Homework',p_hw1_b:'Hello, Anvar! The computer science assignment is in Google Classroom. Due on Friday.',
+ p_bal1_t:'Bank',p_bal1_b:'Purchase 45,000 UZS. Card balance: 1,200,000 UZS.',p_uzum2_t:'Log in',p_uzum2_b:'',
+ lvt_free1:'Emails and SMS',lvt_free2:'Name the sign',lvt_free3:'The real address',lvt_free4:'Messengers and websites',lvt_free5:'Hunter exam',
+ lvt_vip1:'Blitz: phishing or not',lvt_vip2:'The threat reason',lvt_vip3:'Fake domains',lvt_vip4:'Find all the signs',lvt_vip5:'Messengers',lvt_vip6:'Fake websites',lvt_vip7:'Social engineering',lvt_vip8:'Attachments and links',lvt_vip9:'Speed exam',lvt_vip10:'Boss: hunter shift'
+});
+
+/* ================= ДАННЫЕ ================= */
+const EDITION='vip',VIPED=EDITION==='vip';
+const $=s=>document.querySelector(s);
+const A=$('#arena');
+const rnd=(a,b)=>a+Math.random()*(b-a),ri=(a,b)=>Math.floor(rnd(a,b+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const rep=(n,f)=>Array.from({length:n},(_,i)=>f(i));
+const el=h=>{const d=document.createElement('div');d.innerHTML=h.trim();return d.firstChild};
+const starsFor=e=>e<=1?3:e<=4?2:1;
+const RL=['domain','urgency','pwreq','prize','attach','http','shorturl','greeting','sender','typo'];
+const SC={
+ pay1:{ty:'sms',safe:0,from:'PAYME',url:'http://payme-uz.security-check.com',ap:['domain','http'],ex:['sender']},
+ pwcode:{ty:'tg',safe:0,ap:['pwreq'],ex:['sender','greeting']},
+ prize1:{ty:'email',safe:0,from:'Lucky Draw',addr:'info@lucky-draw.top',url:'https://prize-claim.top/win',ap:['prize'],ex:['sender','greeting','shorturl']},
+ urg1:{ty:'email',safe:0,from:'Support',addr:'support@accounts-help.top',url:'http://accounts-help.top/login',ap:['urgency','http','sender'],ex:['greeting']},
+ typo1:{ty:'site',safe:0,brand:'Click',url:'https://c1ick.uz/login',ap:['domain','typo'],ex:['urgency','prize']},
+ http1:{ty:'site',safe:0,brand:'my.gov.uz',url:'http://my-gov-uz.com/login',ap:['domain','http'],ex:['urgency','prize']},
+ att1:{ty:'email',safe:0,from:'Accounting',addr:'buh@company-mail.net',att:'invoice_2024.pdf.exe',ap:['attach'],ex:['sender','greeting','prize']},
+ greet1:{ty:'email',safe:0,from:'Support',addr:'support@paypa1-help.com',ap:['greeting','sender','typo'],ex:['prize','attach']},
+ short1:{ty:'sms',safe:0,from:'POST',url:'https://bit.ly/3xYzQ',ap:['shorturl'],ex:['sender']},
+ job1:{ty:'tg',safe:0,ap:['prize','pwreq'],ex:['sender','greeting']},
+ itpw:{ty:'email',safe:0,from:'IT Support',addr:'it-support@mail-office.org',ap:['pwreq','sender'],ex:['greeting','prize']},
+ mom1:{ty:'tg',safe:0,ap:['urgency'],ex:['sender','greeting','prize']},
+ upd1:{ty:'site',safe:0,url:'http://free-update.download',upd:1,ap:['domain','http','attach'],ex:['prize','greeting']},
+ sms2:{ty:'sms',safe:0,from:'UZUM',url:'http://uzum-delivery.top',ap:['domain','http'],ex:['sender']},
+ otp1:{ty:'sms',safe:1,from:'CLICK'},
+ gov1:{ty:'email',safe:1,from:'my.gov.uz',addr:'no-reply@my.gov.uz',url:'https://my.gov.uz/cabinet'},
+ pay2:{ty:'site',safe:1,brand:'Payme',url:'https://payme.uz/login'},
+ tgcode:{ty:'tg',safe:1},
+ hw1:{ty:'email',safe:1,from:'Teacher',addr:'teacher@school.uz',url:'https://classroom.google.com'},
+ bal1:{ty:'sms',safe:1,from:'UZUM'},
+ uzum2:{ty:'site',safe:1,brand:'Uzum',url:'https://uzum.uz/login'}
+};
+Object.keys(SC).forEach(k=>SC[k].id=k);
+const PH=Object.keys(SC).filter(k=>!SC[k].safe),SF=Object.keys(SC).filter(k=>SC[k].safe);
+const URLS=[
+ {b:'Payme',ok:'payme.uz',f:['payme-uz.security-check.com','paymee.uz.verify-login.net','pay-me.uz.ru','payme.uz.account-help.com']},
+ {b:'Click',ok:'click.uz',f:['c1ick.uz','click-uz.secure-pay.com','click.uz.login-confirm.net','cliick.uz']},
+ {b:'Uzum',ok:'uzum.uz',f:['uzum-market.top','uzum.uz.delivery-track.com','uzzum.uz','uzum-uz.info']},
+ {b:'my.gov.uz',ok:'my.gov.uz',f:['my-gov-uz.com','my.gov.uz.services-portal.net','mygov.uz-login.org','my.gov-uz.info']},
+ {b:'Google',ok:'google.com',f:['gooogle.com','google.com.account-check.net','g00gle.com','google-login.info']},
+ {b:'Telegram',ok:'telegram.org',f:['telegram-org.login-help.com','te1egram.org','telegram.org.free-premium.top','telegrams.org']},
+ {b:'Instagram',ok:'instagram.com',f:['instagram.com.verify-now.net','lnstagram.com','instagram-support.top','insta-gram.com']},
+ {b:'Facebook',ok:'facebook.com',f:['faceb00k.com','facebook.com.security-alert.org','facebook-login.top','face-book.com']}
+];
+const PARTS=['sender','greet','urgent','link','attach','tone'];
+const FP={sender:{bad:'security@bank-uz-secure.com',good:'info@bank.uz',neutral:1},greet:{},urgent:{},link:{bad:'http://bank-uz.verify-login.com/pay',good:'https://bank.uz/cabinet',neutral:1},attach:{bad:'document.pdf.exe',good:'statement.pdf',neutral:1},tone:{}};
+/* генераторы */
+const take=(pool,n)=>{let out=[];while(out.length<n)out=out.concat(shuffle(pool));return out.slice(0,n)};
+const gP=(id,reason,ttl)=>({t:'phish',id,reason:!!reason,ttl:ttl||0});
+const gUrl=ttl=>({t:'url',d:pick(URLS),ttl:ttl||0});
+const gFlags=()=>{const k=ri(3,4);const bad=shuffle(PARTS).slice(0,k);return {t:'flags',bad}};
+const mixP=(n,reason,ttl,phN,sfN)=>{const ph=take(phN,Math.ceil(n/2)),sf=take(sfN,Math.floor(n/2));return shuffle(ph.concat(sf)).map(id=>gP(id,reason&&!SC[id].safe,ttl))};
+const ALLP=PH,ALLS=SF;
+const LEVELS_FREE=[
+ {n:8,lim:100,how:['h_phish'],gen:()=>mixP(8,false,0,['pay1','prize1','urg1','att1','greet1','short1','sms2','itpw'],['otp1','gov1','hw1','bal1','pay2','uzum2'])},
+ {n:6,lim:130,how:['h_phish','h_reason'],gen:()=>take(PH,6).map(id=>gP(id,true))},
+ {n:8,lim:100,how:['h_url'],gen:()=>take(URLS,8).map(d=>({t:'url',d,ttl:0}))},
+ {n:8,lim:150,how:['h_phish','h_reason'],gen:()=>mixP(8,true,0,['pwcode','job1','mom1','typo1','http1','upd1'],['tgcode','pay2','uzum2'])},
+ {n:10,lim:160,how:['h_phish','h_reason','h_ttl'],gen:()=>shuffle(mixP(8,true,14000,PH,SF).concat([gUrl(14000),gUrl(14000)]))}
+];
+const LEVELS_VIP=[
+ {n:12,lim:100,how:['h_phish','h_ttl'],gen:()=>mixP(12,false,6000,PH,SF)},
+ {n:10,lim:160,how:['h_phish','h_reason','h_ttl'],gen:()=>mixP(10,true,14000,PH,SF)},
+ {n:10,lim:110,how:['h_url','h_ttl'],gen:()=>take(URLS,10).map(d=>({t:'url',d,ttl:7000}))},
+ {n:5,lim:120,how:['h_flags'],gen:()=>rep(5,gFlags)},
+ {n:8,lim:140,how:['h_phish','h_reason','h_ttl'],gen:()=>mixP(8,true,12000,['pwcode','job1','mom1'],['tgcode','otp1'])},
+ {n:8,lim:140,how:['h_phish','h_reason','h_ttl'],gen:()=>mixP(8,true,12000,['typo1','http1','upd1'],['pay2','uzum2'])},
+ {n:8,lim:140,how:['h_phish','h_reason','h_ttl'],gen:()=>mixP(8,true,10000,['pwcode','job1','itpw','mom1','urg1','prize1'],['otp1','tgcode'])},
+ {n:8,lim:150,how:['h_phish','h_reason','h_flags'],gen:()=>shuffle(mixP(6,true,12000,['att1','short1','upd1','sms2','prize1','greet1'],['gov1','hw1']).concat([gFlags(),gFlags()]))},
+ {n:16,lim:130,how:['h_phish','h_ttl'],gen:()=>mixP(16,false,5000,PH,SF)},
+ {n:14,lim:210,how:['h_phish','h_reason','h_url','h_flags','h_ttl'],gen:()=>shuffle(mixP(9,true,6500,PH,SF).concat([gUrl(6500),gUrl(6500),gFlags(),gUrl(6500),gFlags()]))}
+];
+const LEVELS=VIPED?LEVELS_VIP:LEVELS_FREE;
+const levelTitle=i=>t('lvt_'+EDITION+(i+1));
+const levelPartCount=i=>LEVELS[i].n;
+
+/* ================= СОСТОЯНИЕ ================= */
+const S={lvl:0,round:0,errors:0,total:0,busy:true,done:false,running:false,tasks:[],mfn:null,lastRec:null,timed:LS.get('mrkhan_timed',false),touchR:false,ctrlOn:false};
+let prog=LS.get(GAME+'_prog',{unlocked:0,stars:[]});
+let cur=null,curTask=null,finalTime=0;
+const live=()=>S.running&&!S.busy&&!S.done;
+const isLocked=i=>VIPED&&i>prog.unlocked;
+const asz=()=>{const r=A.getBoundingClientRect();return {w:r.width,h:r.height}};
+const rel=e=>{const r=A.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}};
+const btnOf=e=>e.pointerType==='mouse'?(e.button===2?'R':e.button===0?'L':'M'):(S.touchR?'R':'L');
+try{if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('coarse')}catch(e){}
+if(VIPED)document.body.classList.add('vip');
+
+/* ================= ЗВУК ================= */
+let ac=null,muted=LS.get('mrkhan_phish_mute',false);
+function tone(f,d,type,v,delay,slide){
+  if(muted)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+    const tt=ac.currentTime+(delay||0),o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,tt);if(slide)o.frequency.exponentialRampToValueAtTime(slide,tt+d);
+    g.gain.setValueAtTime(v||.07,tt);g.gain.exponentialRampToValueAtTime(.0001,tt+d);o.connect(g).connect(ac.destination);o.start(tt);o.stop(tt+d+.02)}catch(e){}}
+const snd={hit(){tone(720,.07,'triangle',.09)},ok(){[523,659,784,1047].forEach((f,i)=>tone(f,.16,'triangle',.08,i*.08))},err(){tone(170,.2,'sawtooth',.06,0,90)},pick(){tone(520,.05,'sine',.04)}};
+const renderMute=()=>{$('#mute').textContent=muted?'🔇':'🔊'};
+
+/* ================= ХОД ИГРЫ ================= */
+let toastT;
+function toast(msg,kind){const x=$('#toast');x.textContent=msg;x.className=`${kind} show`;clearTimeout(toastT);toastT=setTimeout(()=>x.classList.remove('show'),2300)}
+function flash(c){A.classList.remove('flash-ok','flash-err');void A.offsetWidth;A.classList.add(c)}
+function err(msg){S.errors++;toast(msg,'err');snd.err();flash('flash-err');$('#errs').textContent=t('errs',S.errors)}
+function ok(){S.round++;flash('flash-ok');renderHead();renderSide();setTimeout(()=>{if(S.running&&!S.done)nextTask()},260)}
+function stopTask(){if(cur&&cur.stop)cur.stop();cur=null;A.innerHTML=''}
+function nextTask(){
+  stopTask();
+  if(S.round>=S.tasks.length)return finishLevel();
+  curTask=S.tasks[S.round];cur=CH[curTask.t](curTask);renderSide();applyArenaLabels();
+}
+function startLevel(i){
+  stopTask();S.lvl=i;S.round=0;S.errors=0;S.done=false;S.running=false;S.busy=true;S.tasks=LEVELS[i].gen();S.lastRec=null;
+  clock.run=false;clock.acc=0;if(i===0)S.total=0;hideModal();renderAll();showIntro();
+}
+function showIntro(){
+  openModal(()=>({html:`<h2>${t('level',S.lvl+1)}: ${levelTitle(S.lvl)}</h2><p>${t('introSub',LEVELS[S.lvl].n)}${S.timed?' · ⏳ '+t('limitN',fmt(limitFor(S.lvl))):''}</p><ul>${LEVELS[S.lvl].how.map(h=>`<li>${t(h)}</li>`).join('')}</ul><div class="btns"><button class="btn" id="m-lb">🏆 ${t('lb')}</button><button class="btn pri" id="go">${t('start')}</button></div>`,
+    bind(){$('#go').onclick=begin;$('#m-lb').onclick=()=>showLb(S.lvl)}}));
+}
+function begin(){hideModal();S.busy=false;S.running=true;clock.start();nextTask()}
+function finishLevel(){
+  stopTask();S.done=true;S.running=false;clock.stop();finalTime=clock.sec;
+  const st=starsFor(S.errors);prog.stars[S.lvl]=Math.max(prog.stars[S.lvl]||0,st);prog.unlocked=Math.max(prog.unlocked,S.lvl+1);LS.set(GAME+'_prog',prog);
+  S.total+=S.errors;const rec=recordResult(S.lvl,S.errors,finalTime,st);snd.ok();post('level',{score:rec.sc});renderHead();
+  const last=S.lvl===LEVELS.length-1;
+  openModal(()=>({html:`<h2>${t('lvDone',S.lvl+1)}</h2><p>${levelTitle(S.lvl)}</p>${starsHtml(st)}<div class="sc">${t('scoreN',rec.sc)}</div><p>${t('errorsN',S.errors)} · ${t('timeN',fmt(finalTime))}${S.timed?' · ⏳':''}</p>${last?`<p>${t('allDone')}</p>`:''}${nameField(rec.id)}<div class="btns"><button class="btn" id="m-lb">🏆 ${t('lb')}</button><button class="btn" id="m-again">${t('again')}</button>${last?'':`<button class="btn pri" id="m-next">${t('next')}</button>`}</div>`,
+    bind(){bindName();$('#m-again').onclick=()=>startLevel(S.lvl);$('#m-lb').onclick=()=>showLb(S.lvl);const n=$('#m-next');if(n)n.onclick=()=>startLevel(S.lvl+1)}}));
+}
+const starsHtml=n=>`<div class="stars">${'★'.repeat(n)}<i>${'★'.repeat(3-n)}</i></div>`;
+function showModal(html,cls){$('#card').className='card '+(cls||'');$('#card').innerHTML=html;$('#modal').classList.add('show')}
+function hideModal(){S.mfn=null;$('#modal').classList.remove('show')}
+function result(extra){return Object.assign({game:GAME,vip:VIPED,level:S.lvl+1,title:levelTitle(S.lvl),installed:Math.min(S.round,LEVELS[S.lvl].n),total:LEVELS[S.lvl].n,errors:S.errors,completed:S.done,stars:S.done?starsFor(S.errors):0,timed:!!S.timed,time:Math.round(finalTime||0)},extra||{})}
+function post(type,extra){
+  const d=Object.assign({source:'mrkhanedu-game',type,player:playerName(),lang},result(),extra||{});
+  try{window.dispatchEvent(new CustomEvent('mrkhanedu:game',{detail:d}))}catch(e){}
+  try{if(window.parent&&window.parent!==window)window.parent.postMessage(d,'*')}catch(e){}
+}
+
+/* ================= РЕНДЕР ================= */
+function renderHead(){
+  $('#levels').innerHTML=LEVELS.map((l,i)=>{const st=prog.stars[i]||0,lock=isLocked(i);return `<button class="lv${i===S.lvl?' on':''}${st?' done':''}${lock?' lock':''}" data-i="${i}" title="${lock?t('lockedLvl'):levelTitle(i)}">${lock?'🔒':i+1}${st?`<small>${'★'.repeat(st)}</small>`:''}</button>`}).join('');
+  $('#cnt').textContent=t('cnt',Math.min(S.round,LEVELS[S.lvl].n),LEVELS[S.lvl].n);
+  $('#errs').textContent=t('errs',S.errors);
+}
+function renderSide(){
+  $('#lvlName').textContent=`${t('level',S.lvl+1)} · ${levelTitle(S.lvl)}`;
+  $('#taskText').textContent=(cur&&cur.text)?cur.text():(S.done?t('lvDone',S.lvl+1):'');
+  $('#hint').textContent=curTask&&S.running&&!S.done?t(({phish:'h_phish',url:'h_url',flags:'h_flags'})[curTask.t]):'';
+  $('#bar').style.width=(100*Math.min(S.round,LEVELS[S.lvl].n)/LEVELS[S.lvl].n)+'%';
+  
+}
+function applyArenaLabels(){A.querySelectorAll('[data-k]').forEach(e=>{const a=e.dataset.a?JSON.parse(e.dataset.a):[];e.textContent=t(e.dataset.k,...a)})}
+function renderAll(){applyStatic();renderHead();renderSide();applyArenaLabels();tickClock()}
+
+/* ================= ЗАДАНИЯ ================= */
+const CH={};
+A.addEventListener('contextmenu',e=>e.preventDefault());
+A.addEventListener('pointerdown',e=>{if(!live()||!cur||!cur.onBg)return;if(e.target===A||e.target.classList.contains('bgok'))cur.onBg(e)});
+
+
+function artifact(s){
+  const id=s.id,t_=`data-k="p_${id}_t"`,b_=`data-k="p_${id}_b"`;
+  if(s.ty==='email')return `<div class="card2 em"><div class="hd"><div><b data-k="em_from"></b>: ${s.from} &lt;${s.addr}&gt;</div><div><b data-k="em_to"></b>: <span data-k="me"></span></div></div><div class="sb" ${t_}></div><div class="bd"><div ${b_}></div>${s.url?`<a class="lnk">${s.url}</a>`:''}${s.att?`<div class="attc">📎 ${s.att}</div>`:''}</div></div>`;
+  if(s.ty==='sms')return `<div class="card2 sms"><div class="nm">${s.from}</div><div class="bub"><span ${b_}></span>${s.url?`<br><a class="lnk">${s.url}</a>`:''}</div></div>`;
+  if(s.ty==='tg')return `<div class="card2 tg"><div class="th" ${t_}></div><div class="tb"><div class="bub"><span ${b_}></span></div></div></div>`;
+  const https=s.url.startsWith('https');
+  return `<div class="card2 brw"><div class="abar"><span class="lock ${https?'ok':'no'}">${https?'🔒':'⚠'} ${https?'':'<span data-k="br_nosec"></span>'}</span><div class="url">${s.url}</div></div><div class="pg">${s.upd?`<h4 ${t_}></h4><div ${b_}></div><div class="btnfake">⬇ Update.exe</div>`:`<h4>${s.brand}</h4><div class="fld" data-k="site_user"></div><div class="fld" data-k="site_pass"></div><div class="btnfake" data-k="site_login"></div>`}</div></div>`;
+}
+const gate=(done,fn)=>(...a)=>{if(!live()||done.v)return;fn(...a)};
+function bar(task,wrap,finishTimeout){
+  let elapsed=0;const b=wrap.querySelector('.timebar i');
+  return task.ttl?setInterval(()=>{if(!live())return;elapsed+=50;b.style.width=Math.max(0,100-100*elapsed/task.ttl)+'%';if(elapsed>=task.ttl)finishTimeout()},50):0;
+}
+CH.phish=task=>{
+  const s=SC[task.id];const done={v:false};
+  const wrap=el(`<div class="ph"><div class="timebar" style="visibility:${task.ttl?'visible':'hidden'}"><i></i></div>${artifact(s)}<div class="phbtns"><button class="phb s" data-k="btn_safe"></button><button class="phb p" data-k="btn_phish"></button></div><div class="reasons" style="display:none"></div><div class="expl" style="display:none"></div></div>`);
+  A.appendChild(wrap);const ex=wrap.querySelector('.expl'),rs=wrap.querySelector('.reasons'),bt=wrap.querySelector('.phbtns');
+  const finish=d=>{done.v=true;setTimeout(()=>{if(S.running&&!S.done)ok()},d||600)};
+  const explain=(key,reason)=>{ex.style.display='block';ex.textContent=t(key)+(reason?' '+t('r_'+reason):'')};
+  const iv=bar(task,wrap,()=>{if(done.v)return;err(t('e_late'));if(!s.safe)explain('e_missed',s.ap[0]);bt.style.display='none';finish(1700)});
+  const decide=gate(done,isPh=>{
+    if(s.safe){if(!isPh){snd.hit();toast(t('ok_safe'),'ok');finish(500)}else{err(t('e_false'));bt.style.display='none';finish(1500)}}
+    else if(!isPh){err(t('e_missed')+' '+t('r_'+s.ap[0]));bt.style.display='none';explain('e_missed',s.ap[0]);finish(1900)}
+    else if(!task.reason){snd.hit();toast(t('ok_phish'),'ok');finish(500)}
+    else{
+      bt.style.display='none';const autoEx=[].concat(s.url?['domain','http','shorturl','typo']:[],s.att?[]:['attach'],s.ex||[]).filter(r=>!s.ap.includes(r));
+      const dis=shuffle(RL.filter(r=>!s.ap.includes(r)&&!autoEx.includes(r))).slice(0,3);const opts=shuffle([pick(s.ap)].concat(dis));
+      rs.style.display='grid';rs.innerHTML=`<div class="q" style="font-weight:700" data-k="t_reason"></div>`+opts.map(r=>`<button class="rsn" data-r="${r}" data-k="r_${r}"></button>`).join('');applyArenaLabels();
+      rs.querySelectorAll('.rsn').forEach(b=>b.addEventListener('click',()=>{if(!live()||done.v)return;const r=b.dataset.r;
+        if(s.ap.includes(r)){b.classList.add('ok');snd.hit();toast(t('ok_phish'),'ok');finish(700)}else{b.classList.add('bad');err(t('e_reason')+' '+t('r_'+s.ap[0]));rs.querySelector(`[data-r="${s.ap[0]}"]`)&&rs.querySelector(`[data-r="${s.ap[0]}"]`).classList.add('ok');finish(1700)}}));
+    }});
+  wrap.querySelector('.phb.s').addEventListener('click',()=>decide(false));wrap.querySelector('.phb.p').addEventListener('click',()=>decide(true));
+  return {stop(){clearInterval(iv);wrap.remove()},text:()=>t('t_phish')};
+};
+CH.url=task=>{
+  const d=task.d,done={v:false};const opts=shuffle([d.ok].concat(shuffle(d.f).slice(0,3)));
+  const wrap=el(`<div class="ph"><div class="timebar" style="visibility:${task.ttl?'visible':'hidden'}"><i></i></div><div class="urlopts">${opts.map(u=>`<button class="uo" data-u="${u}">🔒 https://${u}/</button>`).join('')}</div></div>`);A.appendChild(wrap);
+  const iv=bar(task,wrap,()=>{if(done.v)return;done.v=true;err(t('e_late'));wrap.querySelector(`[data-u="${d.ok}"]`).classList.add('ok');setTimeout(()=>{if(S.running&&!S.done)ok()},1300)});
+  wrap.querySelectorAll('.uo').forEach(b=>b.addEventListener('click',()=>{if(!live()||done.v)return;done.v=true;
+    if(b.dataset.u===d.ok){b.classList.add('ok');snd.hit();toast(t('ok_url'),'ok');setTimeout(()=>{if(S.running&&!S.done)ok()},600)}
+    else{b.classList.add('bad');wrap.querySelector(`[data-u="${d.ok}"]`).classList.add('ok');err(t('e_urlw')+' '+d.ok);setTimeout(()=>{if(S.running&&!S.done)ok()},1500)}}));
+  return {stop(){clearInterval(iv);wrap.remove()},text:()=>t('t_url',d.b)};
+};
+CH.flags=task=>{
+  const bad=new Set(task.bad);const sel=new Set();
+  const txt=(p,isBad)=>FP[p].neutral?(isBad?FP[p].bad:FP[p].good):`<span data-k="fp_${p}_${isBad?'bad':'good'}"></span>`;
+  const sp=(p)=>`<span class="fl" data-p="${p}">${txt(p,bad.has(p))}</span>`;
+  const wrap=el(`<div class="ph"><div class="card2 em"><div class="hd"><div><b data-k="em_from"></b>: ${sp('sender')}</div><div><b data-k="em_to"></b>: <span data-k="me"></span></div></div><div class="bd" style="padding-top:14px"><div style="margin-bottom:8px">${sp('greet')}</div><div style="margin-bottom:8px">${sp('urgent')}</div><div><a class="lnk" style="text-decoration:none">${sp('link')}</a></div><div style="margin-top:8px"><span class="attc">📎 ${sp('attach')}</span></div><div style="margin-top:12px;color:#6b7280">${sp('tone')}</div></div></div><button class="btn pri" id="flgdone" data-k="done"></button></div>`);A.appendChild(wrap);
+  wrap.querySelectorAll('.fl').forEach(f=>f.addEventListener('click',()=>{if(!live())return;const p=f.dataset.p;if(sel.has(p)){sel.delete(p);f.classList.remove('on')}else{sel.add(p);f.classList.add('on')}snd.pick()}));
+  wrap.querySelector('#flgdone').addEventListener('click',()=>{if(!live())return;let good=sel.size===bad.size;bad.forEach(p=>{if(!sel.has(p))good=false});
+    if(good){snd.hit();toast(t('ok_flags'),'ok');setTimeout(()=>{if(S.running&&!S.done)ok()},600)}else{err(t('e_flags'));sel.clear();wrap.querySelectorAll('.fl').forEach(f=>f.classList.remove('on'))}});
+  return {stop(){wrap.remove()},text:()=>t('t_flags')};
+};
+
+/* ================= СОБЫТИЯ ================= */
+$('#levels').addEventListener('click',e=>{const b=e.target.closest('.lv');if(!b)return;const i=+b.dataset.i;if(isLocked(i)){toast(t('lockedLvl'),'err');return}startLevel(i)});
+$('#reset').onclick=()=>startLevel(S.lvl);
+$('#send').onclick=()=>{post('submit');const r=result();openModal(()=>({html:`<h2>${t('sent')}</h2><p>${t('lvlLine',r.level,r.installed,r.total)}</p><p>${t('errorsN',r.errors)}</p>${r.completed?starsHtml(r.stars):`<p>${t('notDone')}</p>`}<div class="btns"><button class="btn pri" id="m-ok">${t('cont')}</button></div>`,bind(){$('#m-ok').onclick=()=>{hideModal()}}}))};
+$('#fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
+$('#mute').onclick=()=>{muted=!muted;LS.set('mrkhan_phish_mute',muted);renderMute();snd.pick()};
+renderMute();
+window.PhishGame={state:S,levels:LEVELS,startLevel,begin,cur:()=>cur,task:()=>curTask,result,prog};
+startLevel(0);
+
+</script>
+</body>
+</html>

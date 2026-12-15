@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Binary & Hex — MrKhanEdu VIP</title>
+<style>
+:root{--bg:#f4f6f8;--panel:#fff;--line:#e3e7ec;--text:#1b2430;--muted:#7a8696;--green:#0f9d63;--green-d:#0b8453;--blue:#3b82f6;--red:#e5484d;--redbg:#fde8e9;--gold:#b07d00}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:Inter,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+#app{min-height:100%;display:flex;flex-direction:column;background:var(--panel)}
+header{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.logo{width:34px;height:34px;border-radius:50%;background:#d9f5e8;display:grid;place-items:center;color:var(--green);font-weight:800;font-size:12px}
+.ttl{font-weight:600;font-size:15px}
+.vipb{background:linear-gradient(135deg,#f5b301,#e08a00);color:#fff;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700}
+.freeb{background:#e6f7ef;color:var(--green);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700}
+.sp{flex:1}
+.langs{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.langs button{border:0;background:#fff;padding:5px 11px;font-size:12px;font-weight:600;color:#556}
+.langs button.on{background:var(--green);color:#fff}
+.pill{border-radius:999px;padding:5px 11px;font-size:13px;background:#eef1f5;white-space:nowrap}
+.pill.err{background:var(--redbg);color:var(--red)}
+.pill.bestp{background:#fff6dc;color:var(--gold)}
+.ib{width:34px;height:34px;border-radius:50%;border:0;background:transparent;display:grid;place-items:center;color:#333}
+.ib:hover{background:#eef1f5}
+.send{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 14px;font-weight:600}
+.send:hover{background:#f4f6f8}
+main{flex:1;padding:14px 16px 20px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 16px;font-weight:600}
+.btn:hover{background:#f4f6f8}
+.btn.pri{background:var(--green);border-color:var(--green);color:#fff}
+.btn.pri:hover{background:var(--green-d)}
+.btn:disabled{opacity:.5;cursor:default}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-size:13px;color:var(--text);white-space:nowrap}
+.chip.on{background:var(--green);border-color:var(--green);color:#fff}
+.chip.lock{background:#f4f5f7;color:#8a93a0}
+.chip small{margin-left:4px;letter-spacing:1px}
+.panel{border:1px solid var(--line);border-radius:12px;padding:14px;background:#fff}
+.panel h4{margin:0 0 6px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#6b7a90}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);padding:9px 14px;border-radius:10px;font-size:13px;font-weight:600;max-width:92%;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30;background:#fff}
+#toast.show{opacity:1}
+#toast.err{color:var(--red);border:1px solid #f4b8ba;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+#toast.ok{color:var(--green);border:1px solid #a9e2c8;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+#modal{position:fixed;inset:0;background:rgba(20,26,34,.62);display:none;place-items:center;z-index:40;padding:16px}
+#modal.show{display:grid}
+.card{background:#fff;border-radius:16px;padding:26px 28px;max-width:400px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.card h2{margin:0 0 4px;font-size:20px}
+.card p{margin:4px 0;color:#566}
+.stars{font-size:36px;letter-spacing:6px;color:#f5b301;margin:8px 0}
+.stars i{font-style:normal;color:#d5dbe3}
+.btns{display:flex;gap:8px;margin-top:16px;justify-content:center;flex-wrap:wrap}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}
+.dots{display:flex;gap:5px;flex-wrap:wrap}
+.dots i{width:12px;height:12px;border-radius:50%;background:#dde3ea}
+.dots i.ok{background:var(--green)}.dots i.cur{background:var(--blue)}
+@media(max-width:560px){header{padding:8px 10px}main{padding:10px}}
+.bc{display:grid;grid-template-columns:240px 1fr;gap:16px;max-width:980px;margin:0 auto;align-items:start}
+.modes{display:flex;flex-direction:column;gap:6px}
+.mode{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 12px;font-size:13px;color:var(--text)}
+.mode.on{border-color:#5aa9ff;box-shadow:0 0 0 2px #cfe5ff;background:#f1f8ff}
+.mode.lock{background:#f4f5f7;color:#8a93a0}
+.mode small{color:var(--gold);font-weight:700}
+.mode i{font-style:normal;color:#f5b301;font-size:12px;letter-spacing:1px}
+.q{text-align:center;padding:10px 0 4px}
+.q .lab{color:#6b7a90;font-size:13px}
+.q .big{font-size:56px;font-weight:800;letter-spacing:2px;font-family:"Courier New",monospace;color:#1b2430;margin:4px 0}
+.q .big.bin{font-size:40px}
+.tg{display:flex;justify-content:center;gap:8px;margin:16px 0 6px;flex-wrap:wrap}
+.bit{width:58px;text-align:center}
+.bit .w{font-size:12px;color:#6b7a90;margin-bottom:4px;font-family:"Courier New",monospace}
+.bit button{width:100%;height:64px;border-radius:10px;border:2px solid #c9d2de;background:#fff;font-size:28px;font-weight:800;font-family:"Courier New",monospace;color:#8a97a8}
+.bit button.on{background:var(--green);border-color:var(--green-d);color:#fff}
+.sum{text-align:center;color:#556;margin:6px 0 10px}
+.sum b{font-size:22px;color:#1b2430}
+.ans{display:flex;gap:8px;justify-content:center;margin:14px 0}
+.ans input{width:200px;padding:10px 12px;border:2px solid #c9d2de;border-radius:10px;font-size:22px;text-align:center;font-family:"Courier New",monospace;text-transform:uppercase}
+.fall{position:relative;height:260px;border:2px solid #c9d2de;border-radius:10px;background:linear-gradient(#f7f9fc,#e8eef7);overflow:hidden;margin-bottom:6px}
+.fall .ground{position:absolute;left:0;right:0;bottom:0;height:6px;background:#e5484d}
+.chipf{position:absolute;padding:6px 14px;border-radius:8px;background:#3b82f6;color:#fff;font-weight:800;font-size:22px;font-family:"Courier New",monospace;transform:translateX(-50%)}
+.expl{margin-top:10px;padding:9px 12px;background:#fff7e6;border:1px solid #f3dca4;border-radius:8px;font-family:"Courier New",monospace;font-size:13px;color:#6b4a00;text-align:center}
+.timer{height:8px;border-radius:4px;background:#e3e7ec;overflow:hidden;margin:6px 0 4px}
+.timer i{display:block;height:100%;background:var(--blue);width:100%}
+.stat{display:flex;justify-content:center;gap:18px;color:#556;font-size:13px;margin:4px 0}
+.wtab{margin-top:12px;font-family:"Courier New",monospace;font-size:12px;color:#6b7a90;text-align:center}
+@media(max-width:760px){.bc{grid-template-columns:1fr}.bit{width:40px}.bit button{height:52px;font-size:22px}.q .big{font-size:44px}.q .big.bin{font-size:28px}}
+
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="logo">MKE</div>
+    <span class="ttl" id="ttl"></span><span class="vipb">★ VIP</span>
+    <div class="sp"></div>
+    <div class="langs" id="langs"></div>
+    <span class="pill" id="st1" style="display:none"></span>
+    <span class="pill err" id="errs"></span>
+    <span class="pill bestp" id="best" style="display:none"></span>
+    <button class="ib" id="reset"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
+    <button class="ib" id="fs"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button>
+    <button class="send" id="send"></button>
+  </header>
+  <main id="main"></main>
+</div>
+<div id="toast"></div>
+<div id="modal"><div class="card" id="card"></div></div>
+<script>
+/* VIP-версия: показывать только VIP-пользователям платформы. */
+const VIP=true;
+const GAME='binary-hex';
+/* ===== MrKhanEdu: общая часть игр ===== */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LANGS=['ru','uz','en'];
+const TX={
+ reset:{ru:'Начать заново',uz:'Qaytadan boshlash',en:'Restart'},
+ fs:{ru:'Во весь экран',uz:'To‘liq ekran',en:'Fullscreen'},
+ send:{ru:'Отправить',uz:'Yuborish',en:'Submit'},
+ sent:{ru:'Результат отправлен',uz:'Natija yuborildi',en:'Result sent'},
+ errors:{ru:'Ошибки: {0}',uz:'Xatolar: {0}',en:'Errors: {0}'},
+ best:{ru:'Лучший результат',uz:'Eng yaxshi natija',en:'Best result'},
+ again:{ru:'Заново',uz:'Qaytadan',en:'Again'},
+ next:{ru:'Дальше',uz:'Keyingisi',en:'Next'},
+ cont:{ru:'Продолжить',uz:'Davom etish',en:'Continue'},
+ ok:{ru:'Понятно',uz:'Tushunarli',en:'Got it'},
+ vipTitle:{ru:'🔒 Доступно в VIP',uz:'🔒 VIP’da mavjud',en:'🔒 Available in VIP'},
+ vipText:{ru:'Эта часть открывается с VIP-подпиской. Базовая часть доступна бесплатно.',uz:'Bu qism VIP obuna bilan ochiladi. Asosiy qism bepul.',en:'This part unlocks with a VIP subscription. The basic part is free.'},
+ notDone:{ru:'Не завершено.',uz:'Tugallanmadi.',en:'Not finished.'},
+ errCount:{ru:'Ошибок: {0}',uz:'Xatolar: {0}',en:'Errors: {0}'},
+ free:{ru:'БЕСПЛАТНО',uz:'BEPUL',en:'FREE'}
+};
+let lang=(()=>{try{const l=localStorage.getItem('mrkhan_lang');if(LANGS.includes(l))return l}catch(e){}
+  const n=(navigator.language||'ru').slice(0,2);return n==='uz'?'uz':n==='en'?'en':'ru'})();
+function t(k,...a){const e=TX[k];let s=e?(e[lang]||e.ru||e.en):k;a.forEach((v,i)=>{s=s.split('{'+i+'}').join(v)});return s}
+const S={errors:0,done:false};
+const starsFor=e=>e===0?3:e<=2?2:1;
+const starsHtml=n=>`<div class="stars">${'★'.repeat(n)}<i>${'★'.repeat(3-n)}</i></div>`;
+function store(){try{return JSON.parse(localStorage.getItem('mrkhan_'+GAME+'_'+(VIP?'vip':'free'))||'{}')}catch(e){return {}}}
+function storeSet(o){try{localStorage.setItem('mrkhan_'+GAME+'_'+(VIP?'vip':'free'),JSON.stringify(o))}catch(e){}}
+let toastT;
+function toast(msg,kind){const el=$('#toast');el.textContent=msg;el.className=kind+' show';clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),2800)}
+function err(msg){S.errors++;if(msg)toast(msg,'err');renderChrome();const m=$('#main');if(m){m.classList.remove('shake');void m.offsetWidth;m.classList.add('shake')}}
+function showModal(h){$('#card').innerHTML=h;$('#modal').classList.add('show')}
+function hideModal(){$('#modal').classList.remove('show')}
+function lockModal(){
+  post('vip');
+  showModal(`<h2>${t('vipTitle')}</h2><p>${t('vipText')}</p><div class="btns"><button class="btn pri" id="m-ok">${t('ok')}</button></div>`);
+  $('#m-ok').onclick=hideModal;
+}
+function post(type){
+  const d=Object.assign({source:'mrkhanedu-game',type,game:GAME,vip:VIP,lang,errors:S.errors,completed:S.done},result());
+  try{window.dispatchEvent(new CustomEvent('mrkhanedu:game',{detail:d}))}catch(e){}
+  try{if(window.parent&&window.parent!==window)window.parent.postMessage(d,'*')}catch(e){}
+}
+function renderChrome(){
+  document.documentElement.lang=lang;
+  document.title=t('title')+' — MrKhanEdu'+(VIP?' VIP':'');
+  $('#ttl').textContent=t('title');
+  $('#errs').textContent=t('errors',S.errors);
+  $('#reset').title=t('reset');$('#fs').title=t('fs');$('#send').textContent=t('send');
+  $('#langs').innerHTML=LANGS.map(l=>`<button data-l="${l}" class="${l===lang?'on':''}">${l.toUpperCase()}</button>`).join('');
+  const b=$('#best'),n=bestStars();b.style.display=n?'':'none';b.textContent=t('best')+': '+'★'.repeat(n);
+  const fb=$('#freeb');if(fb)fb.textContent=t('free');
+  if(typeof chromeExtra==='function')chromeExtra();
+}
+function bootChrome(){
+  $('#langs').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;lang=b.dataset.l;try{localStorage.setItem('mrkhan_lang',lang)}catch(x){}renderChrome();render()};
+  $('#fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
+  $('#send').onclick=()=>{
+    post('submit');const r=result();
+    showModal(`<h2>${t('sent')}</h2>${r.summary?`<p>${esc(r.summary)}</p>`:''}<p>${t('errCount',S.errors)}</p>${S.done?starsHtml(r.stars||0):`<p>${t('notDone')}</p>`}<div class="btns"><button class="btn pri" id="m-ok">${t('cont')}</button></div>`);
+    $('#m-ok').onclick=hideModal;
+  };
+}
+
+/* ===== Binary / Hex Decoder ===== */
+Object.assign(TX,{
+ title:{ru:'Двоичный и HEX-декодер',uz:'Ikkilik va HEX dekoder',en:'Binary & Hex Decoder'},
+ modes:{ru:'Режимы',uz:'Rejimlar',en:'Modes'},
+ m_d2b4:{ru:'Десятичное → двоичное (4 бита)',uz:'O‘nlik → ikkilik (4 bit)',en:'Decimal → binary (4-bit)'},
+ m_d2b8:{ru:'Десятичное → двоичное (8 бит)',uz:'O‘nlik → ikkilik (8 bit)',en:'Decimal → binary (8-bit)'},
+ m_b2d:{ru:'Двоичное → десятичное',uz:'Ikkilik → o‘nlik',en:'Binary → decimal'},
+ m_d2h:{ru:'Десятичное → HEX',uz:'O‘nlik → HEX',en:'Decimal → HEX'},
+ m_h2d:{ru:'HEX → десятичное',uz:'HEX → o‘nlik',en:'HEX → decimal'},
+ m_b2h:{ru:'Двоичное → HEX',uz:'Ikkilik → HEX',en:'Binary → HEX'},
+ m_fall:{ru:'Падающие числа (аркада)',uz:'Tushayotgan sonlar (arkada)',en:'Falling numbers (arcade)'},
+ m_time:{ru:'На время (60 сек)',uz:'Vaqtga (60 soniya)',en:'Time attack (60 s)'},
+ q_d2b:{ru:'Включите биты, чтобы получить число',uz:'Sonni hosil qilish uchun bitlarni yoqing',en:'Switch the bits on to make the number'},
+ q_b2d:{ru:'Переведите в десятичное',uz:'O‘nlikka o‘tkazing',en:'Convert to decimal'},
+ q_d2h:{ru:'Переведите в HEX',uz:'HEX ga o‘tkazing',en:'Convert to HEX'},
+ q_h2d:{ru:'Переведите HEX в десятичное',uz:'HEX ni o‘nlikka o‘tkazing',en:'Convert HEX to decimal'},
+ q_b2h:{ru:'Переведите в HEX',uz:'HEX ga o‘tkazing',en:'Convert to HEX'},
+ q_d2bs:{ru:'Запишите двоичным кодом',uz:'Ikkilik kodda yozing',en:'Write it in binary'},
+ sum:{ru:'Сумма',uz:'Yig‘indi',en:'Sum'},
+ check:{ru:'Проверить',uz:'Tekshirish',en:'Check'},
+ weights:{ru:'Веса битов',uz:'Bit og‘irliklari',en:'Bit weights'},
+ right:{ru:'Верно!',uz:'To‘g‘ri!',en:'Correct!'},
+ wrongA:{ru:'Неверно. ',uz:'Noto‘g‘ri. ',en:'Wrong. '},
+ round:{ru:'Раунд {0}/{1}',uz:'{0}/{1}-raund',en:'Round {0}/{1}'},
+ doneT:{ru:'Режим пройден!',uz:'Rejim bajarildi!',en:'Mode complete!'},
+ lives:{ru:'Жизни: {0}',uz:'Jonlar: {0}',en:'Lives: {0}'},
+ caught:{ru:'Поймано: {0}/{1}',uz:'Ushlandi: {0}/{1}',en:'Caught: {0}/{1}'},
+ timeLeft:{ru:'Осталось: {0} с',uz:'Qoldi: {0} s',en:'Time left: {0} s'},
+ scoreT:{ru:'Верных ответов: {0}',uz:'To‘g‘ri javoblar: {0}',en:'Correct answers: {0}'},
+ fallHint:{ru:'Включите биты, чтобы набрать падающее число до земли!',uz:'Son yerga tushguncha bitlarni yoqib uni yig‘ing!',en:'Set the bits to match a falling number before it hits the ground!'},
+ gameOver:{ru:'Игра окончена',uz:'O‘yin tugadi',en:'Game over'},
+ timeUp:{ru:'Время вышло!',uz:'Vaqt tugadi!',en:'Time is up!'},
+ start:{ru:'Старт',uz:'Boshlash',en:'Start'},
+ hintBits:{ru:'Подсказка: сложите веса включённых битов.',uz:'Maslahat: yoqilgan bitlar og‘irliklarini qo‘shing.',en:'Tip: add up the weights of the bits that are on.'}
+});
+const MODES=[
+ {id:'d2b4',k:'toggle',bits:4,vip:false},{id:'d2b8',k:'toggle',bits:8,vip:false},
+ {id:'b2d',k:'input',vip:true},{id:'d2h',k:'input',vip:true},{id:'h2d',k:'input',vip:true},{id:'b2h',k:'input',vip:true},
+ {id:'fall',k:'fall',vip:true},{id:'time',k:'time',vip:true}
+];
+const ROUNDS=10,CATCH=12,TIME=60;
+let saved=store(),B=null,tm=null;
+function bestStars(){const v=Object.values(saved).filter(x=>typeof x==='number');return v.length?Math.max(...v):0}
+const mode=()=>MODES.find(m=>m.id===B.id);
+const bin=(n,b)=>n.toString(2).padStart(b,'0');
+const hx=n=>n.toString(16).toUpperCase().padStart(2,'0');
+const terms=n=>{const a=[];for(let i=7;i>=0;i--)if(n&(1<<i))a.push(1<<i);return a.join('+')};
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function genQ(type,bits){
+  const n=type==='d2b'?rnd(1,(1<<bits)-1):type==='d2h'||type==='h2d'?rnd(16,255):rnd(10,255);
+  return{type,n,bits};
+}
+function show(q){
+  switch(q.type){
+   case 'd2b':return String(q.n);
+   case 'b2d':case 'b2h':return bin(q.n,8);
+   case 'd2h':case 'd2bs':return String(q.n);
+   case 'h2d':return hx(q.n);
+  }
+}
+function isBinShow(q){return q.type==='b2d'||q.type==='b2h'}
+function expected(q){return q.type==='b2d'||q.type==='h2d'?String(q.n):q.type==='d2h'||q.type==='b2h'?hx(q.n):q.type==='d2bs'?bin(q.n,8):''}
+function normAns(q,a){
+  a=a.trim().toUpperCase().replace(/\s+/g,'');
+  if(q.type==='d2h'||q.type==='b2h'){a=a.replace(/^0X/,'');return a.replace(/^0+(?=.)/,'')===hx(q.n).replace(/^0+(?=.)/,'')}
+  if(q.type==='d2bs')return a.replace(/^0+(?=.)/,'')===bin(q.n,8).replace(/^0+(?=.)/,'');
+  return a===String(q.n);
+}
+function explain(q){
+  const n=q.n;
+  switch(q.type){
+   case 'd2b':case 'd2bs':return `${n} = ${terms(n)} → ${bin(n,q.type==='d2b'?q.bits:8)}`;
+   case 'b2d':return `${bin(n,8)} = ${terms(n)} = ${n}`;
+   case 'd2h':return `${n} = ${n>>4}×16 + ${n&15} → ${hx(n)}`;
+   case 'h2d':return `${hx(n)} = ${n>>4}×16 + ${n&15} = ${n}`;
+   case 'b2h':return `${bin(n,8).slice(0,4)} = ${(n>>4).toString(16).toUpperCase()}, ${bin(n,8).slice(4)} = ${(n&15).toString(16).toUpperCase()} → ${hx(n)}`;
+  }
+}
+function result(){
+  const m=B&&mode();
+  const mm=m?m.id:'';
+  const stars=S.done&&B?B.stars||0:0;
+  return{mode:mm,round:B?B.i:0,rounds:ROUNDS,score:B?B.score:0,stars,summary:m?t('m_'+mm):''};
+}
+function clearT(){if(tm){clearInterval(tm);tm=null}}
+function startMode(id){
+  clearT();hideModal();
+  const m=MODES.find(x=>x.id===id);
+  if(m.vip&&!VIP)return lockModal();
+  S.errors=0;S.done=false;
+  B={id,i:0,score:0,lives:3,bits:new Array(m.bits||8).fill(0),q:null,wrong:0,stars:0,chips:[],time:TIME,started:false,over:false,fb:'',expl:''};
+  if(m.k==='toggle'||m.k==='input')nextQ();
+  render();renderChrome();
+}
+function nextQ(){
+  const m=mode();
+  if(m.k==='toggle')B.q=genQ('d2b',m.bits);
+  else if(m.k==='input')B.q=genQ(m.id==='d2h'?'d2h':m.id==='h2d'?'h2d':m.id==='b2d'?'b2d':'b2h');
+  else if(m.k==='time')B.q=genQ(['b2d','d2h','h2d','b2h','d2bs'][rnd(0,4)]);
+  B.bits=B.bits.map(()=>0);B.expl='';
+}
+function finish(stars){
+  B.over=true;B.stars=stars;S.done=stars>0||B.id==='fall'&&B.won;
+  if(stars>0){S.done=true;if(stars>(saved[B.id]||0)){saved[B.id]=stars;storeSet(saved)}post('complete')}
+  renderChrome();render();
+  const m=mode();
+  const idx=MODES.findIndex(x=>x.id===B.id),nx=MODES[idx+1];
+  const title=m.k==='fall'?(stars>0?t('doneT'):t('gameOver')):m.k==='time'?t('timeUp'):t('doneT');
+  showModal(`<h2>${title}</h2>${stars>0?starsHtml(stars):''}<p>${m.k==='time'?t('scoreT',B.score):m.k==='fall'?t('caught',B.score,CATCH):t('errCount',S.errors)}</p><div class="btns"><button class="btn" id="m-again">${t('again')}</button>${nx?`<button class="btn pri" id="m-next">${t('next')}</button>`:''}</div>`);
+  $('#m-again').onclick=()=>startMode(B.id);
+  const n=$('#m-next');if(n)n.onclick=()=>{hideModal();if(nx.vip&&!VIP)return lockModal();startMode(nx.id)};
+}
+/* --- раунды --- */
+function sumBits(){return B.bits.reduce((a,v,i)=>a+v*(1<<(B.bits.length-1-i)),0)}
+function roundOk(){
+  B.score++;B.fb='ok';
+  if(mode().k==='time'){nextQ();render();return}
+  if(B.score>=ROUNDS)return finish(starsFor(S.errors));
+  B.i=B.score;nextQ();render();
+}
+function wrongInput(q,msg){err();B.expl=explain(q);toast(t('wrongA')+explain(q),'err');render()}
+function checkToggle(){
+  if(sumBits()===B.q.n){toast(t('right'),'ok');roundOk()}
+  else{err();B.expl=t('hintBits');render()}
+}
+function checkInput(){
+  const v=$('#ans')?$('#ans').value:'';
+  if(!v.trim())return;
+  if(normAns(B.q,v)){toast(t('right'),'ok');roundOk()}
+  else{
+    if(mode().k==='time'){err();toast(t('wrongA')+explain(B.q),'err');nextQ();render()}
+    else wrongInput(B.q);
+  }
+}
+/* --- падающие числа --- */
+function spawnChip(){
+  const n=rnd(1,255);B.chips.push({n,x:rnd(12,88),y:-30});
+}
+function startFall(){
+  B.started=true;B.chips=[];spawnChip();let last=Date.now(),sp=0;
+  tm=setInterval(()=>{
+    const now=Date.now(),dt=(now-last)/1000;last=now;sp+=dt;
+    const speed=26+B.score*3;
+    B.chips.forEach(c=>c.y+=speed*dt);
+    if(sp>Math.max(2.6,5-B.score*.2)&&B.chips.length<3){sp=0;spawnChip()}
+    const H=$('#fall')?$('#fall').clientHeight:260;
+    const hit=B.chips.filter(c=>c.y>H-34);
+    if(hit.length){B.chips=B.chips.filter(c=>c.y<=H-34);B.lives-=hit.length;err();
+      if(B.lives<=0){clearT();return finish(0)}}
+    drawFall();
+  },60);
+  render();
+}
+function drawFall(){
+  const f=$('#fall');if(!f)return;
+  f.querySelectorAll('.chipf').forEach(e=>e.remove());
+  B.chips.forEach(c=>{const e=document.createElement('div');e.className='chipf';e.textContent=c.n;e.style.left=c.x+'%';e.style.top=c.y+'px';f.appendChild(e)});
+  const s=$('#fstat');if(s)s.innerHTML=`<span>${t('lives',B.lives)}</span><span>${t('caught',B.score,CATCH)}</span>`;
+}
+function fallCheck(){
+  const v=sumBits(),i=B.chips.findIndex(c=>c.n===v);
+  if(i>=0){
+    B.chips.splice(i,1);B.score++;B.bits=B.bits.map(()=>0);
+    if(B.score>=CATCH){clearT();B.won=true;return finish(Math.max(1,B.lives))}
+    if(!B.chips.length)spawnChip();
+  }
+  render();
+}
+function startTime(){
+  B.started=true;B.time=TIME;nextQ();const t0=Date.now();
+  tm=setInterval(()=>{
+    B.time=Math.max(0,TIME-(Date.now()-t0)/1000);
+    const bar=$('#tbar');if(bar)bar.style.width=(B.time/TIME*100)+'%';
+    const tl=$('#tleft');if(tl)tl.textContent=t('timeLeft',Math.ceil(B.time));
+    if(B.time<=0){clearT();const sc=B.score;finish(sc>=14?3:sc>=10?2:sc>=6?1:0);}
+  },200);
+  render();
+}
+/* --- рендер --- */
+function togglesHtml(){
+  const n=B.bits.length;
+  return `<div class="tg">${B.bits.map((v,i)=>`<div class="bit"><div class="w">${1<<(n-1-i)}</div><button data-b="${i}" class="${v?'on':''}">${v}</button></div>`).join('')}</div><div class="sum">${t('sum')}: <b>${sumBits()}</b></div>`;
+}
+function render(){
+  const modesHtml=MODES.map(m=>`<button class="mode ${B&&B.id===m.id?'on':''} ${m.vip&&!VIP?'lock':''}" data-m="${m.id}"><span>${m.vip&&!VIP?'🔒 ':''}${t('m_'+m.id)}</span>${saved[m.id]?`<i>${'★'.repeat(saved[m.id])}</i>`:''}</button>`).join('');
+  let body='';
+  if(!B)body=`<div class="panel"><h4>${t('modes')}</h4><p>${t('hintBits')}</p></div>`;
+  else{
+    const m=mode(),q=B.q;
+    if(m.k==='toggle'){
+      body=`<div class="panel"><div class="dots">${Array.from({length:ROUNDS},(_,i)=>`<i class="${i<B.score?'ok':i===B.score?'cur':''}"></i>`).join('')}</div>
+        <div class="q"><div class="lab">${t('q_d2b')} · ${t('round',Math.min(B.score+1,ROUNDS),ROUNDS)}</div><div class="big">${q.n}</div></div>${togglesHtml()}
+        <div class="ans"><button class="btn pri" id="chk">${t('check')}</button></div>${B.expl?`<div class="expl">${esc(B.expl)}</div>`:''}</div>`;
+    }else if(m.k==='input'||m.k==='time'){
+      if(m.k==='time'&&!B.started)body=`<div class="panel" style="text-align:center"><p>${t('m_time')}</p><button class="btn pri" id="go">${t('start')}</button></div>`;
+      else body=`<div class="panel">${m.k==='time'?`<div class="timer"><i id="tbar" style="width:${B.time/TIME*100}%"></i></div><div class="stat"><span id="tleft">${t('timeLeft',Math.ceil(B.time))}</span><span>${t('scoreT',B.score)}</span></div>`:`<div class="dots">${Array.from({length:ROUNDS},(_,i)=>`<i class="${i<B.score?'ok':i===B.score?'cur':''}"></i>`).join('')}</div>`}
+        <div class="q"><div class="lab">${t('q_'+q.type)}${m.k==='input'?' · '+t('round',Math.min(B.score+1,ROUNDS),ROUNDS):''}</div><div class="big ${isBinShow(q)?'bin':''}">${show(q)}</div></div>
+        <div class="ans"><input id="ans" autocomplete="off" inputmode="${q.type==='h2d'||q.type==='d2h'||q.type==='b2h'?'text':'numeric'}" autofocus><button class="btn pri" id="chk">${t('check')}</button></div>
+        ${B.expl?`<div class="expl">${esc(B.expl)}</div>`:''}<div class="wtab">128 64 32 16 8 4 2 1</div></div>`;
+    }else if(m.k==='fall'){
+      if(!B.started)body=`<div class="panel" style="text-align:center"><p>${t('fallHint')}</p><button class="btn pri" id="go">${t('start')}</button></div>`;
+      else body=`<div class="panel"><div class="stat" id="fstat"></div><div class="fall" id="fall"><div class="ground"></div></div>${togglesHtml()}</div>`;
+    }
+  }
+  $('#main').innerHTML=`<div class="bc"><div class="modes"><h4 style="margin:0 0 4px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#6b7a90">${t('modes')}</h4>${modesHtml}</div><div>${body}</div></div>`;
+  $('#main').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>startMode(b.dataset.m));
+  $('#main').querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.b;B.bits[i]^=1;
+    if(mode().k==='fall')fallCheck();
+    else{render();if(mode().k==='toggle'&&sumBits()===B.q.n)checkToggle()}
+  });
+  const chk=$('#chk');if(chk)chk.onclick=()=>mode().k==='toggle'?checkToggle():checkInput();
+  const a=$('#ans');if(a){a.onkeydown=e=>{if(e.key==='Enter')checkInput()};a.focus()}
+  const go=$('#go');if(go)go.onclick=()=>mode().k==='fall'?startFall():startTime();
+  if(B&&mode().k==='fall'&&B.started)drawFall();
+}
+function chromeExtra(){}
+bootChrome();
+$('#reset').onclick=()=>{saved={};storeSet(saved);clearT();B=null;S.errors=0;S.done=false;renderChrome();render()};
+window.Game={MODES,state:S,get B(){return B},startMode,genQ,normAns,explain,expected,sumBits,roundOk};
+renderChrome();render();
+
+</script>
+</body>
+</html>

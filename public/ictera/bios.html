@@ -1,0 +1,767 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BIOS & Windows Setup VIP — MrKhanEdu</title>
+<style>
+:root{--bg:#f1f5f9;--panel:#fff;--panel2:#f4f6f8;--line:#e2e8f0;--text:#0f172a;--muted:#64748b;--red:#e5484d;--green:#0f9d63;--gold:#d99a00;--accent:#2563eb;--arena1:#dbeafe;--arena2:#e0f2fe;--grid:rgba(37,99,235,.09);--cardbg:#fff}
+body.vip{--bg:#07080d;--panel:#0f111a;--panel2:#141722;--line:#272b3a;--text:#e9ecf6;--muted:#8b93a8;--red:#ff2d4d;--gold:#ffc552;--accent:#ff2d4d;--arena1:#0b0d14;--arena2:#151a2a;--grid:rgba(255,255,255,.055);--cardbg:#141722}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:Inter,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+body.vip{background:radial-gradient(900px 500px at 12% -10%,rgba(255,45,77,.16),transparent 60%),radial-gradient(800px 500px at 100% 110%,rgba(80,110,255,.14),transparent 60%),var(--bg)}
+button{font:inherit;cursor:pointer;color:inherit}
+#app{height:100%;display:flex;flex-direction:column;min-height:560px}
+header{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap;background:var(--panel)}
+body.vip header{background:rgba(10,11,18,.75);backdrop-filter:blur(6px)}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800}
+.logo i{width:32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-style:normal}
+.logo small{display:block;font-weight:500;color:var(--muted);font-size:11px;line-height:1}
+.vip-b{font-weight:800;letter-spacing:.12em;font-size:12px;padding:5px 10px;border-radius:7px;color:#2a1b00;background:linear-gradient(135deg,#ffe29a,#ffb347 55%,#ff9a3c);box-shadow:0 0 14px rgba(255,170,60,.5)}
+.levels{display:flex;gap:5px;flex-wrap:wrap}
+.lv{position:relative;border:1px solid var(--line);background:var(--panel);border-radius:8px;min-width:34px;height:30px;padding:0 9px;font-size:13px;font-weight:700;color:var(--muted)}
+.lv.on{color:#fff;background:var(--accent);border-color:var(--accent)}
+.lv.done{color:var(--gold)}.lv.on.done{color:#fff}
+.lv.lock{opacity:.4;cursor:not-allowed}
+.lv small{display:block;position:absolute;left:0;right:0;bottom:-1px;font-size:7px;line-height:7px;letter-spacing:1px;color:var(--gold);text-align:center}
+.sp{flex:1}
+.pill{border-radius:999px;padding:5px 11px;font-size:13px;background:var(--panel2);border:1px solid var(--line);white-space:nowrap}
+.pill.err{color:var(--red)}
+.ib{width:34px;height:34px;border-radius:50%;border:0;background:transparent;display:grid;place-items:center;color:var(--text)}
+.ib:hover{background:var(--panel2)}
+.send{border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:7px 14px;font-weight:600}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(300px,1fr) 300px;gap:14px;padding:14px 16px 16px}
+#arenaWrap{position:relative;min-height:0;display:flex}
+#arena{position:relative;flex:1;border-radius:16px;overflow:hidden;border:1px solid var(--line);touch-action:none;user-select:none;-webkit-user-select:none;min-height:360px;
+  background:linear-gradient(135deg,var(--arena1),var(--arena2));}
+#arena::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:40px 40px}
+#arena.flash-ok{animation:fok .25s}
+#arena.flash-err{animation:ferr .3s}
+@keyframes fok{50%{box-shadow:inset 0 0 0 4px rgba(16,185,129,.55)}}
+@keyframes ferr{25%{transform:translateX(-5px)}50%{transform:translateX(5px);box-shadow:inset 0 0 0 4px rgba(239,68,68,.6)}75%{transform:translateX(-3px)}}
+#side{display:flex;flex-direction:column;gap:12px;min-height:0}
+.box{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--panel);line-height:1.5}
+#lvlName{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+#taskText{font-size:17px;font-weight:700;min-height:52px}
+.bar{height:10px;border-radius:6px;background:var(--panel2);border:1px solid var(--line);overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),#34d399);transition:width .25s}
+.hintbox{font-size:13px;color:var(--muted)}
+.hintbox b{color:var(--text)}
+#touchbar{display:none;gap:6px;margin-top:10px;flex-wrap:wrap}
+.coarse #touchbar{display:flex}
+.chip{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:6px 12px;font-weight:600;font-size:13px}
+.chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+#toast{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);padding:9px 14px;border-radius:10px;font-size:13px;font-weight:600;max-width:92%;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s;z-index:6;background:var(--panel);border:1px solid var(--line)}
+#toast.show{opacity:1}#toast.err{color:var(--red);border-color:var(--red)}#toast.ok{color:var(--green);border-color:var(--green)}
+#modal{position:absolute;inset:0;background:rgba(15,23,42,.6);display:none;place-items:center;z-index:30;padding:16px;backdrop-filter:blur(3px);border-radius:16px}
+#modal.show{display:grid}
+.card{background:var(--cardbg);color:var(--text);border:1px solid var(--line);border-radius:18px;padding:24px 26px;max-width:460px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35);max-height:100%;overflow:auto}
+.card h2{margin:0 0 4px;font-size:21px}.card p{margin:4px 0;color:var(--muted)}
+.card ul{text-align:left;margin:10px 0 0;padding-left:20px;color:var(--text);font-size:13px;line-height:1.55}
+.stars{font-size:36px;letter-spacing:6px;color:#f5b301;margin:8px 0}.stars i{font-style:normal;color:#9aa3b2;opacity:.4}
+.btns{display:flex;gap:8px;margin-top:16px;justify-content:center;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:9px 16px;font-weight:600}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+/* игровые объекты */
+.tgt{position:absolute;border-radius:50%;cursor:pointer;touch-action:none;animation:pop .18s ease-out}
+.tgt svg{width:100%;height:100%;display:block;pointer-events:none}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+.tgt.hit{transform:scale(1.3);opacity:0;transition:.15s}
+.ico{position:absolute;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;text-align:center;border-radius:8px;padding:3px;cursor:default;color:var(--text)}
+.ico svg{pointer-events:none;display:block}
+.ico span{pointer-events:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 3px;border-radius:3px}
+.ico.sel{background:rgba(37,99,235,.22);outline:1px solid rgba(37,99,235,.7)}
+body.vip .ico.sel{background:rgba(255,45,77,.22);outline:1px solid rgba(255,45,77,.8)}
+.ico.armed{background:rgba(37,99,235,.2);outline:1px dotted var(--accent)}
+.ico.drag{cursor:grabbing;z-index:20;filter:drop-shadow(0 8px 10px rgba(0,0,0,.3))}
+.ico.back{transition:left .25s,top .25s}
+.ico.gone{transition:.25s;opacity:0;transform:scale(.5)}
+.fold{position:absolute;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 6px;border:2px dashed var(--line);border-radius:12px;background:rgba(255,255,255,.35);font-weight:700;font-size:12px;text-align:center}
+body.vip .fold{background:rgba(255,255,255,.04)}
+.fold small{font-weight:500;color:var(--muted);font-size:10px}
+.fold.ok{border-color:#10b981;background:rgba(16,185,129,.2)}.fold.bad{border-color:#ef4444;background:rgba(239,68,68,.2)}
+.rubber{position:absolute;border:1.5px solid var(--accent);background:rgba(37,99,235,.15);pointer-events:none;z-index:15}
+body.vip .rubber{background:rgba(255,45,77,.15)}
+.chips{position:absolute;left:0;right:0;display:flex;gap:8px;justify-content:center;pointer-events:none}
+.chips b{min-width:60px;padding:6px 12px;border-radius:999px;border:2px solid var(--line);background:var(--panel);text-align:center;font-size:13px}
+.chips b.on{border-color:var(--green);color:var(--green)}
+.list{position:absolute;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:auto;touch-action:pan-y;overscroll-behavior:contain}
+.row{padding:8px 12px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center;cursor:pointer;font-size:13px}
+.row:hover{background:var(--panel2)}
+.cmenu{position:absolute;z-index:25;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.3);min-width:150px;padding:4px}
+.cmenu div{padding:7px 12px;border-radius:6px;cursor:pointer;font-size:13px}.cmenu div:hover{background:var(--accent);color:#fff}
+.zone{position:absolute;border:2.5px dashed var(--accent);border-radius:10px;background:rgba(37,99,235,.08);pointer-events:none}
+body.vip .zone{background:rgba(255,45,77,.08)}
+.zone.ok{border-color:#10b981;background:rgba(16,185,129,.15)}
+.win{position:absolute;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.25);overflow:hidden;display:flex;flex-direction:column}
+.win .tb{height:30px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 8px;cursor:grab;font-size:12px;font-weight:700;touch-action:none}
+.win .tb span.b{display:flex;gap:6px}.win .tb u{text-decoration:none;width:18px;height:18px;border-radius:4px;background:rgba(255,255,255,.25);display:grid;place-items:center;cursor:pointer;font-size:11px}
+.win .bd{flex:1;padding:10px;display:flex;flex-direction:column;gap:6px}.win .bd i{display:block;height:8px;border-radius:4px;background:var(--line)}
+.win .rs{position:absolute;right:0;bottom:0;width:20px;height:20px;cursor:nwse-resize;background:linear-gradient(135deg,transparent 50%,var(--accent) 50%);touch-action:none}
+.donebtn{position:absolute;left:50%;bottom:16px;transform:translateX(-50%)}
+@media (max-width:900px){main{grid-template-columns:1fr;grid-template-rows:minmax(380px,60vh) auto;overflow:auto}body{overflow:auto}}
+.post{position:absolute;inset:0;background:#05070b;color:#d1fae5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:ui-monospace,Menlo,Consolas,monospace;padding:20px;text-align:center}
+.post .brand{font-size:clamp(30px,6vw,52px);font-weight:900;letter-spacing:.14em;color:#fff}
+.post pre{margin:0;font-size:12px;color:#86efac;text-align:left;line-height:1.6}
+.keys{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.kb{min-width:58px;padding:11px 12px;border-radius:8px;border:2px solid #334155;background:#0f172a;color:#e2e8f0;font:700 14px ui-monospace,Menlo,monospace;cursor:pointer}
+.kb:hover{border-color:#38bdf8}.kb.bad{border-color:#ef4444;color:#fca5a5}.kb.good{border-color:#22c55e}
+.post .timebar{background:#111827;border-color:#1f2937}
+.bios{position:absolute;inset:10px;background:#0a2a6b;border:3px solid #9fb4e8;color:#e5edff;font-family:ui-monospace,Menlo,Consolas,monospace;display:flex;flex-direction:column;font-size:13px;z-index:2}
+.bios .tabs{display:flex;background:#0e3a9c;border-bottom:2px solid #9fb4e8;flex-wrap:wrap}
+.bios .tab{padding:8px 16px;cursor:pointer;color:#cfe0ff}.bios .tab.on{background:#e5edff;color:#0a2a6b;font-weight:800}
+.bios .body{flex:1;display:flex;min-height:0}
+.bios .items{flex:1.4;padding:12px;overflow:auto;touch-action:pan-y}
+.bios .help{flex:1;border-left:2px solid #9fb4e8;padding:14px;color:#cfe0ff;line-height:1.55}
+.bi{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;cursor:pointer}
+.bi:hover,.bi.sel{background:#e5edff;color:#0a2a6b}.bi b{color:#fde68a}.bi:hover b,.bi.sel b{color:#b91c1c}
+.bi.static{cursor:default}.bi.static:hover{background:none;color:inherit}.bi.static:hover b{color:#fde68a}
+.bi.bm{cursor:default}.bm button{background:#0e3a9c;color:#fff;border:1px solid #9fb4e8;border-radius:3px;cursor:pointer;padding:2px 9px;margin-left:4px}
+.bi.bm:hover{background:#13419f;color:#e5edff}
+.bios .foot{border-top:2px solid #9fb4e8;padding:6px 12px;color:#cfe0ff;font-size:12px}
+.bxbtn{display:block;width:100%;text-align:left;margin-top:8px;padding:11px 12px;background:#0e3a9c;border:1px solid #9fb4e8;color:#fff;cursor:pointer;font:inherit}
+.bxbtn:hover{background:#e5edff;color:#0a2a6b}
+.bsec{margin:10px 0 4px;color:#93b3ff;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.bpr{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);background:#0e3a9c;border:2px solid #fff;padding:16px;z-index:5;display:flex;flex-direction:column;gap:8px;min-width:260px}
+.bpr input{padding:7px;font:inherit}.bpr button{padding:7px;font:inherit;cursor:pointer}
+.wnd{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(700px,94%);max-height:96%;background:#fff;color:#111827;border-radius:6px;box-shadow:0 20px 50px rgba(0,0,0,.4);overflow:auto;font-family:"Segoe UI",system-ui,sans-serif}
+.wnd .wt{background:#0b5cc7;color:#fff;padding:8px 14px;font-weight:600;font-size:13px}
+.wnd .wb{padding:20px 26px;min-height:200px}
+.wnd h3{margin:0 0 6px;font-weight:600;font-size:19px;color:#0b3d91}
+.wnd .q{margin:6px 0 14px;color:#374151;font-size:14px;line-height:1.5}
+.wopt{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid #d1d5db;border-radius:4px;margin-bottom:8px;cursor:pointer;background:#f9fafb}
+.wopt:hover{background:#eef4ff}.wopt.sel{border-color:#0b5cc7;background:#e0ecff}
+.wopt i{width:16px;height:16px;border:2px solid #6b7280;border-radius:50%;flex:none;position:relative}.wopt.sel i{border-color:#0b5cc7}.wopt.sel i::after{content:"";position:absolute;inset:3px;background:#0b5cc7;border-radius:50%}
+.wopt.chk i{border-radius:3px}.wopt.chk.sel i::after{border-radius:1px}
+.wnd .wf{padding:12px 26px;background:#f3f4f6;display:flex;justify-content:flex-end;gap:8px;border-top:1px solid #e5e7eb}
+.wbtn{padding:7px 22px;border:1px solid #9ca3af;background:#fff;border-radius:3px;cursor:pointer;font:inherit;color:#111827}.wbtn.pri{background:#0b5cc7;border-color:#0b5cc7;color:#fff}.wbtn:disabled{opacity:.4;cursor:not-allowed}
+.dtab{border:1px solid #d1d5db;border-radius:4px;overflow:hidden}
+.drow{display:grid;grid-template-columns:1fr 84px 96px;gap:8px;padding:8px 10px;border-bottom:1px solid #e5e7eb;cursor:pointer;font-size:13px}
+.drow.dh{background:#f3f4f6;font-weight:600;cursor:default}.drow.sel{background:#cfe0ff}.drow.u{color:#6b7280}.drow.fmt{font-weight:600}
+.dgrp{font-weight:700;font-size:12px;padding:6px 10px;background:#eef2f7;color:#334155}
+.dbar{display:flex;gap:8px;margin:10px 0 0;flex-wrap:wrap;align-items:center}.dbar input{width:84px;padding:6px;border:1px solid #9ca3af;border-radius:3px;font:inherit}
+.frm label{display:block;font-size:13px;margin:10px 0 3px;color:#374151}.frm input{width:100%;padding:8px;border:1px solid #9ca3af;border-radius:3px;font:inherit}
+.rules{margin:10px 0 0;padding-left:18px;font-size:12.5px;color:#4b5563}
+.hsel{background:var(--panel2,var(--panel));color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit;font-size:13px;font-weight:600}
+.tg{display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;user-select:none;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel2,var(--panel))}
+.tg input{accent-color:var(--red);margin:0}
+.pill.low{color:var(--red);border-color:var(--red);animation:blink .6s infinite alternate}
+@keyframes blink{to{opacity:.55}}
+#lbm{position:fixed;inset:0;z-index:100;display:none;place-items:center;padding:16px;background:rgba(10,14,22,.6);backdrop-filter:blur(3px)}
+#lbm.show{display:grid}
+#lbc{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:22px;max-width:580px;width:100%;max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+#lbc h2{margin:0 0 12px;font-size:20px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.lbt{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}
+.lbt th{color:var(--muted);text-align:left;font-weight:600;padding:6px;font-size:12px}
+.lbt td{padding:7px 6px;border-top:1px solid var(--line)}
+.lbt tr.me td{color:var(--gold,#e8a200);font-weight:700}
+.lbt .num{text-align:right;font-variant-numeric:tabular-nums}
+.lbe{color:var(--muted);text-align:center;padding:22px 0}
+.pn{margin:10px 0 2px;display:flex;gap:8px;align-items:center;justify-content:center;font-size:13px;color:var(--muted)}
+.pn input{background:var(--panel2,var(--panel));color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font:inherit;width:150px;text-align:center}
+.sc{font-size:22px;font-weight:800;margin:6px 0}
+#lbc .btn{font-size:13px;padding:7px 14px}
+.timebar{width:min(360px,70%);height:8px;border-radius:5px;background:var(--panel2);border:1px solid var(--line);overflow:hidden}.timebar i{display:block;height:100%;background:var(--accent);width:100%}
+
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="logo"><i>💾</i><div><span data-i18n="gameTitle"></span><small>MrKhanEdu</small></div></div>
+    <span class="vip-b">VIP</span>
+    <div class="levels" id="levels"></div>
+    <div class="sp"></div>
+    <label class="tg"><input type="checkbox" id="timed"><span data-i18n="timed"></span></label>
+    <span class="pill" id="tm">⏱ 00:00</span>
+    <span class="pill" id="cnt"></span>
+    <span class="pill err" id="errs"></span>
+    <select class="hsel" id="lang"><option value="ru">RU</option><option value="uz">UZ</option><option value="en">EN</option></select>
+    <button class="ib" id="lbBtn" data-i18n-title="lbT">🏆</button>
+    <button class="ib" id="mute" data-i18n-title="muteT"></button>
+    <button class="ib" id="reset" data-i18n-title="resetT">↺</button>
+    <button class="ib" id="fs" data-i18n-title="fsT">⛶</button>
+    <button class="send" id="send" data-i18n="send"></button>
+  </header>
+  <main>
+    <div id="arenaWrap">
+      <div id="arena"></div>
+      <div id="toast"></div>
+      <div id="modal"><div class="card" id="card"></div></div>
+    </div>
+    <div id="side">
+      <div class="box">
+        <div id="lvlName"></div>
+        <div id="taskText"></div>
+        <div class="bar"><i id="bar"></i></div>
+      </div>
+      <div class="box hintbox"><div id="hint"></div></div>
+    </div>
+  </main>
+</div>
+<div id="lbm"><div id="lbc"></div></div>
+<script>
+/* ================= ОБЩИЙ МОДУЛЬ: языки, рекорды, режим на время ================= */
+const GAME='bios-setup-vip',LIMIT_K=20,LIMIT_B=40;
+const LEADERBOARD_URL='';   // необязательно: адрес API платформы для общих рекордов (POST результат / GET ?game=&level=)
+const LANGS=['ru','uz','en'];
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const QP=(()=>{try{return new URLSearchParams(location.search)}catch(e){return {get(){return null}}}})();
+let lang=QP.get('lang')||LS.get('mrkhan_lang','ru');if(!LANGS.includes(lang))lang='ru';
+if(QP.get('name'))LS.set('mrkhan_player',String(QP.get('name')).slice(0,16));
+const TT={ru:{},uz:{},en:{}};
+const t=(k,...a)=>{let s=TT[lang][k];if(s===undefined)s=TT.ru[k];if(s===undefined)return k;return typeof s==='function'?s(...a):s};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=s=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+const clock={t0:0,acc:0,run:false,start(){this.acc=0;this.t0=Date.now();this.run=true},stop(){if(this.run){this.acc+=Date.now()-this.t0;this.run=false}},resume(){if(!this.run){this.t0=Date.now();this.run=true}},get sec(){return (this.acc+(this.run?Date.now()-this.t0:0))/1000}};
+function applyStatic(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll('[data-i18n]').forEach(e=>e.textContent=t(e.dataset.i18n));
+  document.querySelectorAll('[data-i18n-title]').forEach(e=>e.title=t(e.dataset.i18nTitle));
+  const l=document.getElementById('lang');if(l)l.value=lang;
+  const g=document.getElementById('timed');if(g)g.checked=!!S.timed;
+}
+/* --- режим на время и очки --- */
+const limitFor=i=>LEVELS[i].lim||Math.round(levelPartCount(i)*LIMIT_K+LIMIT_B);
+function scoreOf(er,tm,timed,rem){let s=Math.max(50,1000-er*70-Math.round(tm)*2);if(timed)s=Math.round((s+Math.max(0,rem)*4)*1.25);return s}
+function tickClock(){
+  const el=document.getElementById('tm');if(!el)return;
+  if(S.timed){const rem=Math.max(0,limitFor(S.lvl)-clock.sec);el.textContent='⏳ '+fmt(rem);el.classList.toggle('low',rem<=10&&clock.run);if(clock.run&&rem<=0&&!S.done)timeUp()}
+  else{el.textContent='⏱ '+fmt(clock.sec);el.classList.remove('low')}
+}
+setInterval(tickClock,250);
+function openModal(build){S.mfn=build;const r=build();showModal(r.html,r.cls);if(r.bind)r.bind()}
+function timeUp(){
+  clock.stop();S.busy=true;if(typeof snd!=='undefined'&&snd.err)snd.err();
+  openModal(()=>({html:`<h2>⏳ ${t('timeup')}</h2><p>${t('timeupSub')}</p><div class="btns"><button class="btn pri" id="m-retry">${t('again')}</button></div>`,bind(){document.getElementById('m-retry').onclick=()=>startLevel(S.lvl)}}));
+}
+/* --- рекорды --- */
+const lbAll=()=>LS.get(GAME+'_lb',[]);
+const playerName=()=>LS.get('mrkhan_player',null)||t('player');
+function recordResult(lvl,er,tm,stars){
+  const rem=S.timed?limitFor(lvl)-tm:0,sc=scoreOf(er,tm,S.timed,rem);
+  const e={id:Date.now()+'-'+Math.floor(Math.random()*1e4),n:playerName(),lv:lvl,sc,er,tm:Math.round(tm),timed:!!S.timed,st:stars,d:Date.now()};
+  const a=lbAll();a.push(e);a.sort((x,y)=>y.sc-x.sc);LS.set(GAME+'_lb',a.slice(0,300));
+  if(LEADERBOARD_URL){try{fetch(LEADERBOARD_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({game:GAME,level:lvl+1},e))}).catch(()=>{})}catch(x){}}
+  S.lastRec=e.id;return e;
+}
+const nameField=id=>`<div class="pn"><span>${t('yourName')}</span><input id="pname" maxlength="16" value="${esc(playerName())}" data-id="${id}"></div>`;
+function bindName(){
+  const i=document.getElementById('pname');if(!i)return;
+  const sv=()=>{const n=(i.value.trim()||t('player')).slice(0,16);LS.set('mrkhan_player',n);const a=lbAll();const r=a.find(x=>x.id===i.dataset.id);if(r){r.n=n;LS.set(GAME+'_lb',a)}};
+  i.addEventListener('change',sv);i.addEventListener('blur',sv);
+}
+let lbLv=0,lbPaused=false;
+function showLb(lv){
+  lbLv=lv==null?Math.min(S.lvl,LEVELS.length-1):lv;
+  lbPaused=clock.run&&!S.busy;if(lbPaused)clock.stop();
+  document.getElementById('lbm').classList.add('show');lbDraw();
+}
+function closeLb(){document.getElementById('lbm').classList.remove('show');if(lbPaused&&!S.done&&!S.busy)clock.resume();lbPaused=false}
+async function lbDraw(){
+  let rows=lbAll().filter(e=>e.lv===lbLv);
+  if(LEADERBOARD_URL){try{const r=await fetch(`${LEADERBOARD_URL}?game=${GAME}&level=${lbLv+1}`);const j=await r.json();if(Array.isArray(j))rows=j}catch(e){}}
+  rows=rows.sort((a,b)=>b.sc-a.sc).slice(0,10);
+  const opts=LEVELS.map((l,i)=>`<option value="${i}"${i===lbLv?' selected':''}>${t('level',i+1)} — ${levelTitle(i)}</option>`).join('');
+  document.getElementById('lbc').innerHTML=`<h2><span>🏆 ${t('lb')}</span><button class="btn" id="lb-x">${t('close')}</button></h2><select class="hsel" id="lb-sel" style="width:100%">${opts}</select>`+
+   (rows.length?`<table class="lbt"><tr><th>#</th><th>${t('name')}</th><th class="num">${t('score')}</th><th class="num">${t('time')}</th><th class="num">${t('errors')}</th></tr>${rows.map((r,i)=>`<tr class="${r.id===S.lastRec?'me':''}"><td>${i+1}</td><td>${esc(r.n)}${r.timed?' ⏳':''}</td><td class="num">${r.sc}</td><td class="num">${fmt(r.tm)}</td><td class="num">${r.er}</td></tr>`).join('')}</table><p style="color:var(--muted);font-size:12px;margin:10px 0 0">⏳ — ${t('timedLegend')}</p>`:`<div class="lbe">${t('lbEmpty')}</div>`);
+  document.getElementById('lb-x').onclick=closeLb;
+  document.getElementById('lb-sel').onchange=e=>{lbLv=+e.target.value;lbDraw()};
+}
+document.getElementById('lbBtn').onclick=()=>showLb();
+document.getElementById('lbm').addEventListener('click',e=>{if(e.target.id==='lbm')closeLb()});
+document.getElementById('lang').onchange=e=>{lang=e.target.value;LS.set('mrkhan_lang',lang);applyStatic();renderAll();if(S.mfn&&document.getElementById('modal').classList.contains('show'))openModal(S.mfn);if(document.getElementById('lbm').classList.contains('show'))lbDraw()};
+document.getElementById('timed').onchange=e=>{S.timed=e.target.checked;LS.set('mrkhan_timed',S.timed);startLevel(S.lvl)};
+
+/* ================= ПЕРЕВОДЫ ================= */
+TT.ru={
+ gameTitle:'Мастер мыши',level:n=>`Уровень ${n}`,cnt:(a,b)=>`Выполнено: ${a}/${b}`,errs:n=>`Ошибки: ${n}`,send:'Отправить',resetT:'Начать уровень заново',fsT:'Во весь экран',lbT:'Рекорды',timed:'На время',muteT:'Звук',
+ start:'Начать',introSub:n=>`Заданий: ${n}`,limitN:s=>`Лимит времени: ${s}`,howto:'Как выполнять',tasksWord:'Задание',
+ h_click:'Нажимайте левой кнопкой мыши (ЛКМ) по появляющимся мишеням. Промах и опоздание — ошибки.',
+ h_move:'Мишени движутся — следите за ними и нажимайте точно.',
+ h_dbl:'Двойной клик: два быстрых нажатия ЛКМ подряд по значку папки, не двигая мышь.',
+ h_btn:'Синяя мишень — левая кнопка (ЛКМ), оранжевая — правая (ПКМ). Нажмите нужной кнопкой.',
+ h_combo:'Выполните комбинацию кликов по порядку: ЛКМ, ПКМ или двойной ЛКМ — как показано в цепочке сверху.',
+ h_drag:'Зажмите файл левой кнопкой, перетащите в подходящую папку и отпустите.',
+ h_lasso:'Зажмите ЛКМ на пустом месте и протяните рамку так, чтобы захватить только нужные файлы. Отпустите кнопку.',
+ h_ctrl:'Зажмите Ctrl и кликайте по нужным файлам по одному, затем нажмите «Готово».',
+ h_wheel:'Крутите колёсико мыши (или пальцем), найдите нужный файл в длинном списке и нажмите на него.',
+ h_menu:'Нажмите правой кнопкой (ПКМ) на нужный файл и выберите команду в меню. На сенсорном экране — долгое нажатие.',
+ h_window:'Перетащите окно за заголовок в пунктирную область, затем потяните правый нижний уголок, чтобы подогнать размер. Кнопки окна не нажимайте!',
+ t_click:'Нажмите ЛКМ по мишени',t_dbl:'Откройте папку двойным кликом ЛКМ',t_btnL:'Нажмите ЛЕВОЙ кнопкой (ЛКМ) по синей мишени',t_btnR:'Нажмите ПРАВОЙ кнопкой (ПКМ) по оранжевой мишени',
+ t_combo:'Выполните комбинацию по порядку',t_drag:n=>`Разложите файлы по папкам. Осталось: ${n}`,t_lasso:k=>`Выделите рамкой все файлы: «${k}»`,t_ctrl:k=>`Ctrl+клик: выберите все файлы «${k}» и нажмите «Готово»`,
+ t_wheel:n=>`Найдите файл «${n}» и нажмите на него`,t_menu:(f,a)=>`ПКМ по файлу «${f}» → «${a}»`,t_win1:'Шаг 1: перетащите окно за заголовок в пунктирную область',t_win2:'Шаг 2: потяните нижний правый уголок, чтобы размер совпал с рамкой',
+ e_miss:'Промах! Нажимайте точно по мишени.',e_late:'Опоздали! Мишень исчезла.',e_single:'Нужен ДВОЙНОЙ клик — два быстрых нажатия.',e_wrongbtn:'Не та кнопка мыши!',e_seq:'Комбинация сбита. Начните сначала.',
+ e_folder:'Не та папка! Посмотрите на тип файла.',e_sel:'Выделено не то. Попробуйте ещё раз.',e_file:'Это не тот файл.',e_option:'Не та команда меню.',e_close:'Не закрывайте окно! Тяните за заголовок.',
+ f_doc:'Документы',f_img:'Изображения',f_music:'Музыка',f_video:'Видео',f_zip:'Архивы',
+ m_copy:'Копировать',m_cut:'Вырезать',m_delete:'Удалить',m_rename:'Переименовать',m_props:'Свойства',
+ done:'Готово',ctrlBtn:'Ctrl (для сенсорных экранов)',rmbBtn:'Режим ПКМ',touchNote:'Сенсорный экран',
+ lvDone:n=>`Уровень ${n} пройден ✓`,allDone:'Вы прошли все уровни! 🎉',scoreN:n=>`${n} очков`,errorsN:n=>`Ошибок: ${n}`,timeN:s=>`Время: ${s}`,again:'Заново',next:'Следующий уровень',
+ sent:'Результат отправлен',lvlLine:(n,a,b)=>`Уровень ${n}: ${a}/${b}`,notDone:'Уровень не завершён.',cont:'Продолжить',lockedLvl:'Сначала пройдите предыдущий уровень',
+ lb:'Рекорды',close:'Закрыть',name:'Имя',score:'Очки',time:'Время',errors:'Ошибки',lbEmpty:'Пока нет результатов. Пройдите уровень!',timedLegend:'режим на время (очки ×1,25)',
+ yourName:'Ваше имя',player:'Игрок',timeup:'Время вышло!',timeupSub:'Попробуйте ещё раз — действуйте быстрее.',
+ lvt_free1:'Точный клик',lvt_free2:'Двойной клик',lvt_free3:'Левая и правая кнопки',lvt_free4:'Перетаскивание файлов',lvt_free5:'Выделение рамкой',
+ lvt_vip1:'Снайпер',lvt_vip2:'Движущиеся цели',lvt_vip3:'Молниеносный двойной клик',lvt_vip4:'ЛКМ/ПКМ спринт',lvt_vip5:'Комбо-клики',lvt_vip6:'Сортировка файлов',lvt_vip7:'Рамка и Ctrl',lvt_vip8:'Колёсико и контекстное меню',lvt_vip9:'Управление окном',lvt_vip10:'Босс: рабочий стол'
+};
+TT.uz={
+ gameTitle:'Sichqoncha ustasi',level:n=>`Daraja ${n}`,cnt:(a,b)=>`Bajarildi: ${a}/${b}`,errs:n=>`Xatolar: ${n}`,send:'Yuborish',resetT:'Darajani qayta boshlash',fsT:'To‘liq ekran',lbT:'Rekordlar',timed:'Vaqtga',muteT:'Ovoz',
+ start:'Boshlash',introSub:n=>`Topshiriqlar: ${n}`,limitN:s=>`Vaqt chegarasi: ${s}`,howto:'Qanday bajariladi',tasksWord:'Topshiriq',
+ h_click:'Paydo bo‘layotgan nishonlarga sichqonchaning chap tugmasi (LTT) bilan bosing. O‘tkazib yuborish va kechikish — xato.',
+ h_move:'Nishonlar harakatlanadi — ularni kuzating va aniq bosing.',
+ h_dbl:'Ikki marta bosish: sichqonchani qimirlatmay, papka belgisiga LTT bilan tez ketma-ket ikki marta bosing.',
+ h_btn:'Ko‘k nishon — chap tugma (LTT), to‘q sariq — o‘ng tugma (OTT). Kerakli tugma bilan bosing.',
+ h_combo:'Bosishlar kombinatsiyasini tartib bilan bajaring: LTT, OTT yoki ikki marta LTT — yuqoridagi zanjirdagidek.',
+ h_drag:'Faylni chap tugma bilan ushlab, mos papkaga sudrab, qo‘yib yuboring.',
+ h_lasso:'Bo‘sh joyda LTT ni bosib turib, faqat kerakli fayllarni qamrab oladigan ramka torting. Tugmani qo‘yib yuboring.',
+ h_ctrl:'Ctrl ni bosib turing va kerakli fayllarni birma-bir bosing, so‘ng «Tayyor» tugmasini bosing.',
+ h_wheel:'Sichqoncha g‘ildiragini (yoki barmoq bilan) aylantiring, uzun ro‘yxatdan kerakli faylni topib bosing.',
+ h_menu:'Kerakli faylga o‘ng tugma (OTT) bilan bosing va menyudan buyruqni tanlang. Sensorli ekranda — uzoq bosish.',
+ h_window:'Oynani sarlavhasidan punktir maydonga sudrang, so‘ng o‘ng pastki burchakdan tortib o‘lchamini moslang. Oyna tugmalarini bosmang!',
+ t_click:'Nishonga LTT bilan bosing',t_dbl:'Papkani LTT bilan ikki marta bosib oching',t_btnL:'Ko‘k nishonga CHAP tugma (LTT) bilan bosing',t_btnR:'To‘q sariq nishonga O‘NG tugma (OTT) bilan bosing',
+ t_combo:'Kombinatsiyani tartib bilan bajaring',t_drag:n=>`Fayllarni papkalarga ajrating. Qoldi: ${n}`,t_lasso:k=>`Ramka bilan barcha fayllarni tanlang: «${k}»`,t_ctrl:k=>`Ctrl+bosish: barcha «${k}» fayllarini tanlang va «Tayyor» ni bosing`,
+ t_wheel:n=>`«${n}» faylini toping va bosing`,t_menu:(f,a)=>`«${f}» fayliga OTT → «${a}»`,t_win1:'1-qadam: oynani sarlavhasidan punktir maydonga sudrang',t_win2:'2-qadam: o‘lcham ramkaga mos kelishi uchun o‘ng pastki burchakni torting',
+ e_miss:'O‘tkazib yubordingiz! Nishonga aniq bosing.',e_late:'Kech qoldingiz! Nishon yo‘qoldi.',e_single:'IKKI MARTA bosish kerak — tez ikki bosish.',e_wrongbtn:'Sichqoncha tugmasi noto‘g‘ri!',e_seq:'Kombinatsiya buzildi. Boshidan boshlang.',
+ e_folder:'Papka noto‘g‘ri! Fayl turiga qarang.',e_sel:'Noto‘g‘ri tanlandi. Yana urinib ko‘ring.',e_file:'Bu kerakli fayl emas.',e_option:'Menyu buyrug‘i noto‘g‘ri.',e_close:'Oynani yopmang! Sarlavhasidan torting.',
+ f_doc:'Hujjatlar',f_img:'Rasmlar',f_music:'Musiqa',f_video:'Video',f_zip:'Arxivlar',
+ m_copy:'Nusxalash',m_cut:'Kesib olish',m_delete:'O‘chirish',m_rename:'Nomini o‘zgartirish',m_props:'Xossalar',
+ done:'Tayyor',ctrlBtn:'Ctrl (sensorli ekran uchun)',rmbBtn:'OTT rejimi',touchNote:'Sensorli ekran',
+ lvDone:n=>`${n}-daraja o‘tildi ✓`,allDone:'Barcha darajalarni o‘tdingiz! 🎉',scoreN:n=>`${n} ball`,errorsN:n=>`Xatolar: ${n}`,timeN:s=>`Vaqt: ${s}`,again:'Qaytadan',next:'Keyingi daraja',
+ sent:'Natija yuborildi',lvlLine:(n,a,b)=>`${n}-daraja: ${a}/${b}`,notDone:'Daraja tugallanmagan.',cont:'Davom etish',lockedLvl:'Avval oldingi darajani o‘ting',
+ lb:'Rekordlar',close:'Yopish',name:'Ism',score:'Ball',time:'Vaqt',errors:'Xatolar',lbEmpty:'Hozircha natija yo‘q. Darajani o‘ting!',timedLegend:'vaqtga rejimi (ball ×1,25)',
+ yourName:'Ismingiz',player:'O‘yinchi',timeup:'Vaqt tugadi!',timeupSub:'Yana urinib ko‘ring — tezroq harakat qiling.',
+ lvt_free1:'Aniq bosish',lvt_free2:'Ikki marta bosish',lvt_free3:'Chap va o‘ng tugmalar',lvt_free4:'Fayllarni sudrash',lvt_free5:'Ramka bilan tanlash',
+ lvt_vip1:'Snayper',lvt_vip2:'Harakatlanuvchi nishonlar',lvt_vip3:'Chaqqon ikki marta bosish',lvt_vip4:'LTT/OTT sprinti',lvt_vip5:'Kombo-bosishlar',lvt_vip6:'Fayllarni saralash',lvt_vip7:'Ramka va Ctrl',lvt_vip8:'G‘ildirak va kontekst menyu',lvt_vip9:'Oynani boshqarish',lvt_vip10:'Boss: ish stoli'
+};
+TT.en={
+ gameTitle:'Mouse Master',level:n=>`Level ${n}`,cnt:(a,b)=>`Done: ${a}/${b}`,errs:n=>`Errors: ${n}`,send:'Submit',resetT:'Restart level',fsT:'Fullscreen',lbT:'Leaderboard',timed:'Timed',muteT:'Sound',
+ start:'Start',introSub:n=>`Tasks: ${n}`,limitN:s=>`Time limit: ${s}`,howto:'How to play',tasksWord:'Task',
+ h_click:'Click the targets that appear with the left mouse button. A miss or being late counts as an error.',
+ h_move:'The targets move — follow them and click precisely.',
+ h_dbl:'Double click: two quick left clicks in a row on the folder icon without moving the mouse.',
+ h_btn:'Blue target — left button, orange target — right button. Click with the matching button.',
+ h_combo:'Perform the click combination in order: left, right or double left — as shown in the chain above.',
+ h_drag:'Hold a file with the left button, drag it onto the matching folder and release.',
+ h_lasso:'Hold the left button on an empty spot and drag a selection box that covers only the needed files. Release the button.',
+ h_ctrl:'Hold Ctrl and click the needed files one by one, then press “Done”.',
+ h_wheel:'Scroll the mouse wheel (or with your finger), find the needed file in the long list and click it.',
+ h_menu:'Right-click the needed file and choose the command in the menu. On a touch screen — long press.',
+ h_window:'Drag the window by its title bar into the dashed area, then pull the bottom-right corner to fit the size. Do not press the window buttons!',
+ t_click:'Click the target with the left button',t_dbl:'Open the folder with a left double click',t_btnL:'Click the blue target with the LEFT button',t_btnR:'Click the orange target with the RIGHT button',
+ t_combo:'Perform the combination in order',t_drag:n=>`Sort the files into folders. Left: ${n}`,t_lasso:k=>`Select all “${k}” files with a selection box`,t_ctrl:k=>`Ctrl+click: select all “${k}” files and press “Done”`,
+ t_wheel:n=>`Find the file “${n}” and click it`,t_menu:(f,a)=>`Right-click “${f}” → “${a}”`,t_win1:'Step 1: drag the window by its title bar into the dashed area',t_win2:'Step 2: pull the bottom-right corner until the size matches the frame',
+ e_miss:'Missed! Click the target precisely.',e_late:'Too late! The target disappeared.',e_single:'A DOUBLE click is needed — two quick clicks.',e_wrongbtn:'Wrong mouse button!',e_seq:'Combination broken. Start again.',
+ e_folder:'Wrong folder! Look at the file type.',e_sel:'Wrong selection. Try again.',e_file:'That is not the right file.',e_option:'Wrong menu command.',e_close:'Do not close the window! Drag its title bar.',
+ f_doc:'Documents',f_img:'Images',f_music:'Music',f_video:'Video',f_zip:'Archives',
+ m_copy:'Copy',m_cut:'Cut',m_delete:'Delete',m_rename:'Rename',m_props:'Properties',
+ done:'Done',ctrlBtn:'Ctrl (for touch screens)',rmbBtn:'Right-click mode',touchNote:'Touch screen',
+ lvDone:n=>`Level ${n} complete ✓`,allDone:'You finished all levels! 🎉',scoreN:n=>`${n} points`,errorsN:n=>`Errors: ${n}`,timeN:s=>`Time: ${s}`,again:'Retry',next:'Next level',
+ sent:'Result submitted',lvlLine:(n,a,b)=>`Level ${n}: ${a}/${b}`,notDone:'The level is not finished.',cont:'Continue',lockedLvl:'Finish the previous level first',
+ lb:'Leaderboard',close:'Close',name:'Name',score:'Score',time:'Time',errors:'Errors',lbEmpty:'No results yet. Finish a level!',timedLegend:'timed mode (score ×1.25)',
+ yourName:'Your name',player:'Player',timeup:'Time is up!',timeupSub:'Try again — act faster.',
+ lvt_free1:'Precise click',lvt_free2:'Double click',lvt_free3:'Left and right buttons',lvt_free4:'Drag files',lvt_free5:'Selection box',
+ lvt_vip1:'Sniper',lvt_vip2:'Moving targets',lvt_vip3:'Lightning double click',lvt_vip4:'Left/right sprint',lvt_vip5:'Click combos',lvt_vip6:'File sorting',lvt_vip7:'Box and Ctrl',lvt_vip8:'Wheel and context menu',lvt_vip9:'Window control',lvt_vip10:'Boss: the desktop'
+};
+/* ===== переводы BIOS & Windows Setup ===== */
+Object.assign(TT.ru,{
+ gameTitle:'BIOS и установка Windows',
+ h_key_free:'Подсказка. Вход в BIOS: ASUS, MSI, Gigabyte — Del; Dell, Acer, Lenovo — F2; HP — F10. Меню загрузки: Dell, Acer, Lenovo, Gigabyte — F12; ASUS — F8; MSI — F11; HP — F9. Нажмите клавишу на клавиатуре или кнопку на экране.',
+ h_key_vip:'Запомните горячие клавиши производителей: вход в BIOS и меню загрузки (Boot Menu). Подсказок нет, и времени мало. Нажмите клавишу на клавиатуре или кнопку на экране.',
+ h_ttl:'На каждое задание ограничено время.',
+ h_bios:'Переключайте вкладки, нажимайте на параметр, чтобы сменить значение. Справа — объяснение параметра. В конце откройте вкладку Exit и сохраните (кнопка или F10).',
+ h_wchoose:'Это окно мастера установки Windows. Прочитайте условие, выберите правильный вариант и нажмите «Далее».',
+ h_wdisk:'Выберите раздел или незанятое место. Кнопки: «Создать» (задайте размер в ГБ), «Удалить», «Форматировать». Затем выберите раздел для установки и нажмите «Далее».',
+ h_wuser:'Заполните форму создания локальной учётной записи по условиям: имя и пароль должны соответствовать правилам ниже.',
+ t_key_bios:b=>`Включился ПК «${b}». Нажмите клавишу, чтобы войти в BIOS`,t_key_boot:b=>`Включился ПК «${b}». Нажмите клавишу вызова меню загрузки (Boot Menu)`,
+ e_key:'Не та клавиша для этого производителя.',e_bios:'Настройки не соответствуют условию. Проверьте параметры и сохраните снова.',e_pass:'Пароль слишком короткий: нужно минимум 6 символов.',e_none:'Сначала выберите вариант.',e_wrong:'Неверно. Прочитайте условие внимательнее.',
+ e_size:'Неверный размер. Укажите целое число ГБ не больше свободного места.',e_usb:'Это установочная флешка! Её нельзя удалять.',e_disk:'Нельзя установить так. Проверьте условие.',e_user:'Имя пользователя не совпадает с условием.',e_pw:'Пароль не подходит под правила.',e_pwmatch:'Пароли не совпадают.',
+ tb_main:'Main',tb_adv:'Advanced',tb_boot:'Boot',tb_sec:'Security',tb_exit:'Exit',
+ i_virt:'Виртуализация (VT-x / AMD-V)',i_xmp:'Профиль памяти (XMP / EXPO)',i_fan:'Профиль вентилятора CPU',i_sata:'Режим SATA',i_mode:'Режим загрузки',i_boot:'Приоритет загрузки',i_secure:'Secure Boot',i_tpm:'TPM 2.0 (fTPM / PTT)',i_pass:'Пароль администратора',
+ bios_ver:'Версия BIOS',bios_cpu:'Процессор',bios_ram:'Память',bios_note:'Нажмите на вкладки сверху, чтобы изменить настройки.',bios_foot:'Клик — изменить · F10 — сохранить и выйти',
+ bh_default:'Выберите параметр, чтобы увидеть его описание.',
+ bh_virt:'Виртуализация позволяет запускать виртуальные машины и эмуляторы. По умолчанию часто выключена.',bh_xmp:'XMP/EXPO — готовые профили разгона оперативной памяти. Без профиля память работает на базовой, медленной частоте.',bh_fan:'Профиль вентилятора: Silent — тихо, Standard — баланс, Turbo — максимум охлаждения.',
+ bh_sata:'AHCI — современный режим для SSD и HDD. IDE нужен только очень старым системам, RAID — для массивов дисков.',bh_mode:'UEFI — современный режим загрузки (нужен для GPT и Secure Boot). Legacy/CSM — старый режим для MBR.',bh_boot:'Порядок устройств, с которых BIOS пытается загрузиться. Первое в списке — самое важное. Кнопки ▲▼ меняют порядок.',
+ bh_secure:'Secure Boot проверяет подпись загрузчика и защищает от вредоносных загрузчиков. Некоторые старые и Linux-образы требуют его отключения.',bh_tpm:'TPM 2.0 — чип безопасности. Обязателен для Windows 11 и шифрования BitLocker.',bh_pass:'Пароль администратора защищает вход в BIOS от посторонних. Минимум 6 символов.',
+ v_off:'Отключено',v_on:'Включено',v_p1:'Профиль 1',v_p2:'Профиль 2',v_silent:'Тихий',v_std:'Стандарт',v_turbo:'Турбо',v_ide:'IDE',v_ahci:'AHCI',v_raid:'RAID',v_uefi:'UEFI',v_legacy:'Legacy (CSM)',v_set:'Задан',v_notset:'Не задан',
+ dv_ssd:'Windows Boot Manager (SSD)',dv_usb:'USB-флешка (UEFI)',dv_dvd:'DVD-привод',dv_net:'Сеть (PXE)',
+ ex_save:'Сохранить и выйти (F10)',ex_discard:'Выйти без сохранения (сбросить)',ex_reset:'Изменения сброшены',pr_title:'Введите пароль администратора',ok:'OK',
+ q_virt:'Нужно запускать виртуальные машины. Включите виртуализацию процессора и сохраните настройки.',q_xmp:'Оперативная память работает на медленной базовой частоте. Включите профиль XMP 1 и сохраните.',q_fan:'Вентилятор процессора шумит. Установите профиль «Тихий» и сохраните.',q_sata:'Windows не видит диск: режим SATA стоит IDE. Переключите на AHCI и сохраните.',
+ q_bootusb:'Нужно установить Windows с флешки. Сделайте USB-флешку первым устройством загрузки и сохраните.',q_bootdvd:'Нужно загрузиться с установочного DVD. Поставьте DVD-привод первым и сохраните.',q_bootssd:'Windows уже установлена, но ПК грузится с флешки. Поставьте SSD (Windows Boot Manager) первым и сохраните.',q_bootnet:'Нужна сетевая установка. Сделайте «Сеть (PXE)» первым устройством загрузки и сохраните.',
+ q_secure:'Для безопасной загрузки включите Secure Boot и сохраните настройки.',q_secoff:'Linux-флешка не загружается из-за Secure Boot. Отключите Secure Boot и сохраните.',q_tpm:'Для Windows 11 нужен TPM 2.0. Включите его и сохраните.',q_win11:'Подготовьте ПК к Windows 11: режим UEFI, Secure Boot и TPM 2.0 должны быть включены. Сохраните.',
+ q_pass:'Защитите BIOS: задайте пароль администратора (минимум 6 символов) и сохраните.',q_usbfix:'Диагностика: ПК не грузится с Linux-флешки. Сделайте флешку первой и отключите Secure Boot. Сохраните.',q_legacyusb:'Старая флешка загружается только в старом режиме. Включите Legacy (CSM) и поставьте флешку первой. Сохраните.',
+ win_title:'Установка Windows',next:'Далее',wz_hint:'Выберите вариант',
+ wq_lang:'Установите систему на русском языке. Какой язык выбрать?',wo_lang_0:'Русский',wo_lang_1:'English',wo_lang_2:'O‘zbekcha',wx_lang:'Язык интерфейса выбран.',
+ wq_edition:'Офисный компьютер должен входить в домен организации и использовать BitLocker. Какую редакцию выбрать?',wo_edition_0:'Windows Home',wo_edition_1:'Windows Pro',wo_edition_2:'Windows Home Single Language',wx_edition:'Pro поддерживает домен и BitLocker, Home — нет.',
+ wq_license:'Прочитайте лицензионное соглашение. Чтобы продолжить установку, примите условия.',wo_license_0:'Я принимаю условия лицензии',wx_license:'Лицензию нужно принять, иначе установка не продолжится.',
+ wq_type:'Новый пустой компьютер: старой системы нет. Какой тип установки выбрать?',wo_type_0:'Обновление: сохранить файлы и приложения',wo_type_1:'Выборочная: только установка Windows',wx_type:'На чистый диск ставят «Выборочная» — там можно разметить диск.',
+ wq_ram:'Какой минимальный объём оперативной памяти нужен для Windows 11?',wo_ram_0:'2 ГБ',wo_ram_1:'4 ГБ',wo_ram_2:'8 ГБ',wx_ram:'Минимум 4 ГБ ОЗУ.',
+ wq_tpm:'Какой модуль безопасности требуется для Windows 11?',wo_tpm_0:'TPM 1.2',wo_tpm_1:'TPM 2.0',wo_tpm_2:'Bluetooth 5.0',wx_tpm:'Нужен TPM 2.0.',
+ wq_gpt:'Какая схема разделов диска нужна для загрузки в режиме UEFI?',wo_gpt_0:'MBR',wo_gpt_1:'GPT',wo_gpt_2:'FAT32',wx_gpt:'UEFI грузится с диска GPT.',
+ wq_disk:'Какой минимальный объём накопителя нужен для Windows 11?',wo_disk_0:'32 ГБ',wo_disk_1:'64 ГБ',wo_disk_2:'128 ГБ',wx_disk:'Минимум 64 ГБ.',
+ wq_uefi:'Какой режим прошивки обязателен для работы Secure Boot?',wo_uefi_0:'Legacy (CSM)',wo_uefi_1:'UEFI',wo_uefi_2:'BIOS 1.0',wx_uefi:'Secure Boot работает только в режиме UEFI.',
+ wq_final:'Установка скопировала файлы и сейчас перезагрузит ПК. Что сделать, чтобы он не загрузился снова с установочной флешки?',wo_final_0:'Извлечь флешку (или поставить SSD первым в порядке загрузки)',wo_final_1:'Выключить монитор',wo_final_2:'Нажать Caps Lock',wx_final:'Флешку нужно вынуть, иначе установка начнётся заново.',
+ dk_title:'Куда вы хотите установить Windows?',dk_name:'Имя',dk_size:'Размер',dk_type:'Тип',dk_unalloc:'Незанятое место',dk_part:'Раздел',disk:'Диск',dk_new:'Создать',dk_delete:'Удалить',dk_format:'Форматировать',dk_apply:'Применить',dk_sizegb:'Размер, ГБ',dk_usb:'Флешка',dk_ssd:'SSD',dk_hdd:'HDD',dk_old:'Старая Windows',dk_data:'Данные',
+ ds_d1:'На диске 0 только незанятое место (500 ГБ). Создайте раздел на всё место и установите на него Windows.',dh_d1:'Создайте раздел на весь диск (500 ГБ), выберите его и нажмите «Далее».',
+ ds_d2:'На диске 0 остались старые разделы. Удалите их, создайте один раздел на весь диск и установите Windows.',dh_d2:'Нужно удалить оба старых раздела и создать один на весь диск.',
+ ds_d3:'Создайте два раздела: системный на 100 ГБ и второй из оставшегося места для данных. Установите Windows на 100-гигабайтный.',dh_d3:'Нужны два раздела: ровно 100 ГБ и остальное. Ставьте на 100 ГБ.',
+ ds_d4:'Нужно переустановить Windows, но сохранить файлы из раздела «Данные». Отформатируйте старый системный раздел и установите на него. Не трогайте «Данные»!',dh_d4:'Форматируйте только раздел «Старая Windows» и установите на него.',
+ ds_d5:'Подключены SSD (диск 0) и установочная флешка (диск 1). Создайте раздел на SSD и установите Windows на него. Флешку не трогайте!',dh_d5:'Установка должна идти на диск 0 (SSD), а не на флешку.',
+ ds_d6:'Есть SSD (диск 0, пустой) и HDD с данными (диск 1). Установите Windows на SSD и не повредите данные на HDD.',dh_d6:'Ставьте на пустой SSD (диск 0). HDD с данными не форматируйте.',
+ u_title:'Создайте учётную запись',u_name:'Имя пользователя',u_pw:'Пароль',u_pw2:'Повторите пароль',r_name:n=>`Имя пользователя: ${n}`,r_len:n=>`Пароль не короче ${n} символов`,r_digit:'В пароле есть хотя бы одна цифра',r_upper:'В пароле есть заглавная буква',t_wuser:n=>`Создайте учётную запись «${n}» с паролем по правилам`,
+ lvt_free1:'Вход в BIOS',lvt_free2:'Настройки BIOS',lvt_free3:'Загрузка с флешки',lvt_free4:'Мастер установки Windows',lvt_free5:'Разметка диска',
+ lvt_vip1:'Горячие клавиши загрузки',lvt_vip2:'Основные настройки BIOS',lvt_vip3:'Порядок загрузки',lvt_vip4:'Безопасность и Windows 11',lvt_vip5:'Требования Windows 11',lvt_vip6:'Сложная разметка диска',lvt_vip7:'Учётная запись',lvt_vip8:'Траблшутинг загрузки',lvt_vip9:'Установка шаг за шагом',lvt_vip10:'Босс: установка с нуля'
+});
+Object.assign(TT.uz,{
+ gameTitle:'BIOS va Windows o‘rnatish',
+ h_key_free:'Maslahat. BIOS ga kirish: ASUS, MSI, Gigabyte — Del; Dell, Acer, Lenovo — F2; HP — F10. Yuklash menyusi: Dell, Acer, Lenovo, Gigabyte — F12; ASUS — F8; MSI — F11; HP — F9. Klaviaturadan tugmani yoki ekrandagi tugmani bosing.',
+ h_key_vip:'Ishlab chiqaruvchilarning tugmalarini eslab qoling: BIOS ga kirish va yuklash menyusi (Boot Menu). Maslahat yo‘q, vaqt oz. Klaviaturadan yoki ekrandagi tugmani bosing.',
+ h_ttl:'Har bir topshiriq uchun vaqt cheklangan.',
+ h_bios:'Vkladkalarni almashtiring, qiymatni o‘zgartirish uchun parametrni bosing. O‘ngda parametr izohi. Oxirida Exit vkladkasini oching va saqlang (tugma yoki F10).',
+ h_wchoose:'Bu Windows o‘rnatish ustasi oynasi. Shartni o‘qing, to‘g‘ri variantni tanlang va «Keyingi» ni bosing.',
+ h_wdisk:'Bo‘lim yoki bo‘sh joyni tanlang. Tugmalar: «Yaratish» (hajmini GB da kiriting), «O‘chirish», «Formatlash». So‘ng o‘rnatish uchun bo‘limni tanlab «Keyingi» ni bosing.',
+ h_wuser:'Mahalliy hisob yaratish shaklini shartlarga ko‘ra to‘ldiring: ism va parol quyidagi qoidalarga mos bo‘lsin.',
+ t_key_bios:b=>`«${b}» kompyuteri yoqildi. BIOS ga kirish uchun tugmani bosing`,t_key_boot:b=>`«${b}» kompyuteri yoqildi. Yuklash menyusini (Boot Menu) chaqirish tugmasini bosing`,
+ e_key:'Bu ishlab chiqaruvchi uchun tugma noto‘g‘ri.',e_bios:'Sozlamalar shartga mos emas. Parametrlarni tekshirib, yana saqlang.',e_pass:'Parol juda qisqa: kamida 6 belgi kerak.',e_none:'Avval variantni tanlang.',e_wrong:'Noto‘g‘ri. Shartni diqqat bilan o‘qing.',
+ e_size:'Hajm noto‘g‘ri. Bo‘sh joydan oshmaydigan butun GB kiriting.',e_usb:'Bu o‘rnatish fleshkasi! Uni o‘chirib bo‘lmaydi.',e_disk:'Bunday o‘rnatib bo‘lmaydi. Shartni tekshiring.',e_user:'Foydalanuvchi nomi shartga mos emas.',e_pw:'Parol qoidalarga mos emas.',e_pwmatch:'Parollar mos kelmadi.',
+ i_virt:'Virtuallashtirish (VT-x / AMD-V)',i_xmp:'Xotira profili (XMP / EXPO)',i_fan:'CPU ventilyator profili',i_sata:'SATA rejimi',i_mode:'Yuklash rejimi',i_boot:'Yuklash ustuvorligi',i_secure:'Secure Boot',i_tpm:'TPM 2.0 (fTPM / PTT)',i_pass:'Administrator paroli',
+ bios_ver:'BIOS versiyasi',bios_cpu:'Protsessor',bios_ram:'Xotira',bios_note:'Sozlamalarni o‘zgartirish uchun yuqoridagi vkladkalarni bosing.',bios_foot:'Bosish — o‘zgartirish · F10 — saqlash va chiqish',
+ bh_default:'Tavsifini ko‘rish uchun parametrni tanlang.',
+ bh_virt:'Virtuallashtirish virtual mashinalar va emulyatorlarni ishga tushirishga imkon beradi. Odatda o‘chirilgan bo‘ladi.',bh_xmp:'XMP/EXPO — operativ xotirani tezlatishning tayyor profillari. Profilsiz xotira sekin bazaviy chastotada ishlaydi.',bh_fan:'Ventilyator profili: Silent — jim, Standard — muvozanat, Turbo — maksimal sovutish.',
+ bh_sata:'AHCI — SSD va HDD uchun zamonaviy rejim. IDE faqat juda eski tizimlar uchun, RAID — disk massivlari uchun.',bh_mode:'UEFI — zamonaviy yuklash rejimi (GPT va Secure Boot uchun kerak). Legacy/CSM — MBR uchun eski rejim.',bh_boot:'BIOS yuklashga urinadigan qurilmalar tartibi. Ro‘yxatdagi birinchisi eng muhim. ▲▼ tugmalari tartibni o‘zgartiradi.',
+ bh_secure:'Secure Boot yuklovchi imzosini tekshirib, zararli yuklovchilardan himoya qiladi. Ba’zi eski va Linux tasvirlari uni o‘chirishni talab qiladi.',bh_tpm:'TPM 2.0 — xavfsizlik chipi. Windows 11 va BitLocker shifrlash uchun majburiy.',bh_pass:'Administrator paroli BIOS ga begonalar kirishidan himoya qiladi. Kamida 6 belgi.',
+ v_off:'O‘chirilgan',v_on:'Yoqilgan',v_p1:'Profil 1',v_p2:'Profil 2',v_silent:'Jim',v_std:'Standart',v_turbo:'Turbo',v_ide:'IDE',v_ahci:'AHCI',v_raid:'RAID',v_uefi:'UEFI',v_legacy:'Legacy (CSM)',v_set:'O‘rnatilgan',v_notset:'O‘rnatilmagan',
+ dv_ssd:'Windows Boot Manager (SSD)',dv_usb:'USB-fleshka (UEFI)',dv_dvd:'DVD-diskovod',dv_net:'Tarmoq (PXE)',
+ ex_save:'Saqlash va chiqish (F10)',ex_discard:'Saqlamasdan chiqish (bekor qilish)',ex_reset:'O‘zgarishlar bekor qilindi',pr_title:'Administrator parolini kiriting',
+ q_virt:'Virtual mashinalarni ishga tushirish kerak. Protsessor virtuallashtirishini yoqing va sozlamalarni saqlang.',q_xmp:'Operativ xotira sekin bazaviy chastotada ishlayapti. XMP 1 profilini yoqing va saqlang.',q_fan:'Protsessor ventilyatori shovqin qilyapti. «Jim» profilini o‘rnating va saqlang.',q_sata:'Windows diskni ko‘rmayapti: SATA rejimi IDE. AHCI ga o‘tkazing va saqlang.',
+ q_bootusb:'Windows ni fleshkadan o‘rnatish kerak. USB-fleshkani birinchi yuklash qurilmasi qiling va saqlang.',q_bootdvd:'O‘rnatish DVD sidan yuklanish kerak. DVD-diskovodni birinchi qiling va saqlang.',q_bootssd:'Windows allaqachon o‘rnatilgan, lekin kompyuter fleshkadan yuklanyapti. SSD (Windows Boot Manager) ni birinchi qiling va saqlang.',q_bootnet:'Tarmoq orqali o‘rnatish kerak. «Tarmoq (PXE)» ni birinchi yuklash qurilmasi qiling va saqlang.',
+ q_secure:'Xavfsiz yuklash uchun Secure Boot ni yoqing va sozlamalarni saqlang.',q_secoff:'Linux-fleshka Secure Boot sababli yuklanmayapti. Secure Boot ni o‘chiring va saqlang.',q_tpm:'Windows 11 uchun TPM 2.0 kerak. Uni yoqing va saqlang.',q_win11:'Kompyuterni Windows 11 ga tayyorlang: UEFI rejimi, Secure Boot va TPM 2.0 yoqilgan bo‘lsin. Saqlang.',
+ q_pass:'BIOS ni himoyalang: administrator parolini o‘rnating (kamida 6 belgi) va saqlang.',q_usbfix:'Diagnostika: kompyuter Linux-fleshkadan yuklanmayapti. Fleshkani birinchi qiling va Secure Boot ni o‘chiring. Saqlang.',q_legacyusb:'Eski fleshka faqat eski rejimda yuklanadi. Legacy (CSM) ni yoqing va fleshkani birinchi qiling. Saqlang.',
+ win_title:'Windows o‘rnatish',next:'Keyingi',wz_hint:'Variantni tanlang',
+ wq_lang:'Tizimni rus tilida o‘rnating. Qaysi tilni tanlash kerak?',wx_lang:'Interfeys tili tanlandi.',
+ wq_edition:'Ofis kompyuteri tashkilot domeniga kirishi va BitLocker ishlatishi kerak. Qaysi nashrni tanlash kerak?',wx_edition:'Pro domen va BitLocker ni qo‘llaydi, Home — yo‘q.',
+ wq_license:'Litsenziya shartnomasini o‘qing. O‘rnatishni davom ettirish uchun shartlarni qabul qiling.',wo_license_0:'Litsenziya shartlarini qabul qilaman',wx_license:'Litsenziyani qabul qilish kerak, aks holda o‘rnatish davom etmaydi.',
+ wq_type:'Yangi bo‘sh kompyuter: eski tizim yo‘q. O‘rnatishning qaysi turini tanlash kerak?',wo_type_0:'Yangilash: fayllar va ilovalarni saqlash',wo_type_1:'Tanlab o‘rnatish: faqat Windows o‘rnatish',wx_type:'Toza diskka «Tanlab o‘rnatish» tanlanadi — unda diskni bo‘lish mumkin.',
+ wq_ram:'Windows 11 uchun operativ xotiraning minimal hajmi qancha?',wo_ram_0:'2 GB',wo_ram_1:'4 GB',wo_ram_2:'8 GB',wx_ram:'Kamida 4 GB operativ xotira.',
+ wq_tpm:'Windows 11 uchun qaysi xavfsizlik moduli kerak?',wx_tpm:'TPM 2.0 kerak.',
+ wq_gpt:'UEFI rejimida yuklanish uchun diskning qaysi bo‘lim sxemasi kerak?',wx_gpt:'UEFI GPT diskdan yuklanadi.',
+ wq_disk:'Windows 11 uchun saqlagichning minimal hajmi qancha?',wo_disk_0:'32 GB',wo_disk_1:'64 GB',wo_disk_2:'128 GB',wx_disk:'Kamida 64 GB.',
+ wq_uefi:'Secure Boot ishlashi uchun qaysi proshivka rejimi majburiy?',wx_uefi:'Secure Boot faqat UEFI rejimida ishlaydi.',
+ wq_final:'O‘rnatish fayllarni nusxaladi va hozir kompyuterni qayta yuklaydi. Kompyuter yana o‘rnatish fleshkasidan yuklanmasligi uchun nima qilish kerak?',wo_final_0:'Fleshkani chiqarish (yoki SSD ni yuklash tartibida birinchi qilish)',wo_final_1:'Monitorni o‘chirish',wo_final_2:'Caps Lock ni bosish',wx_final:'Fleshkani chiqarish kerak, aks holda o‘rnatish qaytadan boshlanadi.',
+ dk_title:'Windows ni qayerga o‘rnatmoqchisiz?',dk_name:'Nomi',dk_size:'Hajmi',dk_type:'Turi',dk_unalloc:'Ajratilmagan joy',dk_part:'Bo‘lim',disk:'Disk',dk_new:'Yaratish',dk_delete:'O‘chirish',dk_format:'Formatlash',dk_apply:'Qo‘llash',dk_sizegb:'Hajmi, GB',dk_usb:'Fleshka',dk_ssd:'SSD',dk_hdd:'HDD',dk_old:'Eski Windows',dk_data:'Ma’lumotlar',
+ ds_d1:'0-diskda faqat ajratilmagan joy (500 GB) bor. Butun joyga bo‘lim yarating va Windows ni unga o‘rnating.',dh_d1:'Butun diskka (500 GB) bo‘lim yarating, uni tanlab «Keyingi» ni bosing.',
+ ds_d2:'0-diskda eski bo‘limlar qolgan. Ularni o‘chiring, butun diskka bitta bo‘lim yarating va Windows o‘rnating.',dh_d2:'Ikkala eski bo‘limni o‘chirib, butun diskka bitta bo‘lim yaratish kerak.',
+ ds_d3:'Ikkita bo‘lim yarating: tizim uchun 100 GB va qolgan joydan ma’lumotlar uchun ikkinchisi. Windows ni 100 GB lisiga o‘rnating.',dh_d3:'Ikki bo‘lim kerak: aynan 100 GB va qolgani. 100 GB ga o‘rnating.',
+ ds_d4:'Windows ni qayta o‘rnatish, lekin «Ma’lumotlar» bo‘limidagi fayllarni saqlash kerak. Eski tizim bo‘limini formatlang va unga o‘rnating. «Ma’lumotlar» ga tegmang!',dh_d4:'Faqat «Eski Windows» bo‘limini formatlang va unga o‘rnating.',
+ ds_d5:'SSD (0-disk) va o‘rnatish fleshkasi (1-disk) ulangan. SSD da bo‘lim yarating va Windows ni unga o‘rnating. Fleshkaga tegmang!',dh_d5:'O‘rnatish 0-diskka (SSD) bo‘lishi kerak, fleshkaga emas.',
+ ds_d6:'SSD (0-disk, bo‘sh) va ma’lumotli HDD (1-disk) bor. Windows ni SSD ga o‘rnating va HDD dagi ma’lumotlarni buzmang.',dh_d6:'Bo‘sh SSD (0-disk) ga o‘rnating. Ma’lumotli HDD ni formatlamang.',
+ u_title:'Hisob yarating',u_name:'Foydalanuvchi nomi',u_pw:'Parol',u_pw2:'Parolni takrorlang',r_name:n=>`Foydalanuvchi nomi: ${n}`,r_len:n=>`Parol kamida ${n} belgidan iborat`,r_digit:'Parolda kamida bitta raqam bor',r_upper:'Parolda bosh harf bor',t_wuser:n=>`«${n}» hisobini qoidalarga mos parol bilan yarating`,
+ lvt_free1:'BIOS ga kirish',lvt_free2:'BIOS sozlamalari',lvt_free3:'Fleshkadan yuklash',lvt_free4:'Windows o‘rnatish ustasi',lvt_free5:'Diskni bo‘lish',
+ lvt_vip1:'Yuklash tezkor tugmalari',lvt_vip2:'BIOS asosiy sozlamalari',lvt_vip3:'Yuklash tartibi',lvt_vip4:'Xavfsizlik va Windows 11',lvt_vip5:'Windows 11 talablari',lvt_vip6:'Murakkab diskni bo‘lish',lvt_vip7:'Hisob yozuvi',lvt_vip8:'Yuklash nosozliklari',lvt_vip9:'Bosqichma-bosqich o‘rnatish',lvt_vip10:'Boss: noldan o‘rnatish'
+});
+Object.assign(TT.en,{
+ gameTitle:'BIOS & Windows Setup',
+ h_key_free:'Hint. Enter BIOS: ASUS, MSI, Gigabyte — Del; Dell, Acer, Lenovo — F2; HP — F10. Boot menu: Dell, Acer, Lenovo, Gigabyte — F12; ASUS — F8; MSI — F11; HP — F9. Press the key on your keyboard or the on-screen button.',
+ h_key_vip:'Memorize the manufacturers’ keys: enter BIOS and open the Boot Menu. There are no hints and little time. Press the key on your keyboard or the on-screen button.',
+ h_ttl:'Each task has a time limit.',
+ h_bios:'Switch tabs and click a setting to change its value. The explanation is on the right. At the end open the Exit tab and save (button or F10).',
+ h_wchoose:'This is the Windows Setup wizard window. Read the condition, choose the correct option and press “Next”.',
+ h_wdisk:'Select a partition or unallocated space. Buttons: “New” (set the size in GB), “Delete”, “Format”. Then select the partition to install on and press “Next”.',
+ h_wuser:'Fill in the local account form according to the conditions: the name and password must match the rules below.',
+ t_key_bios:b=>`The “${b}” PC has powered on. Press the key to enter BIOS`,t_key_boot:b=>`The “${b}” PC has powered on. Press the key to open the Boot Menu`,
+ e_key:'Wrong key for this manufacturer.',e_bios:'The settings do not match the condition. Check the options and save again.',e_pass:'The password is too short: at least 6 characters are needed.',e_none:'Choose an option first.',e_wrong:'Wrong. Read the condition more carefully.',
+ e_size:'Invalid size. Enter a whole number of GB not larger than the free space.',e_usb:'That is the installation flash drive! It cannot be deleted.',e_disk:'It cannot be installed like this. Check the condition.',e_user:'The username does not match the condition.',e_pw:'The password does not match the rules.',e_pwmatch:'The passwords do not match.',
+ i_virt:'Virtualization (VT-x / AMD-V)',i_xmp:'Memory profile (XMP / EXPO)',i_fan:'CPU fan profile',i_sata:'SATA mode',i_mode:'Boot mode',i_boot:'Boot priority',i_secure:'Secure Boot',i_tpm:'TPM 2.0 (fTPM / PTT)',i_pass:'Administrator password',
+ bios_ver:'BIOS version',bios_cpu:'Processor',bios_ram:'Memory',bios_note:'Click the tabs above to change settings.',bios_foot:'Click — change · F10 — save and exit',
+ bh_default:'Select a setting to see its description.',
+ bh_virt:'Virtualization lets you run virtual machines and emulators. It is often off by default.',bh_xmp:'XMP/EXPO are ready-made memory overclocking profiles. Without a profile the memory runs at a slow base speed.',bh_fan:'Fan profile: Silent — quiet, Standard — balanced, Turbo — maximum cooling.',
+ bh_sata:'AHCI is the modern mode for SSDs and HDDs. IDE is only for very old systems, RAID is for disk arrays.',bh_mode:'UEFI is the modern boot mode (needed for GPT and Secure Boot). Legacy/CSM is the old mode for MBR.',bh_boot:'The order of devices the BIOS tries to boot from. The first in the list matters most. The ▲▼ buttons change the order.',
+ bh_secure:'Secure Boot checks the bootloader signature and protects against malicious bootloaders. Some old and Linux images require it to be off.',bh_tpm:'TPM 2.0 is a security chip. It is required for Windows 11 and BitLocker encryption.',bh_pass:'The administrator password protects BIOS access from outsiders. At least 6 characters.',
+ v_off:'Disabled',v_on:'Enabled',v_p1:'Profile 1',v_p2:'Profile 2',v_silent:'Silent',v_std:'Standard',v_turbo:'Turbo',v_ide:'IDE',v_ahci:'AHCI',v_raid:'RAID',v_uefi:'UEFI',v_legacy:'Legacy (CSM)',v_set:'Set',v_notset:'Not set',
+ dv_ssd:'Windows Boot Manager (SSD)',dv_usb:'USB flash drive (UEFI)',dv_dvd:'DVD drive',dv_net:'Network (PXE)',
+ ex_save:'Save changes and exit (F10)',ex_discard:'Exit without saving (reset)',ex_reset:'Changes discarded',pr_title:'Enter the administrator password',
+ q_virt:'You need to run virtual machines. Enable processor virtualization and save the settings.',q_xmp:'The memory runs at a slow base speed. Enable XMP Profile 1 and save.',q_fan:'The CPU fan is noisy. Set the “Silent” profile and save.',q_sata:'Windows does not see the disk: SATA mode is IDE. Switch it to AHCI and save.',
+ q_bootusb:'You need to install Windows from a flash drive. Make the USB flash drive the first boot device and save.',q_bootdvd:'You need to boot from the installation DVD. Put the DVD drive first and save.',q_bootssd:'Windows is already installed, but the PC boots from the flash drive. Put the SSD (Windows Boot Manager) first and save.',q_bootnet:'A network install is needed. Make “Network (PXE)” the first boot device and save.',
+ q_secure:'For secure boot, enable Secure Boot and save the settings.',q_secoff:'The Linux flash drive will not boot because of Secure Boot. Disable Secure Boot and save.',q_tpm:'Windows 11 needs TPM 2.0. Enable it and save.',q_win11:'Prepare the PC for Windows 11: UEFI mode, Secure Boot and TPM 2.0 must all be enabled. Save.',
+ q_pass:'Protect the BIOS: set an administrator password (at least 6 characters) and save.',q_usbfix:'Diagnostics: the PC will not boot from the Linux flash drive. Make the drive first and disable Secure Boot. Save.',q_legacyusb:'An old flash drive boots only in the old mode. Enable Legacy (CSM) and put the drive first. Save.',
+ win_title:'Windows Setup',next:'Next',wz_hint:'Choose an option',
+ wq_lang:'Install the system in Russian. Which language should be chosen?',wx_lang:'The interface language is selected.',
+ wq_edition:'An office computer must join the organization domain and use BitLocker. Which edition should be chosen?',wx_edition:'Pro supports domain join and BitLocker, Home does not.',
+ wq_license:'Read the license agreement. To continue the installation, accept the terms.',wo_license_0:'I accept the license terms',wx_license:'The license must be accepted, otherwise setup will not continue.',
+ wq_type:'A new empty computer: there is no old system. Which type of installation should be chosen?',wo_type_0:'Upgrade: keep files and apps',wo_type_1:'Custom: install Windows only',wx_type:'On a clean disk choose “Custom” — it lets you partition the disk.',
+ wq_ram:'What is the minimum amount of RAM required for Windows 11?',wo_ram_0:'2 GB',wo_ram_1:'4 GB',wo_ram_2:'8 GB',wx_ram:'At least 4 GB of RAM.',
+ wq_tpm:'Which security module does Windows 11 require?',wx_tpm:'TPM 2.0 is required.',
+ wq_gpt:'Which disk partition scheme is needed to boot in UEFI mode?',wx_gpt:'UEFI boots from a GPT disk.',
+ wq_disk:'What is the minimum storage size required for Windows 11?',wo_disk_0:'32 GB',wo_disk_1:'64 GB',wo_disk_2:'128 GB',wx_disk:'At least 64 GB.',
+ wq_uefi:'Which firmware mode is required for Secure Boot to work?',wx_uefi:'Secure Boot works only in UEFI mode.',
+ wq_final:'Setup has copied the files and is about to restart the PC. What should you do so it does not boot from the installation flash drive again?',wo_final_0:'Remove the flash drive (or put the SSD first in the boot order)',wo_final_1:'Turn off the monitor',wo_final_2:'Press Caps Lock',wx_final:'The flash drive must be removed, otherwise the installation starts over.',
+ dk_title:'Where do you want to install Windows?',dk_name:'Name',dk_size:'Size',dk_type:'Type',dk_unalloc:'Unallocated space',dk_part:'Partition',disk:'Disk',dk_new:'New',dk_delete:'Delete',dk_format:'Format',dk_apply:'Apply',dk_sizegb:'Size, GB',dk_usb:'Flash drive',dk_ssd:'SSD',dk_hdd:'HDD',dk_old:'Old Windows',dk_data:'Data',
+ ds_d1:'Disk 0 has only unallocated space (500 GB). Create one partition using all the space and install Windows on it.',dh_d1:'Create a partition on the whole disk (500 GB), select it and press “Next”.',
+ ds_d2:'Disk 0 still has old partitions. Delete them, create one partition on the whole disk and install Windows.',dh_d2:'Delete both old partitions and create one on the whole disk.',
+ ds_d3:'Create two partitions: a 100 GB system partition and a second one from the remaining space for data. Install Windows on the 100 GB one.',dh_d3:'Two partitions are needed: exactly 100 GB and the rest. Install on the 100 GB one.',
+ ds_d4:'You need to reinstall Windows but keep the files in the “Data” partition. Format the old system partition and install on it. Do not touch “Data”!',dh_d4:'Format only the “Old Windows” partition and install on it.',
+ ds_d5:'An SSD (disk 0) and the installation flash drive (disk 1) are connected. Create a partition on the SSD and install Windows on it. Do not touch the flash drive!',dh_d5:'Setup must go to disk 0 (SSD), not to the flash drive.',
+ ds_d6:'There is an empty SSD (disk 0) and an HDD with data (disk 1). Install Windows on the SSD and do not damage the data on the HDD.',dh_d6:'Install on the empty SSD (disk 0). Do not format the HDD with data.',
+ u_title:'Create your account',u_name:'Username',u_pw:'Password',u_pw2:'Repeat password',r_name:n=>`Username: ${n}`,r_len:n=>`Password at least ${n} characters`,r_digit:'The password has at least one digit',r_upper:'The password has an uppercase letter',t_wuser:n=>`Create the account “${n}” with a password that follows the rules`,
+ lvt_free1:'Enter BIOS',lvt_free2:'BIOS settings',lvt_free3:'Boot from a flash drive',lvt_free4:'Windows Setup wizard',lvt_free5:'Disk partitioning',
+ lvt_vip1:'Boot hotkeys',lvt_vip2:'Core BIOS settings',lvt_vip3:'Boot order',lvt_vip4:'Security and Windows 11',lvt_vip5:'Windows 11 requirements',lvt_vip6:'Advanced partitioning',lvt_vip7:'User account',lvt_vip8:'Boot troubleshooting',lvt_vip9:'Step-by-step install',lvt_vip10:'Boss: install from scratch'
+});
+/* варианты ответов, одинаковые для всех языков */
+['uz','en'].forEach(l=>{Object.assign(TT[l],{wo_lang_0:'Русский',wo_lang_1:'English',wo_lang_2:'O‘zbekcha',wo_edition_0:'Windows Home',wo_edition_1:'Windows Pro',wo_edition_2:'Windows Home Single Language',wo_tpm_0:'TPM 1.2',wo_tpm_1:'TPM 2.0',wo_tpm_2:'Bluetooth 5.0',wo_gpt_0:'MBR',wo_gpt_1:'GPT',wo_gpt_2:'FAT32',wo_uefi_0:'Legacy (CSM)',wo_uefi_1:'UEFI',wo_uefi_2:'BIOS 1.0'})});
+Object.assign(TT.ru,{ok:'OK'});Object.assign(TT.uz,{ok:'OK'});Object.assign(TT.en,{ok:'OK'});
+
+/* ================= ДАННЫЕ ================= */
+const EDITION='vip',VIPED=EDITION==='vip';
+const $=s=>document.querySelector(s);
+const A=$('#arena');
+const rnd=(a,b)=>a+Math.random()*(b-a),ri=(a,b)=>Math.floor(rnd(a,b+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const rep=(n,f)=>Array.from({length:n},f);
+const el=h=>{const d=document.createElement('div');d.innerHTML=h.trim();return d.firstChild};
+const starsFor=e=>e<=1?3:e<=4?2:1;
+
+/* --- BIOS --- */
+const BRANDS=['ASUS','MSI','Gigabyte','Dell','Acer','Lenovo','HP'];
+const KEYMAP={bios:{ASUS:['Delete','F2'],MSI:['Delete'],Gigabyte:['Delete'],Dell:['F2'],Acer:['F2','Delete'],Lenovo:['F2'],HP:['F10','Escape']},boot:{ASUS:['F8'],MSI:['F11'],Gigabyte:['F12'],Dell:['F12'],Acer:['F12'],Lenovo:['F12'],HP:['F9','Escape']}};
+const KEYS=['Delete','F2','F8','F9','F10','F11','F12','Escape'],KLAB={Delete:'Del',Escape:'Esc'};
+const DEF={virt:'off',xmp:'off',fan:'std',sata:'ahci',secure:'on',tpm:'on',mode:'uefi',pass:false,boot:['ssd','usb','dvd','net']};
+const ENUM={virt:['off','on'],xmp:['off','p1','p2'],fan:['silent','std','turbo'],sata:['ide','ahci','raid'],secure:['off','on'],tpm:['off','on'],mode:['uefi','legacy']};
+const SCN={
+ virt:{goal:{virt:'on'}},xmp:{goal:{xmp:'p1'}},fan:{goal:{fan:'silent'}},sata:{init:{sata:'ide'},goal:{sata:'ahci'}},
+ bootusb:{goal:{boot0:'usb'}},bootdvd:{goal:{boot0:'dvd'}},bootnet:{goal:{boot0:'net'}},bootssd:{init:{boot:['usb','dvd','ssd','net']},goal:{boot0:'ssd'}},
+ secure:{init:{secure:'off'},goal:{secure:'on'}},secoff:{goal:{secure:'off'}},tpm:{init:{tpm:'off'},goal:{tpm:'on'}},
+ win11:{init:{tpm:'off',secure:'off',mode:'legacy'},goal:{tpm:'on',secure:'on',mode:'uefi'}},pass:{goal:{pass:true}},
+ usbfix:{goal:{boot0:'usb',secure:'off'}},legacyusb:{goal:{mode:'legacy',boot0:'usb'}}
+};
+/* --- Windows --- */
+const WQ={lang:{n:3,ok:0},edition:{n:3,ok:1},license:{n:1,ok:0,check:1},type:{n:2,ok:1},ram:{n:3,ok:1},tpm:{n:3,ok:1},gpt:{n:3,ok:1},disk:{n:3,ok:1},uefi:{n:3,ok:1},final:{n:3,ok:0}};
+const DSC={
+ d1:{disks:[{k:'ssd',segs:[{u:1,gb:500}]}]},
+ d2:{disks:[{k:'ssd',segs:[{gb:250,l:'dk_old'},{gb:250,l:'dk_data',data:1}]}]},
+ d3:{disks:[{k:'ssd',segs:[{u:1,gb:500}]}]},
+ d4:{disks:[{k:'ssd',segs:[{gb:200,l:'dk_old'},{gb:300,l:'dk_data',data:1}]}]},
+ d5:{disks:[{k:'ssd',segs:[{u:1,gb:256}]},{k:'usb',segs:[{gb:16,l:'dk_usb',usb:1}]}]},
+ d6:{disks:[{k:'ssd',segs:[{u:1,gb:256}]},{k:'hdd',segs:[{gb:1000,l:'dk_data',data:1}]}]}
+};
+const parts=(d,i)=>d.disks[i].segs.filter(s=>!s.u);
+const DCHK={
+ d1:(d,s)=>s.d===0&&!s.seg.u&&s.seg.gb>=499,
+ d2:(d,s)=>s.d===0&&!s.seg.u&&s.seg.gb>=499,
+ d3:(d,s)=>s.d===0&&!s.seg.u&&Math.abs(s.seg.gb-100)<=1&&parts(d,0).some(p=>p!==s.seg&&p.gb>=390),
+ d4:(d,s)=>s.d===0&&!s.seg.u&&s.seg.l==='dk_old'&&s.seg.fmt&&parts(d,0).some(p=>p.l==='dk_data'&&p.data),
+ d5:(d,s)=>s.d===0&&!s.seg.u&&s.seg.gb>=250,
+ d6:(d,s)=>s.d===0&&!s.seg.u&&s.seg.gb>=250&&parts(d,1).some(p=>p.l==='dk_data'&&p.data)
+};
+/* --- генераторы --- */
+const gKey=(purpose,ttl)=>({t:'key',brand:pick(BRANDS),purpose:purpose||pick(['bios','boot']),ttl:ttl||0});
+const gBios=id=>({t:'bios',id});
+const gW=id=>({t:'wchoose',id});
+const gDisk=id=>({t:'wdisk',id});
+const gUser=(minLen,digit,upper)=>({t:'wuser',name:pick(['Student','Teacher','Anvar','Dilnoza','Admin01','Sardor']),minLen,digit:!!digit,upper:!!upper});
+const fullSeq=n=>{const seq=[gKey('bios'),gBios('win11'),gKey('boot'),gBios('bootusb'),gW('lang'),gW('edition'),gDisk('d5'),gUser(10,1,1),gW('final'),gBios('bootssd')];return seq.slice(0,n)};
+const LEVELS_FREE=[
+ {n:5,lim:60,how:['h_key_free'],gen:()=>rep(5,()=>gKey())},
+ {n:3,lim:150,how:['h_bios'],gen:()=>['virt','xmp','fan'].map(gBios)},
+ {n:3,lim:150,how:['h_bios'],gen:()=>['bootusb','bootdvd','bootssd'].map(gBios)},
+ {n:4,lim:150,how:['h_wchoose'],gen:()=>['lang','edition','license','type'].map(gW)},
+ {n:3,lim:240,how:['h_wdisk'],gen:()=>['d1','d2','d3'].map(gDisk)}
+];
+const LEVELS_VIP=[
+ {n:10,lim:80,how:['h_key_vip','h_ttl'],gen:()=>rep(10,()=>gKey(0,4500))},
+ {n:4,lim:180,how:['h_bios'],gen:()=>shuffle(['virt','xmp','fan','sata']).map(gBios)},
+ {n:4,lim:180,how:['h_bios'],gen:()=>shuffle(['bootusb','bootdvd','bootnet','legacyusb']).map(gBios)},
+ {n:4,lim:200,how:['h_bios'],gen:()=>shuffle(['secure','tpm','pass','win11']).map(gBios)},
+ {n:6,lim:150,how:['h_wchoose'],gen:()=>shuffle(['ram','tpm','gpt','disk','uefi','final']).map(gW)},
+ {n:4,lim:300,how:['h_wdisk'],gen:()=>shuffle(['d2','d3','d4','d5','d6']).slice(0,4).map(gDisk)},
+ {n:4,lim:200,how:['h_wuser'],gen:()=>rep(4,(_,i)=>gUser(8+i,1,i>0))},
+ {n:4,lim:220,how:['h_bios'],gen:()=>shuffle(['usbfix','sata','bootssd','win11']).map(gBios)},
+ {n:6,lim:300,how:['h_key_vip','h_bios','h_wchoose','h_wdisk','h_wuser'],gen:()=>fullSeq(6)},
+ {n:10,lim:420,how:['h_key_vip','h_bios','h_wchoose','h_wdisk','h_wuser'],gen:()=>fullSeq(10)}
+];
+const LEVELS=VIPED?LEVELS_VIP:LEVELS_FREE;
+const levelTitle=i=>t('lvt_'+EDITION+(i+1));
+const levelPartCount=i=>LEVELS[i].n;
+
+/* ================= СОСТОЯНИЕ ================= */
+const S={lvl:0,round:0,errors:0,total:0,busy:true,done:false,running:false,tasks:[],mfn:null,lastRec:null,timed:LS.get('mrkhan_timed',false),touchR:false,ctrlOn:false};
+let prog=LS.get(GAME+'_prog',{unlocked:0,stars:[]});
+let cur=null,curTask=null,finalTime=0;
+const live=()=>S.running&&!S.busy&&!S.done;
+const isLocked=i=>VIPED&&i>prog.unlocked;
+const asz=()=>{const r=A.getBoundingClientRect();return {w:r.width,h:r.height}};
+const rel=e=>{const r=A.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}};
+const btnOf=e=>e.pointerType==='mouse'?(e.button===2?'R':e.button===0?'L':'M'):(S.touchR?'R':'L');
+try{if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('coarse')}catch(e){}
+if(VIPED)document.body.classList.add('vip');
+
+/* ================= ЗВУК ================= */
+let ac=null,muted=LS.get('mrkhan_bios_mute',false);
+function tone(f,d,type,v,delay,slide){
+  if(muted)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+    const tt=ac.currentTime+(delay||0),o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,tt);if(slide)o.frequency.exponentialRampToValueAtTime(slide,tt+d);
+    g.gain.setValueAtTime(v||.07,tt);g.gain.exponentialRampToValueAtTime(.0001,tt+d);o.connect(g).connect(ac.destination);o.start(tt);o.stop(tt+d+.02)}catch(e){}}
+const snd={hit(){tone(720,.07,'triangle',.09)},ok(){[523,659,784,1047].forEach((f,i)=>tone(f,.16,'triangle',.08,i*.08))},err(){tone(170,.2,'sawtooth',.06,0,90)},pick(){tone(520,.05,'sine',.04)}};
+const renderMute=()=>{$('#mute').textContent=muted?'🔇':'🔊'};
+
+/* ================= ХОД ИГРЫ ================= */
+let toastT;
+function toast(msg,kind){const x=$('#toast');x.textContent=msg;x.className=`${kind} show`;clearTimeout(toastT);toastT=setTimeout(()=>x.classList.remove('show'),2300)}
+function flash(c){A.classList.remove('flash-ok','flash-err');void A.offsetWidth;A.classList.add(c)}
+function err(msg){S.errors++;toast(msg,'err');snd.err();flash('flash-err');$('#errs').textContent=t('errs',S.errors)}
+function ok(){S.round++;flash('flash-ok');renderHead();renderSide();setTimeout(()=>{if(S.running&&!S.done)nextTask()},260)}
+function stopTask(){if(cur&&cur.stop)cur.stop();cur=null;A.innerHTML=''}
+function nextTask(){
+  stopTask();
+  if(S.round>=S.tasks.length)return finishLevel();
+  curTask=S.tasks[S.round];cur=CH[curTask.t](curTask);renderSide();applyArenaLabels();
+}
+function startLevel(i){
+  stopTask();S.lvl=i;S.round=0;S.errors=0;S.done=false;S.running=false;S.busy=true;S.tasks=LEVELS[i].gen();S.lastRec=null;
+  clock.run=false;clock.acc=0;if(i===0)S.total=0;hideModal();renderAll();showIntro();
+}
+function showIntro(){
+  openModal(()=>({html:`<h2>${t('level',S.lvl+1)}: ${levelTitle(S.lvl)}</h2><p>${t('introSub',LEVELS[S.lvl].n)}${S.timed?' · ⏳ '+t('limitN',fmt(limitFor(S.lvl))):''}</p><ul>${LEVELS[S.lvl].how.map(h=>`<li>${t(h)}</li>`).join('')}</ul><div class="btns"><button class="btn" id="m-lb">🏆 ${t('lb')}</button><button class="btn pri" id="go">${t('start')}</button></div>`,
+    bind(){$('#go').onclick=begin;$('#m-lb').onclick=()=>showLb(S.lvl)}}));
+}
+function begin(){hideModal();S.busy=false;S.running=true;clock.start();nextTask()}
+function finishLevel(){
+  stopTask();S.done=true;S.running=false;clock.stop();finalTime=clock.sec;
+  const st=starsFor(S.errors);prog.stars[S.lvl]=Math.max(prog.stars[S.lvl]||0,st);prog.unlocked=Math.max(prog.unlocked,S.lvl+1);LS.set(GAME+'_prog',prog);
+  S.total+=S.errors;const rec=recordResult(S.lvl,S.errors,finalTime,st);snd.ok();post('level',{score:rec.sc});renderHead();
+  const last=S.lvl===LEVELS.length-1;
+  openModal(()=>({html:`<h2>${t('lvDone',S.lvl+1)}</h2><p>${levelTitle(S.lvl)}</p>${starsHtml(st)}<div class="sc">${t('scoreN',rec.sc)}</div><p>${t('errorsN',S.errors)} · ${t('timeN',fmt(finalTime))}${S.timed?' · ⏳':''}</p>${last?`<p>${t('allDone')}</p>`:''}${nameField(rec.id)}<div class="btns"><button class="btn" id="m-lb">🏆 ${t('lb')}</button><button class="btn" id="m-again">${t('again')}</button>${last?'':`<button class="btn pri" id="m-next">${t('next')}</button>`}</div>`,
+    bind(){bindName();$('#m-again').onclick=()=>startLevel(S.lvl);$('#m-lb').onclick=()=>showLb(S.lvl);const n=$('#m-next');if(n)n.onclick=()=>startLevel(S.lvl+1)}}));
+}
+const starsHtml=n=>`<div class="stars">${'★'.repeat(n)}<i>${'★'.repeat(3-n)}</i></div>`;
+function showModal(html,cls){$('#card').className='card '+(cls||'');$('#card').innerHTML=html;$('#modal').classList.add('show')}
+function hideModal(){S.mfn=null;$('#modal').classList.remove('show')}
+function result(extra){return Object.assign({game:GAME,vip:VIPED,level:S.lvl+1,title:levelTitle(S.lvl),installed:Math.min(S.round,LEVELS[S.lvl].n),total:LEVELS[S.lvl].n,errors:S.errors,completed:S.done,stars:S.done?starsFor(S.errors):0,timed:!!S.timed,time:Math.round(finalTime||0)},extra||{})}
+function post(type,extra){
+  const d=Object.assign({source:'mrkhanedu-game',type,player:playerName(),lang},result(),extra||{});
+  try{window.dispatchEvent(new CustomEvent('mrkhanedu:game',{detail:d}))}catch(e){}
+  try{if(window.parent&&window.parent!==window)window.parent.postMessage(d,'*')}catch(e){}
+}
+
+/* ================= РЕНДЕР ================= */
+function renderHead(){
+  $('#levels').innerHTML=LEVELS.map((l,i)=>{const st=prog.stars[i]||0,lock=isLocked(i);return `<button class="lv${i===S.lvl?' on':''}${st?' done':''}${lock?' lock':''}" data-i="${i}" title="${lock?t('lockedLvl'):levelTitle(i)}">${lock?'🔒':i+1}${st?`<small>${'★'.repeat(st)}</small>`:''}</button>`}).join('');
+  $('#cnt').textContent=t('cnt',Math.min(S.round,LEVELS[S.lvl].n),LEVELS[S.lvl].n);
+  $('#errs').textContent=t('errs',S.errors);
+}
+function renderSide(){
+  $('#lvlName').textContent=`${t('level',S.lvl+1)} · ${levelTitle(S.lvl)}`;
+  $('#taskText').textContent=(cur&&cur.text)?cur.text():(S.done?t('lvDone',S.lvl+1):'');
+  $('#hint').textContent=curTask&&S.running&&!S.done?t(({key:VIPED?'h_key_vip':'h_key_free',bios:'h_bios',wchoose:'h_wchoose',wdisk:'h_wdisk',wuser:'h_wuser'})[curTask.t]):'';
+  $('#bar').style.width=(100*Math.min(S.round,LEVELS[S.lvl].n)/LEVELS[S.lvl].n)+'%';
+  
+}
+function applyArenaLabels(){A.querySelectorAll('[data-k]').forEach(e=>{const a=e.dataset.a?JSON.parse(e.dataset.a):[];e.textContent=t(e.dataset.k,...a)})}
+function renderAll(){applyStatic();renderHead();renderSide();applyArenaLabels();tickClock()}
+
+/* ================= ЗАДАНИЯ ================= */
+const CH={};
+A.addEventListener('contextmenu',e=>e.preventDefault());
+A.addEventListener('pointerdown',e=>{if(!live()||!cur||!cur.onBg)return;if(e.target===A||e.target.classList.contains('bgok'))cur.onBg(e)});
+
+
+const clone=o=>JSON.parse(JSON.stringify(o));
+CH.key=task=>{
+  const wrap=el(`<div class="post"><div class="brand">${task.brand}</div><pre>MrKhanEdu POST v1.0\nCPU .......... OK\nMemory 16384 MB .. OK\nStorage .......... OK</pre><div class="timebar" style="visibility:${task.ttl?'visible':'hidden'}"><i></i></div><div class="keys">${KEYS.map(k=>`<button class="kb" data-key="${k}">${KLAB[k]||k}</button>`).join('')}</div></div>`);
+  A.appendChild(wrap);let done=false,elapsed=0;const bar=wrap.querySelector('.timebar i'),okKeys=KEYMAP[task.purpose][task.brand];
+  const press=key=>{if(!live()||done)return;
+    if(okKeys.includes(key)){done=true;snd.hit();const b=wrap.querySelector(`[data-key="${key}"]`);if(b)b.classList.add('good');setTimeout(()=>{if(S.running&&!S.done)ok()},350)}
+    else{err(t('e_key'));const b=wrap.querySelector(`[data-key="${key}"]`);if(b){b.classList.add('bad');setTimeout(()=>b.classList.remove('bad'),500)}}};
+  const kd=e=>{if(!live())return;if(KEYS.includes(e.key)){e.preventDefault();press(e.key)}};
+  window.addEventListener('keydown',kd);
+  wrap.querySelectorAll('.kb').forEach(b=>b.addEventListener('click',()=>press(b.dataset.key)));
+  const iv=task.ttl?setInterval(()=>{if(done||!live())return;elapsed+=50;bar.style.width=Math.max(0,100-100*elapsed/task.ttl)+'%';if(elapsed>=task.ttl){done=true;err(t('e_late'));setTimeout(()=>{if(S.running&&!S.done)ok()},300)}},50):0;
+  return {stop(){window.removeEventListener('keydown',kd);clearInterval(iv);wrap.remove()},text:()=>t('t_key_'+task.purpose,task.brand)};
+};
+CH.bios=task=>{
+  const sc=SCN[task.id];const init=Object.assign({},DEF,{boot:DEF.boot.slice()},clone(sc.init||{}));let st=clone(init);
+  let tab='main',selItem=null,prompt=null;const TABS=['main','adv','boot','sec','exit'];
+  const root=el('<div class="bios"></div>');A.appendChild(root);
+  const val=k=>k==='pass'?(st.pass?'v_set':'v_notset'):'v_'+st[k];
+  const row=k=>`<div class="bi${selItem===k?' sel':''}" data-it="${k}"><span data-k="i_${k}"></span><b data-k="${val(k)}"></b></div>`;
+  function draw(){
+    let items='';
+    if(tab==='main')items=`<div class="bi static"><span data-k="bios_ver"></span><b>MrKhanEdu UEFI 1.0.4</b></div><div class="bi static"><span data-k="bios_cpu"></span><b>MrKhanEdu Core X9 @ 5.2 GHz</b></div><div class="bi static"><span data-k="bios_ram"></span><b>16384 MB DDR5</b></div><p style="color:#93b3ff" data-k="bios_note"></p>`;
+    else if(tab==='adv')items=['virt','xmp','fan','sata'].map(row).join('');
+    else if(tab==='boot')items=row('mode')+`<div class="bsec" data-k="i_boot"></div>`+st.boot.map((d,i)=>`<div class="bi bm${selItem==='boot'?'':''}" data-bd="${d}"><span>${i+1}. <span data-k="dv_${d}"></span></span><span><button data-m="${i}" data-dir="-1">▲</button><button data-m="${i}" data-dir="1">▼</button></span></div>`).join('');
+    else if(tab==='sec')items=['secure','tpm','pass'].map(row).join('');
+    else items=`<button class="bxbtn" data-exit="save" data-k="ex_save"></button><button class="bxbtn" data-exit="discard" data-k="ex_discard"></button>`;
+    const help=selItem?'bh_'+selItem:'bh_default';
+    root.innerHTML=`<div class="tabs">${TABS.map(x=>`<div class="tab${tab===x?' on':''}" data-tab="${x}" data-k="tb_${x}"></div>`).join('')}</div><div class="body"><div class="items">${items}</div><div class="help" data-k="${help}"></div></div><div class="foot" data-k="bios_foot"></div>`;
+    if(prompt){const p=el(`<div class="bpr"><b data-k="pr_title"></b><input type="password" id="bpw" maxlength="24"><button id="bpok" data-k="ok"></button></div>`);root.appendChild(p);
+      const sub=()=>{const v=p.querySelector('input').value;if(v.length>=6){st.pass=true;prompt=null;snd.hit();draw()}else err(t('e_pass'))};
+      p.querySelector('#bpok').onclick=sub;p.querySelector('input').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')sub()});setTimeout(()=>p.querySelector('input').focus(),30)}
+    applyArenaLabels();
+  }
+  function save(){if(!live())return;const g=sc.goal;let good=true;for(const k in g){if(k==='boot0'){if(st.boot[0]!==g[k])good=false}else if(st[k]!==g[k])good=false}
+    if(good){snd.hit();toast(t('ex_save'),'ok');setTimeout(()=>{if(S.running&&!S.done)ok()},500)}else err(t('e_bios'))}
+  root.addEventListener('click',e=>{if(!live()||prompt&&!e.target.closest('.bpr'))return;
+    const tb=e.target.closest('[data-tab]');if(tb){tab=tb.dataset.tab;selItem=null;snd.pick();draw();return}
+    const mv=e.target.closest('[data-m]');if(mv){const i=+mv.dataset.m,d=+mv.dataset.dir,j=i+d;if(j>=0&&j<st.boot.length){[st.boot[i],st.boot[j]]=[st.boot[j],st.boot[i]];snd.pick()}selItem='boot';draw();return}
+    const it=e.target.closest('[data-it]');if(it){const k=it.dataset.it;selItem=k;snd.pick();if(k==='pass'){prompt=true}else{const a=ENUM[k];st[k]=a[(a.indexOf(st[k])+1)%a.length]}draw();return}
+    const ex=e.target.closest('[data-exit]');if(ex){if(ex.dataset.exit==='save')save();else{st=clone(init);toast(t('ex_reset'),'ok');draw()}}});
+  const kd=e=>{if(e.key==='F10'){e.preventDefault();save()}};window.addEventListener('keydown',kd);
+  draw();
+  return {stop(){window.removeEventListener('keydown',kd);root.remove()},text:()=>t('q_'+task.id)};
+};
+CH.wchoose=task=>{
+  const q=WQ[task.id];const order=shuffle(rep(q.n,(_,i)=>i));let sel=null;
+  const w=el(`<div class="wnd"><div class="wt" data-k="win_title"></div><div class="wb"><h3 data-k="win_title"></h3><div class="q" data-k="wq_${task.id}"></div>${order.map(i=>`<div class="wopt${q.check?' chk':''}" data-i="${i}"><i></i><span data-k="wo_${task.id}_${i}"></span></div>`).join('')}</div><div class="wf"><button class="wbtn pri" data-k="next"></button></div></div>`);
+  A.appendChild(w);
+  w.addEventListener('click',e=>{if(!live())return;const o=e.target.closest('.wopt');if(o){const i=+o.dataset.i;if(q.check){sel=sel===null?i:null}else sel=i;w.querySelectorAll('.wopt').forEach(x=>x.classList.toggle('sel',sel!==null&&+x.dataset.i===sel));snd.pick();return}
+    if(e.target.closest('.wbtn')){if(sel===null){err(t('e_none'));return}if(sel===q.ok){snd.hit();toast(t('wx_'+task.id),'ok');setTimeout(()=>{if(S.running&&!S.done)ok()},700)}else err(t('e_wrong'))}});
+  return {stop(){w.remove()},text:()=>t('wq_'+task.id)};
+};
+CH.wdisk=task=>{
+  const d=clone(DSC[task.id]);let sel=null,newMode=false;
+  const w=el('<div class="wnd"></div>');A.appendChild(w);
+  const label=(di,seg,si)=>seg.u?t('disk')+' '+di+' · '+t('dk_unalloc'):t('disk')+' '+di+' · '+(seg.l?t(seg.l):t('dk_part')+' '+(si+1));
+  const cur=()=>sel?d.disks[sel.d].segs[sel.s]:null;
+  function draw(){
+    const c=cur();
+    w.innerHTML=`<div class="wt" data-k="win_title"></div><div class="wb"><h3 data-k="dk_title"></h3><div class="q" data-k="ds_${task.id}"></div><div class="dtab"><div class="drow dh"><span data-k="dk_name"></span><span data-k="dk_size"></span><span data-k="dk_type"></span></div>${d.disks.map((dk,di)=>`<div class="dgrp">${t('disk')} ${di} — <span data-k="dk_${dk.k}"></span></div>`+dk.segs.map((s,si)=>`<div class="drow${s.u?' u':''}${s.fmt?' fmt':''}${sel&&sel.d===di&&sel.s===si?' sel':''}" data-d="${di}" data-s="${si}"><span>${label(di,s,si)}${s.fmt?' ✓':''}</span><span>${s.gb} GB</span><span>${s.u?'':'Primary'}</span></div>`).join('')).join('')}</div>
+      <div class="dbar"><button class="wbtn" data-act="new"${c&&c.u?'':' disabled'} data-k="dk_new"></button><button class="wbtn" data-act="del"${c&&!c.u?'':' disabled'} data-k="dk_delete"></button><button class="wbtn" data-act="fmt"${c&&!c.u?'':' disabled'} data-k="dk_format"></button>${newMode&&c&&c.u?`<span data-k="dk_sizegb"></span><input id="dsz" type="number" min="1" max="${c.gb}" value="${c.gb}"><button class="wbtn pri" data-act="apply" data-k="dk_apply"></button>`:''}</div></div><div class="wf"><button class="wbtn pri" data-act="next"${c&&!c.u?'':' disabled'} data-k="next"></button></div>`;
+    applyArenaLabels();
+  }
+  const merge=segs=>{for(let i=segs.length-2;i>=0;i--)if(segs[i].u&&segs[i+1].u){segs[i].gb+=segs[i+1].gb;segs.splice(i+1,1)}};
+  w.addEventListener('click',e=>{if(!live())return;
+    const r=e.target.closest('.drow[data-d]');if(r){sel={d:+r.dataset.d,s:+r.dataset.s};newMode=false;snd.pick();draw();return}
+    const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act,c=cur();if(!c)return;
+    if(a==='new'){newMode=true;draw()}
+    else if(a==='apply'){const v=parseInt(w.querySelector('#dsz').value,10);if(!(v>=1&&v<=c.gb)){err(t('e_size'));return}
+      const segs=d.disks[sel.d].segs,i=sel.s,np={gb:v};const rest=c.gb-v;segs.splice(i,1,np,...(rest>0?[{u:1,gb:rest}]:[]));sel={d:sel.d,s:i};newMode=false;snd.hit();draw()}
+    else if(a==='del'){if(c.usb){err(t('e_usb'));return}c.u=1;delete c.l;delete c.data;delete c.fmt;merge(d.disks[sel.d].segs);
+      // найти слитый сегмент
+      sel=null;newMode=false;snd.pick();draw()}
+    else if(a==='fmt'){if(c.usb){err(t('e_usb'));return}c.fmt=1;c.data=0;snd.pick();draw()}
+    else if(a==='next'){const s={d:sel.d,s:sel.s,seg:c};if(DCHK[task.id](d,s)){snd.hit();toast(t('win_title')+' ✓','ok');setTimeout(()=>{if(S.running&&!S.done)ok()},600)}else{err(t('e_disk')+' '+t('dh_'+task.id))}}});
+  draw();
+  return {stop(){w.remove()},text:()=>t('ds_'+task.id)};
+};
+CH.wuser=task=>{
+  const w=el(`<div class="wnd"><div class="wt" data-k="win_title"></div><div class="wb"><h3 data-k="u_title"></h3><div class="frm"><label data-k="u_name"></label><input id="un" autocomplete="off"><label data-k="u_pw"></label><input id="pw" type="password" autocomplete="off"><label data-k="u_pw2"></label><input id="pw2" type="password" autocomplete="off"></div><ul class="rules"><li data-k="r_name" data-a='${JSON.stringify([task.name])}'></li><li data-k="r_len" data-a='${JSON.stringify([task.minLen])}'></li>${task.digit?'<li data-k="r_digit"></li>':''}${task.upper?'<li data-k="r_upper"></li>':''}</ul></div><div class="wf"><button class="wbtn pri" data-k="next"></button></div></div>`);
+  A.appendChild(w);
+  w.querySelectorAll('input').forEach(i=>i.addEventListener('keydown',e=>e.stopPropagation()));
+  w.querySelector('.wbtn').addEventListener('click',()=>{if(!live())return;const un=w.querySelector('#un').value.trim(),pw=w.querySelector('#pw').value,p2=w.querySelector('#pw2').value;
+    if(un.toLowerCase()!==task.name.toLowerCase()){err(t('e_user'));return}
+    if(pw.length<task.minLen||task.digit&&!/\d/.test(pw)||task.upper&&!/[A-ZА-Я]/.test(pw)){err(t('e_pw'));return}
+    if(pw!==p2){err(t('e_pwmatch'));return}snd.hit();setTimeout(()=>{if(S.running&&!S.done)ok()},400)});
+  return {stop(){w.remove()},text:()=>t('t_wuser',task.name)};
+};
+
+/* ================= СОБЫТИЯ ================= */
+$('#levels').addEventListener('click',e=>{const b=e.target.closest('.lv');if(!b)return;const i=+b.dataset.i;if(isLocked(i)){toast(t('lockedLvl'),'err');return}startLevel(i)});
+$('#reset').onclick=()=>startLevel(S.lvl);
+$('#send').onclick=()=>{post('submit');const r=result();openModal(()=>({html:`<h2>${t('sent')}</h2><p>${t('lvlLine',r.level,r.installed,r.total)}</p><p>${t('errorsN',r.errors)}</p>${r.completed?starsHtml(r.stars):`<p>${t('notDone')}</p>`}<div class="btns"><button class="btn pri" id="m-ok">${t('cont')}</button></div>`,bind(){$('#m-ok').onclick=()=>{hideModal()}}}))};
+$('#fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
+$('#mute').onclick=()=>{muted=!muted;LS.set('mrkhan_bios_mute',muted);renderMute();snd.pick()};
+renderMute();
+window.BiosGame={state:S,levels:LEVELS,startLevel,begin,cur:()=>cur,task:()=>curTask,result,prog};
+startLevel(0);
+
+</script>
+</body>
+</html>

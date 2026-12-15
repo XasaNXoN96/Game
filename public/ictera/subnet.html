@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IP & Subnetting — MrKhanEdu VIP</title>
+<style>
+:root{--bg:#f4f6f8;--panel:#fff;--line:#e3e7ec;--text:#1b2430;--muted:#7a8696;--green:#0f9d63;--green-d:#0b8453;--blue:#3b82f6;--red:#e5484d;--redbg:#fde8e9;--gold:#b07d00}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:Inter,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+#app{min-height:100%;display:flex;flex-direction:column;background:var(--panel)}
+header{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.logo{width:34px;height:34px;border-radius:50%;background:#d9f5e8;display:grid;place-items:center;color:var(--green);font-weight:800;font-size:12px}
+.ttl{font-weight:600;font-size:15px}
+.vipb{background:linear-gradient(135deg,#f5b301,#e08a00);color:#fff;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700}
+.freeb{background:#e6f7ef;color:var(--green);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700}
+.sp{flex:1}
+.langs{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.langs button{border:0;background:#fff;padding:5px 11px;font-size:12px;font-weight:600;color:#556}
+.langs button.on{background:var(--green);color:#fff}
+.pill{border-radius:999px;padding:5px 11px;font-size:13px;background:#eef1f5;white-space:nowrap}
+.pill.err{background:var(--redbg);color:var(--red)}
+.pill.bestp{background:#fff6dc;color:var(--gold)}
+.ib{width:34px;height:34px;border-radius:50%;border:0;background:transparent;display:grid;place-items:center;color:#333}
+.ib:hover{background:#eef1f5}
+.send{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 14px;font-weight:600}
+.send:hover{background:#f4f6f8}
+main{flex:1;padding:14px 16px 20px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 16px;font-weight:600}
+.btn:hover{background:#f4f6f8}
+.btn.pri{background:var(--green);border-color:var(--green);color:#fff}
+.btn.pri:hover{background:var(--green-d)}
+.btn:disabled{opacity:.5;cursor:default}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-size:13px;color:var(--text);white-space:nowrap}
+.chip.on{background:var(--green);border-color:var(--green);color:#fff}
+.chip.lock{background:#f4f5f7;color:#8a93a0}
+.chip small{margin-left:4px;letter-spacing:1px}
+.panel{border:1px solid var(--line);border-radius:12px;padding:14px;background:#fff}
+.panel h4{margin:0 0 6px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#6b7a90}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);padding:9px 14px;border-radius:10px;font-size:13px;font-weight:600;max-width:92%;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30;background:#fff}
+#toast.show{opacity:1}
+#toast.err{color:var(--red);border:1px solid #f4b8ba;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+#toast.ok{color:var(--green);border:1px solid #a9e2c8;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+#modal{position:fixed;inset:0;background:rgba(20,26,34,.62);display:none;place-items:center;z-index:40;padding:16px}
+#modal.show{display:grid}
+.card{background:#fff;border-radius:16px;padding:26px 28px;max-width:400px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.card h2{margin:0 0 4px;font-size:20px}
+.card p{margin:4px 0;color:#566}
+.stars{font-size:36px;letter-spacing:6px;color:#f5b301;margin:8px 0}
+.stars i{font-style:normal;color:#d5dbe3}
+.btns{display:flex;gap:8px;margin-top:16px;justify-content:center;flex-wrap:wrap}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}
+.dots{display:flex;gap:5px;flex-wrap:wrap}
+.dots i{width:12px;height:12px;border-radius:50%;background:#dde3ea}
+.dots i.ok{background:var(--green)}.dots i.cur{background:var(--blue)}
+@media(max-width:560px){header{padding:8px 10px}main{padding:10px}}
+.sn{display:grid;grid-template-columns:240px 1fr;gap:16px;max-width:1000px;margin:0 auto;align-items:start}
+.modes{display:flex;flex-direction:column;gap:6px}
+.mode{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 12px;font-size:13px;color:var(--text)}
+.mode.on{border-color:#5aa9ff;box-shadow:0 0 0 2px #cfe5ff;background:#f1f8ff}
+.mode.lock{background:#f4f5f7;color:#8a93a0}
+.mode i{font-style:normal;color:#f5b301;font-size:12px;letter-spacing:1px}
+.qb{padding:6px 0 2px;text-align:center}
+.qb .lab{color:#6b7a90;font-size:13px}
+.qb .big{font-size:34px;font-weight:800;font-family:"Courier New",monospace;margin:8px 0;word-break:break-all}
+.qb .sub{font-size:15px;color:#334;margin:2px 0}
+.ans{display:flex;gap:8px;justify-content:center;margin:14px 0;flex-wrap:wrap}
+.ans input{width:260px;max-width:100%;padding:10px 12px;border:2px solid #c9d2de;border-radius:10px;font-size:20px;text-align:center;font-family:"Courier New",monospace}
+.opts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.opts button{min-width:64px;padding:10px 18px;border:2px solid #c9d2de;border-radius:10px;background:#fff;font-weight:700;font-size:18px}
+.opts button:hover{border-color:#5aa9ff;background:#f1f8ff}
+.expl{margin-top:10px;padding:9px 12px;background:#fff7e6;border:1px solid #f3dca4;border-radius:8px;font-size:13px;color:#6b4a00;text-align:center;line-height:1.6}
+.vz{margin:12px auto 0;border-collapse:collapse;font-family:"Courier New",monospace;font-size:13px}
+.vz td,.vz th{padding:3px 6px;text-align:center;border:1px solid #e3e7ec}
+.vz th{color:#6b7a90;font-weight:600;font-family:inherit;text-align:left;font-size:12px}
+.vz .n{background:#e6f7ef;color:#0b6b43}.vz .h{background:#fff0f0;color:#a33}
+.timer{height:8px;border-radius:4px;background:#e3e7ec;overflow:hidden;margin:6px 0 4px}
+.timer i{display:block;height:100%;background:var(--blue)}
+.stat{display:flex;justify-content:center;gap:18px;color:#556;font-size:13px;margin:4px 0}
+.cheat{width:100%;border-collapse:collapse;font-family:"Courier New",monospace;font-size:12px;margin-top:8px}
+.cheat th,.cheat td{border-bottom:1px solid #eef1f5;padding:3px 6px;text-align:left}
+.cheat th{color:#6b7a90;font-family:inherit}
+@media(max-width:760px){.sn{grid-template-columns:1fr}.qb .big{font-size:24px}}
+
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="logo">MKE</div>
+    <span class="ttl" id="ttl"></span><span class="vipb">★ VIP</span>
+    <div class="sp"></div>
+    <div class="langs" id="langs"></div>
+    <span class="pill" id="st1" style="display:none"></span>
+    <span class="pill err" id="errs"></span>
+    <span class="pill bestp" id="best" style="display:none"></span>
+    <button class="ib" id="reset"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
+    <button class="ib" id="fs"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button>
+    <button class="send" id="send"></button>
+  </header>
+  <main id="main"></main>
+</div>
+<div id="toast"></div>
+<div id="modal"><div class="card" id="card"></div></div>
+<script>
+/* VIP-версия: показывать только VIP-пользователям платформы. */
+const VIP=true;
+const GAME='ip-subnet';
+/* ===== MrKhanEdu: общая часть игр ===== */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LANGS=['ru','uz','en'];
+const TX={
+ reset:{ru:'Начать заново',uz:'Qaytadan boshlash',en:'Restart'},
+ fs:{ru:'Во весь экран',uz:'To‘liq ekran',en:'Fullscreen'},
+ send:{ru:'Отправить',uz:'Yuborish',en:'Submit'},
+ sent:{ru:'Результат отправлен',uz:'Natija yuborildi',en:'Result sent'},
+ errors:{ru:'Ошибки: {0}',uz:'Xatolar: {0}',en:'Errors: {0}'},
+ best:{ru:'Лучший результат',uz:'Eng yaxshi natija',en:'Best result'},
+ again:{ru:'Заново',uz:'Qaytadan',en:'Again'},
+ next:{ru:'Дальше',uz:'Keyingisi',en:'Next'},
+ cont:{ru:'Продолжить',uz:'Davom etish',en:'Continue'},
+ ok:{ru:'Понятно',uz:'Tushunarli',en:'Got it'},
+ vipTitle:{ru:'🔒 Доступно в VIP',uz:'🔒 VIP’da mavjud',en:'🔒 Available in VIP'},
+ vipText:{ru:'Эта часть открывается с VIP-подпиской. Базовая часть доступна бесплатно.',uz:'Bu qism VIP obuna bilan ochiladi. Asosiy qism bepul.',en:'This part unlocks with a VIP subscription. The basic part is free.'},
+ notDone:{ru:'Не завершено.',uz:'Tugallanmadi.',en:'Not finished.'},
+ errCount:{ru:'Ошибок: {0}',uz:'Xatolar: {0}',en:'Errors: {0}'},
+ free:{ru:'БЕСПЛАТНО',uz:'BEPUL',en:'FREE'}
+};
+let lang=(()=>{try{const l=localStorage.getItem('mrkhan_lang');if(LANGS.includes(l))return l}catch(e){}
+  const n=(navigator.language||'ru').slice(0,2);return n==='uz'?'uz':n==='en'?'en':'ru'})();
+function t(k,...a){const e=TX[k];let s=e?(e[lang]||e.ru||e.en):k;a.forEach((v,i)=>{s=s.split('{'+i+'}').join(v)});return s}
+const S={errors:0,done:false};
+const starsFor=e=>e===0?3:e<=2?2:1;
+const starsHtml=n=>`<div class="stars">${'★'.repeat(n)}<i>${'★'.repeat(3-n)}</i></div>`;
+function store(){try{return JSON.parse(localStorage.getItem('mrkhan_'+GAME+'_'+(VIP?'vip':'free'))||'{}')}catch(e){return {}}}
+function storeSet(o){try{localStorage.setItem('mrkhan_'+GAME+'_'+(VIP?'vip':'free'),JSON.stringify(o))}catch(e){}}
+let toastT;
+function toast(msg,kind){const el=$('#toast');el.textContent=msg;el.className=kind+' show';clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),2800)}
+function err(msg){S.errors++;if(msg)toast(msg,'err');renderChrome();const m=$('#main');if(m){m.classList.remove('shake');void m.offsetWidth;m.classList.add('shake')}}
+function showModal(h){$('#card').innerHTML=h;$('#modal').classList.add('show')}
+function hideModal(){$('#modal').classList.remove('show')}
+function lockModal(){
+  post('vip');
+  showModal(`<h2>${t('vipTitle')}</h2><p>${t('vipText')}</p><div class="btns"><button class="btn pri" id="m-ok">${t('ok')}</button></div>`);
+  $('#m-ok').onclick=hideModal;
+}
+function post(type){
+  const d=Object.assign({source:'mrkhanedu-game',type,game:GAME,vip:VIP,lang,errors:S.errors,completed:S.done},result());
+  try{window.dispatchEvent(new CustomEvent('mrkhanedu:game',{detail:d}))}catch(e){}
+  try{if(window.parent&&window.parent!==window)window.parent.postMessage(d,'*')}catch(e){}
+}
+function renderChrome(){
+  document.documentElement.lang=lang;
+  document.title=t('title')+' — MrKhanEdu'+(VIP?' VIP':'');
+  $('#ttl').textContent=t('title');
+  $('#errs').textContent=t('errors',S.errors);
+  $('#reset').title=t('reset');$('#fs').title=t('fs');$('#send').textContent=t('send');
+  $('#langs').innerHTML=LANGS.map(l=>`<button data-l="${l}" class="${l===lang?'on':''}">${l.toUpperCase()}</button>`).join('');
+  const b=$('#best'),n=bestStars();b.style.display=n?'':'none';b.textContent=t('best')+': '+'★'.repeat(n);
+  const fb=$('#freeb');if(fb)fb.textContent=t('free');
+  if(typeof chromeExtra==='function')chromeExtra();
+}
+function bootChrome(){
+  $('#langs').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;lang=b.dataset.l;try{localStorage.setItem('mrkhan_lang',lang)}catch(x){}renderChrome();render()};
+  $('#fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
+  $('#send').onclick=()=>{
+    post('submit');const r=result();
+    showModal(`<h2>${t('sent')}</h2>${r.summary?`<p>${esc(r.summary)}</p>`:''}<p>${t('errCount',S.errors)}</p>${S.done?starsHtml(r.stars||0):`<p>${t('notDone')}</p>`}<div class="btns"><button class="btn pri" id="m-ok">${t('cont')}</button></div>`);
+    $('#m-ok').onclick=hideModal;
+  };
+}
+
+/* ===== IP-калькулятор и Subnetting Runner ===== */
+Object.assign(TX,{
+ title:{ru:'IP-калькулятор и подсети',uz:'IP-kalkulyator va quyi tarmoqlar',en:'IP Calculator & Subnetting'},
+ modes:{ru:'Режимы',uz:'Rejimlar',en:'Modes'},
+ m_class:{ru:'Класс сети (A–E)',uz:'Tarmoq klassi (A–E)',en:'Network class (A–E)'},
+ m_mask:{ru:'Маска, CIDR и хосты',uz:'Maska, CIDR va xostlar',en:'Mask, CIDR & hosts'},
+ m_net:{ru:'Адрес сети, broadcast, хосты',uz:'Tarmoq manzili, broadcast, xostlar',en:'Network, broadcast, hosts'},
+ m_split:{ru:'Деление на подсети',uz:'Quyi tarmoqlarga bo‘lish',en:'Subnetting'},
+ m_runner:{ru:'Subnetting Runner (90 сек)',uz:'Subnetting Runner (90 soniya)',en:'Subnetting Runner (90 s)'},
+ q_class:{ru:'К какому классу относится адрес?',uz:'Manzil qaysi klassga tegishli?',en:'Which class does this address belong to?'},
+ q_cidr2mask:{ru:'Какая маска подсети у префикса {0}?',uz:'{0} prefiksning quyi tarmoq maskasi qanday?',en:'What is the subnet mask for prefix {0}?'},
+ q_mask2cidr:{ru:'Какой CIDR-префикс у этой маски? (например, 24)',uz:'Bu maskaning CIDR prefiksi qanday? (masalan, 24)',en:'What is the CIDR prefix of this mask? (e.g. 24)'},
+ q_hosts:{ru:'Сколько доступных адресов для хостов в сети {0}?',uz:'{0} tarmog‘ida xostlar uchun nechta manzil mavjud?',en:'How many usable host addresses are in a {0} network?'},
+ q_network:{ru:'Каков адрес сети для {0}?',uz:'{0} uchun tarmoq manzili qanday?',en:'What is the network address for {0}?'},
+ q_broadcast:{ru:'Каков broadcast-адрес для {0}?',uz:'{0} uchun broadcast manzili qanday?',en:'What is the broadcast address for {0}?'},
+ q_first:{ru:'Каков первый доступный хост для {0}?',uz:'{0} uchun birinchi mavjud xost qanday?',en:'What is the first usable host for {0}?'},
+ q_last:{ru:'Каков последний доступный хост для {0}?',uz:'{0} uchun oxirgi mavjud xost qanday?',en:'What is the last usable host for {0}?'},
+ q_same:{ru:'Находятся ли {0} и {1} в одной сети (маска {2})?',uz:'{0} va {1} bir tarmoqdami (maska {2})?',en:'Are {0} and {1} in the same network (mask {2})?'},
+ q_split:{ru:'Сеть {0} нужно разделить на {1} равных подсетей. Какой новый префикс (только число)?',uz:'{0} tarmog‘ini {1} ta teng quyi tarmoqqa bo‘lish kerak. Yangi prefiks qanday (faqat son)?',en:'Split {0} into {1} equal subnets. What is the new prefix (number only)?'},
+ q_needhosts:{ru:'Нужна сеть минимум на {0} хостов. Какой самый длинный префикс подойдёт (только число)?',uz:'Kamida {0} ta xost uchun tarmoq kerak. Eng uzun mos prefiks qanday (faqat son)?',en:'You need a network for at least {0} hosts. What is the longest prefix that fits (number only)?'},
+ yes:{ru:'Да',uz:'Ha',en:'Yes'},no:{ru:'Нет',uz:'Yo‘q',en:'No'},
+ check:{ru:'Проверить',uz:'Tekshirish',en:'Check'},
+ right:{ru:'Верно!',uz:'To‘g‘ri!',en:'Correct!'},
+ wrongA:{ru:'Неверно. Ответ: {0}',uz:'Noto‘g‘ri. Javob: {0}',en:'Wrong. Answer: {0}'},
+ round:{ru:'Вопрос {0}/{1}',uz:'{0}/{1}-savol',en:'Question {0}/{1}'},
+ doneT:{ru:'Режим пройден!',uz:'Rejim bajarildi!',en:'Mode complete!'},
+ timeUp:{ru:'Время вышло!',uz:'Vaqt tugadi!',en:'Time is up!'},
+ timeLeft:{ru:'Осталось: {0} с',uz:'Qoldi: {0} s',en:'Time left: {0} s'},
+ scoreT:{ru:'Верных ответов: {0}',uz:'To‘g‘ri javoblar: {0}',en:'Correct answers: {0}'},
+ start:{ru:'Старт',uz:'Boshlash',en:'Start'},
+ cheat:{ru:'Шпаргалка',uz:'Yordamchi jadval',en:'Cheat sheet'},
+ cIP:{ru:'Классы: A 1–126, B 128–191, C 192–223, D 224–239 (multicast), E 240–255. 127.x — loopback.',uz:'Klasslar: A 1–126, B 128–191, C 192–223, D 224–239 (multicast), E 240–255. 127.x — loopback.',en:'Classes: A 1–126, B 128–191, C 192–223, D 224–239 (multicast), E 240–255. 127.x is loopback.'},
+ cHosts:{ru:'Хосты = 2^(32 − префикс) − 2',uz:'Xostlar = 2^(32 − prefiks) − 2',en:'Hosts = 2^(32 − prefix) − 2'},
+ e_class:{ru:'Первый октет {0} → класс {1}',uz:'Birinchi oktet {0} → {1} klass',en:'First octet {0} → class {1}'},
+ e_cidr2mask:{ru:'/{0}: {0} единичных бит → {1}',uz:'/{0}: {0} ta birlik bit → {1}',en:'/{0}: {0} one-bits → {1}'},
+ e_mask2cidr:{ru:'{0} содержит {1} единичных бит → /{1}',uz:'{0} da {1} ta birlik bit bor → /{1}',en:'{0} has {1} one-bits → /{1}'},
+ e_hosts:{ru:'2^(32−{0}) − 2 = {1}',uz:'2^(32−{0}) − 2 = {1}',en:'2^(32−{0}) − 2 = {1}'},
+ e_net:{ru:'IP И маска = {0}',uz:'IP VA maska = {0}',en:'IP AND mask = {0}'},
+ e_bc:{ru:'Сеть {0}, все биты хоста = 1 → {1}',uz:'Tarmoq {0}, xost bitlari = 1 → {1}',en:'Network {0}, all host bits = 1 → {1}'},
+ e_first:{ru:'Адрес сети {0} + 1 = {1}',uz:'Tarmoq manzili {0} + 1 = {1}',en:'Network address {0} + 1 = {1}'},
+ e_last:{ru:'Broadcast {0} − 1 = {1}',uz:'Broadcast {0} − 1 = {1}',en:'Broadcast {0} − 1 = {1}'},
+ e_same:{ru:'Сети: {0} и {1}',uz:'Tarmoqlar: {0} va {1}',en:'Networks: {0} and {1}'},
+ e_split:{ru:'{0} подсетей = 2^{1} → заимствуем {1} бит → /{2}',uz:'{0} quyi tarmoq = 2^{1} → {1} bit olinadi → /{2}',en:'{0} subnets = 2^{1} → borrow {1} bits → /{2}'},
+ e_need:{ru:'{0}+2 адресов → 2^{1} → /{2}',uz:'{0}+2 manzil → 2^{1} → /{2}',en:'{0}+2 addresses → 2^{1} → /{2}'},
+ vzIP:{ru:'IP',uz:'IP',en:'IP'},vzMask:{ru:'Маска',uz:'Maska',en:'Mask'},vzNet:{ru:'Сеть',uz:'Tarmoq',en:'Network'}
+});
+/* ---- IP-математика ---- */
+const ip2n=s=>s.split('.').reduce((a,o)=>a*256+(+o),0);
+const n2ip=n=>[24,16,8,0].map(s=>(n>>>s)&255).join('.');
+const maskN=p=>p===0?0:((0xFFFFFFFF<<(32-p))>>>0);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[rnd(0,a.length-1)];
+function randIp(lo,hi){return[rnd(lo,hi),rnd(0,255),rnd(0,255),rnd(1,254)].join('.')}
+const classOf=o=>o<128?'A':o<192?'B':o<224?'C':o<240?'D':'E';
+const MODES=[
+ {id:'class',vip:false,types:['class']},
+ {id:'mask',vip:false,types:['cidr2mask','mask2cidr','hosts']},
+ {id:'net',vip:true,types:['network','broadcast','first','last']},
+ {id:'split',vip:true,types:['split','needhosts','same']},
+ {id:'runner',vip:true,types:['class','cidr2mask','mask2cidr','hosts','network','broadcast','first','last','split','needhosts','same'],timed:true}
+];
+const ROUNDS=10,TIME=90;
+let saved=store(),G=null,tm=null;
+function bestStars(){const v=Object.values(saved);return v.length?Math.max(...v):0}
+function genQ(type){
+  switch(type){
+   case 'class':{const c=pick(['A','B','C','D','E']),r={A:[1,126],B:[128,191],C:[192,223],D:[224,239],E:[240,254]}[c];
+     const ip=randIp(r[0],r[1]);return{type,ip,ans:c,opts:['A','B','C','D','E'],ex:()=>t('e_class',ip.split('.')[0],c)}}
+   case 'cidr2mask':{const p=rnd(8,30),m=n2ip(maskN(p));return{type,p,ans:m,ex:()=>t('e_cidr2mask',p,m)}}
+   case 'mask2cidr':{const p=rnd(8,30),m=n2ip(maskN(p));return{type,m,ans:String(p),ex:()=>t('e_mask2cidr',m,p)}}
+   case 'hosts':{const p=rnd(20,30),h=Math.pow(2,32-p)-2;return{type,p,ans:String(h),ex:()=>t('e_hosts',p,h)}}
+   case 'network':case 'broadcast':case 'first':case 'last':{
+     const p=rnd(16,29),ip=randIp(10,223).replace(/^(127|0)\./,'10.'),n=(ip2n(ip)&maskN(p))>>>0,bc=(n|(~maskN(p)>>>0))>>>0;
+     const ans={network:n2ip(n),broadcast:n2ip(bc),first:n2ip(n+1),last:n2ip(bc-1)}[type];
+     const ex={network:()=>t('e_net',n2ip(n)),broadcast:()=>t('e_bc',n2ip(n),n2ip(bc)),first:()=>t('e_first',n2ip(n),n2ip(n+1)),last:()=>t('e_last',n2ip(bc),n2ip(bc-1))}[type];
+     return{type,ip,p,ans,ex,viz:{ip,p}}}
+   case 'same':{
+     const p=rnd(24,29),ip=randIp(10,200),n=(ip2n(ip)&maskN(p))>>>0,size=Math.pow(2,32-p);
+     const same=Math.random()<.5;let ip2;
+     if(same)ip2=n2ip(n+rnd(1,size-2));else ip2=n2ip(n+size*pick([1,-1,2])+rnd(1,size-2));
+     const eq=((ip2n(ip2)&maskN(p))>>>0)===n;
+     return{type,ip,ip2,p,ans:eq?'yes':'no',opts:['yes','no'],ex:()=>t('e_same',n2ip(n),n2ip((ip2n(ip2)&maskN(p))>>>0)),viz:{ip,p}}}
+   case 'split':{const base=pick([16,24]),k=rnd(1,5),s=Math.pow(2,k);
+     return{type,base,s,ans:String(base+k),ex:()=>t('e_split',s,k,base+k)}}
+   case 'needhosts':{const h=pick([2,6,10,14,25,30,50,60,100,120,200,250,500,1000]),b=Math.ceil(Math.log2(h+2)),p=32-b;
+     return{type,h,ans:String(p),ex:()=>t('e_need',h,b,p)}}
+  }
+}
+function promptText(q){ /* человекочитаемая подпись без пустых мест */
+  switch(q.type){
+   case 'class':return t('q_class');
+   case 'cidr2mask':return t('q_cidr2mask','/'+q.p);
+   case 'mask2cidr':return t('q_mask2cidr');
+   case 'hosts':return t('q_hosts','/'+q.p);
+   case 'network':case 'broadcast':case 'first':case 'last':return t('q_'+q.type,q.ip+'/'+q.p);
+   case 'same':return t('q_same',q.ip,q.ip2,n2ip(maskN(q.p)));
+   case 'split':return t('q_split','10.0.0.0/'+q.base,q.s);
+   case 'needhosts':return t('q_needhosts',q.h);
+  }
+}
+function bigText(q){
+  switch(q.type){
+   case 'class':return q.ip;
+   case 'cidr2mask':case 'hosts':return '/'+q.p;
+   case 'mask2cidr':return q.m;
+   case 'network':case 'broadcast':case 'first':case 'last':return q.ip+'/'+q.p;
+   case 'same':return q.ip+'  |  '+q.ip2;
+   case 'split':return '10.0.0.0/'+q.base+' → '+q.s;
+   case 'needhosts':return String(q.h);
+  }
+}
+function vizHtml(v){
+  const bits=n=>[24,16,8,0].map(s=>((n>>>s)&255).toString(2).padStart(8,'0'));
+  const ip=ip2n(v.ip),m=maskN(v.p),n=(ip&m)>>>0;
+  const row=(lab,b,mk)=>`<tr><th>${lab}</th>${b.map((o,i)=>`<td>${[...o].map((c,j)=>{const k=i*8+j;return `<span class="${k<v.p?'n':'h'}">${c}</span>`}).join('')}</td>`).join('')}</tr>`;
+  return `<table class="vz">${row(t('vzIP'),bits(ip))}${row(t('vzMask'),bits(m))}${row(t('vzNet'),bits(n))}</table>`;
+}
+function result(){const m=G?MODES.find(x=>x.id===G.id):null;return{mode:G?G.id:'',round:G?G.score:0,rounds:ROUNDS,score:G?G.score:0,stars:S.done&&G?G.stars||0:0,summary:m?t('m_'+m.id):''}}
+function clearT(){if(tm){clearInterval(tm);tm=null}}
+function startMode(id){
+  clearT();hideModal();
+  const m=MODES.find(x=>x.id===id);if(m.vip&&!VIP)return lockModal();
+  S.errors=0;S.done=false;
+  G={id,score:0,q:null,started:!m.timed,time:TIME,stars:0,expl:'',viz:null,over:false};
+  if(!m.timed)G.q=genQ(pick(m.types));
+  render();renderChrome();
+}
+function nextQ(){const m=MODES.find(x=>x.id===G.id);G.q=genQ(pick(m.types));G.expl='';G.viz=null}
+function finish(stars){
+  G.over=true;G.stars=stars;
+  if(stars>0){S.done=true;if(stars>(saved[G.id]||0)){saved[G.id]=stars;storeSet(saved)}post('complete')}
+  renderChrome();render();
+  const m=MODES.find(x=>x.id===G.id),i=MODES.indexOf(m),nx=MODES[i+1];
+  showModal(`<h2>${m.timed?t('timeUp'):t('doneT')}</h2>${stars?starsHtml(stars):''}<p>${m.timed?t('scoreT',G.score):t('errCount',S.errors)}</p><div class="btns"><button class="btn" id="m-again">${t('again')}</button>${nx?`<button class="btn pri" id="m-next">${t('next')}</button>`:''}</div>`);
+  $('#m-again').onclick=()=>startMode(G.id);
+  const n=$('#m-next');if(n)n.onclick=()=>{hideModal();if(nx.vip&&!VIP)return lockModal();startMode(nx.id)};
+}
+function norm(q,a){
+  a=String(a).trim().toLowerCase();
+  if(q.type==='mask2cidr'||q.type==='split'||q.type==='needhosts')a=a.replace(/^\//,'');
+  if(q.type==='hosts')a=a.replace(/[\s,._]/g,'');
+  return a;
+}
+function answer(a){
+  const q=G.q,m=MODES.find(x=>x.id===G.id);
+  if(a===''||a==null)return;
+  if(norm(q,a)===q.ans.toLowerCase()){
+    G.score++;toast(t('right'),'ok');
+    if(!m.timed&&G.score>=ROUNDS)return finish(starsFor(S.errors));
+    nextQ();
+  }else{
+    err();
+    const ex=q.ex(),viz=VIP&&q.viz?q.viz:null;
+    toast(t('wrongA',q.type==='same'?t(q.ans):q.ans),'err');
+    nextQ();G.expl=ex;G.viz=viz;   /* объяснение остаётся под новым вопросом */
+  }
+  render();
+}
+function startTimed(){
+  G.started=true;G.time=TIME;nextQ();const t0=Date.now();
+  tm=setInterval(()=>{
+    G.time=Math.max(0,TIME-(Date.now()-t0)/1000);
+    const b=$('#tbar');if(b)b.style.width=(G.time/TIME*100)+'%';
+    const l=$('#tleft');if(l)l.textContent=t('timeLeft',Math.ceil(G.time));
+    if(G.time<=0){clearT();const s=G.score;finish(s>=16?3:s>=12?2:s>=8?1:0)}
+  },200);
+  render();
+}
+function cheatHtml(){
+  let rows='';[8,16,24,25,26,27,28,29,30].forEach(p=>{rows+=`<tr><td>/${p}</td><td>${n2ip(maskN(p))}</td><td>${Math.pow(2,32-p)-2}</td></tr>`});
+  return `<div class="panel" style="margin-top:12px"><h4>${t('cheat')}</h4><div style="font-size:12px;color:#445;line-height:1.5">${t('cIP')}<br>${t('cHosts')}</div><table class="cheat"><tr><th>CIDR</th><th>Mask</th><th>Hosts</th></tr>${rows}</table></div>`;
+}
+function render(){
+  const modesHtml=MODES.map(m=>`<button class="mode ${G&&G.id===m.id?'on':''} ${m.vip&&!VIP?'lock':''}" data-m="${m.id}"><span>${m.vip&&!VIP?'🔒 ':''}${t('m_'+m.id)}</span>${saved[m.id]?`<i>${'★'.repeat(saved[m.id])}</i>`:''}</button>`).join('');
+  let body=`<div class="panel"><h4>${t('modes')}</h4><p>${t('cHosts')}</p></div>`;
+  if(G){
+    const m=MODES.find(x=>x.id===G.id),q=G.q;
+    if(m.timed&&!G.started)body=`<div class="panel" style="text-align:center"><p>${t('m_runner')}</p><button class="btn pri" id="go">${t('start')}</button></div>`;
+    else{
+      const head=m.timed?`<div class="timer"><i id="tbar" style="width:${G.time/TIME*100}%"></i></div><div class="stat"><span id="tleft">${t('timeLeft',Math.ceil(G.time))}</span><span>${t('scoreT',G.score)}</span></div>`
+        :`<div class="dots">${Array.from({length:ROUNDS},(_,i)=>`<i class="${i<G.score?'ok':i===G.score?'cur':''}"></i>`).join('')}</div>`;
+      const inp=q.opts?`<div class="opts">${q.opts.map(o=>`<button data-o="${o}">${q.type==='same'?t(o):o}</button>`).join('')}</div>`:`<div class="ans"><input id="ans" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn pri" id="chk">${t('check')}</button></div>`;
+      body=`<div class="panel">${head}<div class="qb"><div class="lab">${esc(promptText(q))}${m.timed?'':' · '+t('round',Math.min(G.score+1,ROUNDS),ROUNDS)}</div><div class="big">${esc(bigText(q))}</div></div>${inp}${G.expl?`<div class="expl">${esc(G.expl)}${G.viz?vizHtml(G.viz):''}</div>`:''}</div>`;
+    }
+  }
+  $('#main').innerHTML=`<div class="sn"><div class="modes"><h4 style="margin:0 0 4px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#6b7a90">${t('modes')}</h4>${modesHtml}</div><div>${body}${cheatHtml()}</div></div>`;
+  $('#main').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>startMode(b.dataset.m));
+  $('#main').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>answer(b.dataset.o));
+  const c=$('#chk');if(c)c.onclick=()=>answer($('#ans').value);
+  const a=$('#ans');if(a){a.onkeydown=e=>{if(e.key==='Enter')answer(a.value)};a.focus()}
+  const g=$('#go');if(g)g.onclick=startTimed;
+}
+function chromeExtra(){}
+bootChrome();
+$('#reset').onclick=()=>{saved={};storeSet(saved);clearT();G=null;S.errors=0;S.done=false;renderChrome();render()};
+window.Game={MODES,state:S,get G(){return G},startMode,genQ,norm,ip2n,n2ip,maskN};
+renderChrome();render();
+
+</script>
+</body>
+</html>

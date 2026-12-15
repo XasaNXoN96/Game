@@ -1,0 +1,634 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Сборка ПК VIP — mrkhanedu</title>
+<style>
+:root{
+  --bg:#07080d;--panel:#0f111a;--panel2:#141722;--line:#272b3a;--text:#e9ecf6;--muted:#8b93a8;
+  --red:#ff2d4d;--gold:#ffc552;--green:#2ee67a;
+  --c1:#ff2d4d;--c2:#2ee6ff;--c3:#a35bff;--go:1;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:Inter,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:14px;overflow:hidden}
+button{font:inherit;cursor:pointer;color:inherit}
+#app{height:100%;display:flex;flex-direction:column;min-height:560px;position:relative;
+  background:radial-gradient(900px 500px at 15% -10%,rgba(255,45,77,.16),transparent 60%),radial-gradient(800px 500px at 100% 110%,rgba(80,110,255,.14),transparent 60%),var(--bg)}
+#app::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:44px 44px;
+  -webkit-mask-image:radial-gradient(circle at 50% 40%,#000,transparent 75%);mask-image:radial-gradient(circle at 50% 40%,#000,transparent 75%)}
+header{position:relative;display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap;background:rgba(10,11,18,.7);backdrop-filter:blur(6px);z-index:3}
+.vip{font-weight:800;letter-spacing:.12em;font-size:12px;padding:5px 10px;border-radius:7px;color:#2a1b00;background:linear-gradient(135deg,#ffe29a,#ffb347 55%,#ff9a3c);box-shadow:0 0 14px rgba(255,170,60,.5)}
+.levels{display:flex;gap:5px;flex-wrap:wrap}
+.lv{border:1px solid var(--line);background:var(--panel);border-radius:8px;min-width:34px;height:30px;padding:0 8px;font-size:13px;font-weight:700;color:var(--muted);position:relative}
+.lv.on{color:#fff;border-color:var(--red);background:linear-gradient(180deg,#3a1019,#22090f);box-shadow:0 0 12px rgba(255,45,77,.55)}
+.lv.done{color:var(--gold)}
+.lv.lock{opacity:.4;cursor:not-allowed}
+.lv small{display:block;position:absolute;left:0;right:0;bottom:-1px;font-size:7px;line-height:7px;letter-spacing:1px;color:var(--gold);text-align:center}
+.sp{flex:1}
+.pill{border-radius:999px;padding:5px 11px;font-size:13px;background:var(--panel2);border:1px solid var(--line);white-space:nowrap}
+.pill.err{color:#ff7b8f;border-color:#4a1f2a;background:#240f16}
+.pill.tm{font-variant-numeric:tabular-nums;color:#9fd4ff}
+.ib{width:34px;height:34px;border-radius:50%;border:0;background:transparent;display:grid;place-items:center;color:#c9cfe0}
+.ib:hover{background:var(--panel2)}
+.send{border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:7px 14px;font-weight:600}
+.send:hover{border-color:#444a63}
+main{position:relative;z-index:2;flex:1;min-height:0;display:grid;gap:14px;padding:14px 16px 16px;
+  grid-template-columns:175px minmax(300px,1fr) 260px 330px;grid-template-areas:"pv st in pl"}
+#preview{grid-area:pv;background:radial-gradient(circle at 50% 35%,#222638,#0c0e15);border:1px solid var(--line);border-radius:14px;height:175px;display:grid;place-items:center;padding:14px;overflow:hidden}
+#preview svg{width:100%;height:100%}
+#stageWrap{grid-area:st;min-height:0;position:relative;display:flex;justify-content:center}
+#stage{height:100%;max-width:100%;width:auto;touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:filter .6s}
+#stage.powered{filter:drop-shadow(0 0 26px var(--c1)) drop-shadow(0 0 60px var(--c3))}
+#mid{grid-area:in;display:flex;flex-direction:column;gap:12px;align-self:start;min-height:0}
+.box{border:1px solid var(--line);border-radius:14px;padding:16px;background:rgba(15,17,26,.85);line-height:1.5}
+#info{min-height:130px}
+#info .hint{color:var(--muted);text-align:center;font-size:13px;padding:14px 0}
+#info h3{margin:0 0 6px;font-size:15px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+#info p{margin:0 0 10px;font-size:13px;color:#b5bcd0}
+#info .spec{font-size:12px;color:#7fd0ff;background:#0e1824;border:1px solid #1d3550;border-radius:8px;padding:5px 8px;margin-bottom:10px}
+#info .tip{color:var(--muted)}
+.badge{font-size:11px;font-weight:600;color:var(--green);background:#0c2a1b;border:1px solid #14543a;border-radius:999px;padding:1px 9px;white-space:nowrap}
+.badge.lock{color:var(--gold);background:#2a210c;border-color:#5a4616}
+.undo{width:100%;border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:7px;font-weight:600}
+.undo:hover{border-color:#555b78}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}
+#rgbp h4{margin:0 0 8px;font-size:12px;letter-spacing:.08em;color:var(--muted)}
+.sw{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+.sw button{width:26px;height:26px;border-radius:50%;border:2px solid transparent;box-shadow:0 0 8px currentColor}
+.sw button.on{border-color:#fff}
+.modes{display:flex;gap:6px}
+.modes button{flex:1;border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:6px 4px;font-size:12px}
+.modes button.on{border-color:var(--red);background:#2a0e15}
+#side{grid-area:pl;display:flex;flex-direction:column;gap:12px;min-height:0}
+#parts{flex:1;min-height:0;border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;background:rgba(15,17,26,.85)}
+#parts h4{margin:0;font-size:12px;letter-spacing:.08em;color:var(--muted)}
+#parts .sub{color:#6c7a9c;font-size:12px;margin:2px 0 8px}
+#list{flex:1;overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start;padding:2px}
+.part{border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:8px 6px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;text-align:center;touch-action:pan-y;user-select:none;-webkit-user-select:none;min-height:98px;justify-content:space-between}
+.part:hover{border-color:#4a5070}
+.part.sel{border-color:var(--red);box-shadow:0 0 0 1px var(--red),0 0 16px rgba(255,45,77,.4)}
+.part svg{width:100%;height:58px;pointer-events:none}
+.part span{pointer-events:none;color:#cfd5e6}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:20px 8px}
+#power{border:0;border-radius:12px;background:linear-gradient(135deg,#ff2d4d,#c4102f);color:#fff;padding:14px;font-weight:800;font-size:15px;letter-spacing:.04em;display:flex;gap:8px;justify-content:center;align-items:center;box-shadow:0 0 22px rgba(255,45,77,.45)}
+#power:hover{filter:brightness(1.12)}
+#ghost{position:fixed;z-index:50;pointer-events:none;width:120px;height:76px;transform:translate(-50%,-50%);display:none;filter:drop-shadow(0 8px 14px rgba(0,0,0,.6))}
+#ghost svg{width:100%;height:100%}
+#toast{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);padding:9px 14px;border-radius:10px;font-size:13px;font-weight:600;max-width:92%;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s;z-index:5;background:#10121b;border:1px solid var(--line)}
+#toast.show{opacity:1}
+#toast.err{color:#ff8396;border-color:#6b2433;box-shadow:0 0 18px rgba(255,45,77,.3)}
+#toast.ok{color:#7dffb4;border-color:#1c6a45;box-shadow:0 0 18px rgba(46,230,122,.25)}
+#toast.intro{color:#fff;border-color:var(--red);box-shadow:0 0 22px rgba(255,45,77,.4);top:10px;bottom:auto;font-size:14px}
+#modal{position:absolute;inset:0;background:rgba(3,4,8,.78);display:none;place-items:center;z-index:30;padding:16px;backdrop-filter:blur(3px)}
+#modal.show{display:grid}
+.card{background:linear-gradient(180deg,#171a27,#0f111a);border:1px solid #333954;border-radius:18px;padding:26px 28px;max-width:430px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.6),0 0 40px rgba(255,45,77,.15);max-height:100%;overflow:auto}
+.card.wide{max-width:640px;text-align:left}
+.card h2{margin:0 0 4px;font-size:21px}
+.card p{margin:4px 0;color:#aab2c8}
+.stars{font-size:36px;letter-spacing:6px;color:var(--gold);margin:8px 0;text-shadow:0 0 14px rgba(255,197,82,.6)}
+.stars i{font-style:normal;color:#363b52;text-shadow:none}
+.btns{display:flex;gap:8px;margin-top:16px;justify-content:center;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:9px 16px;font-weight:600}
+.btn.pri{background:linear-gradient(135deg,#ff2d4d,#c4102f);border-color:#ff2d4d;color:#fff}
+.opt{display:block;width:100%;text-align:left;margin-top:8px;border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:11px 14px}
+.opt:hover{border-color:#555b78}
+.opt.ok{border-color:#1c9a63;background:#0c2a1b}
+.opt.bad{border-color:#a02a3e;background:#2a0f16}
+.qq{font-size:17px;font-weight:700;margin:6px 0 10px}
+.qn{color:var(--gold);font-size:12px;letter-spacing:.1em;font-weight:700}
+/* boot */
+.term{font:12.5px/1.55 ui-monospace,Menlo,Consolas,monospace;color:#7dffb4;background:#05070a;border:1px solid #1b2a22;border-radius:10px;padding:12px 14px;height:210px;overflow:hidden;white-space:pre-wrap}
+.term .w{color:#ffd166}.term .r{color:#ff6b81}
+.bench{margin-top:14px;display:none}
+.bench.show{display:block}
+.fps{display:flex;align-items:baseline;gap:10px}
+.fps b{font-size:54px;line-height:1;background:linear-gradient(90deg,var(--c1),var(--c2),var(--c3));-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
+.fps span{color:var(--muted);font-weight:700;letter-spacing:.1em}
+.bar{height:10px;border-radius:6px;background:#1a1d2a;overflow:hidden;margin:4px 0 10px}
+.bar i{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#2ee6ff,#2ee67a,#ffd166);transition:width .15s}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.lbl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.rank{font-size:26px;font-weight:900;letter-spacing:.1em;margin-top:6px;background:linear-gradient(90deg,#ffe29a,#ff9a3c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.conf{position:fixed;top:-12px;width:9px;height:14px;z-index:60;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+/* svg */
+.dash{fill:none;stroke:#3a4058;stroke-width:2;stroke-dasharray:8 6}
+.dlab{fill:#8b93a8;font-weight:700;letter-spacing:.04em;font-family:inherit}
+.target{fill:rgba(255,45,77,.12);stroke:#ff4d68;stroke-width:2.5;stroke-dasharray:7 5;animation:dashm 1s linear infinite}
+.target.hot{fill:rgba(46,230,122,.25);stroke:#2ee67a}
+.chosen{fill:none;stroke:#ff4d68;stroke-width:2.5}
+@keyframes dashm{to{stroke-dashoffset:-24}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.powered .spin{animation:spin .45s linear infinite}
+.pop{animation:pop .35s ease-out;transform-box:fill-box;transform-origin:center}
+@keyframes pop{from{opacity:0;transform:scale(1.15)}to{opacity:1;transform:none}}
+.g1{color:var(--c1)}.g2{color:var(--c2)}.g3{color:var(--c3)}
+.g1,.g2,.g3{opacity:var(--go)}
+#stage .g1,#stage .g2,#stage .g3{filter:drop-shadow(0 0 3px currentColor)}
+#stage:not(.lit) .g1,#stage:not(.lit) .g2,#stage:not(.lit) .g3{opacity:.22;filter:none}
+.flow{stroke:#8fe3ff;stroke-width:3;stroke-linecap:round;stroke-dasharray:3 20;fill:none;opacity:.55;animation:flow .7s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-23}}
+@media (max-width:1100px){
+  main{grid-template-columns:175px 1fr;grid-template-areas:"st st" "pv in" "pl pl";overflow:auto}
+  body{overflow:auto}
+  #stageWrap{height:auto}
+  #stage{height:auto;width:100%;max-width:520px}
+  #mid{align-self:stretch}
+  #list{grid-template-columns:repeat(3,1fr);max-height:340px}
+}
+@media (max-width:560px){
+  main{grid-template-columns:1fr;grid-template-areas:"st" "in" "pl";padding:10px}
+  #preview{display:none}
+  #list{grid-template-columns:repeat(2,1fr)}
+  .row2{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <span class="vip">VIP</span>
+    <div class="levels" id="levels"></div>
+    <div class="sp"></div>
+    <span class="pill tm" id="tm">⏱ 00:00</span>
+    <span class="pill" id="cnt">Установлено: 0/0</span>
+    <span class="pill err" id="errs">Ошибки: 0</span>
+    <button class="ib" id="mute" title="Звук"></button>
+    <button class="ib" id="reset" title="Начать уровень заново"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
+    <button class="ib" id="fs" title="Во весь экран"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button>
+    <button class="send" id="send">Отправить</button>
+  </header>
+  <main>
+    <div id="preview"></div>
+    <div id="stageWrap">
+      <svg id="stage" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 800"></svg>
+      <div id="toast"></div>
+      <div id="modal"><div class="card" id="card"></div></div>
+    </div>
+    <div id="mid">
+      <div class="box" id="info"></div>
+      <div class="box" id="rgbp" style="display:none"></div>
+    </div>
+    <div id="side">
+      <div id="parts">
+        <h4>ДЕТАЛИ УРОВНЯ</h4>
+        <div class="sub">Перетащите деталь на её место в корпусе или выберите нажатием.</div>
+        <div id="list"></div>
+      </div>
+      <button id="power"></button>
+    </div>
+  </main>
+</div>
+<div id="ghost"></div>
+
+<script>
+/* ================= ГРАФИКА ================= */
+const ED='#3d4252',MET='#8a91a3';
+const pol=(cx,cy,r,a)=>[cx+r*Math.cos(a*Math.PI/180),cy+r*Math.sin(a*Math.PI/180)];
+function arc(cx,cy,r,a0,a1){const p=pol(cx,cy,r,a0),q=pol(cx,cy,r,a1);return `M${p[0].toFixed(1)} ${p[1].toFixed(1)}A${r} ${r} 0 0 1 ${q[0].toFixed(1)} ${q[1].toFixed(1)}`}
+function fan(cx,cy,r){
+  let b='';for(let i=0;i<9;i++)b+=`<ellipse cx="${cx}" cy="${cy-r*.5}" rx="${r*.17}" ry="${r*.42}" transform="rotate(${i*40} ${cx} ${cy})" fill="#272b38" stroke="${ED}" stroke-width=".8"/>`;
+  const sw=r*.1,a=`fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round"`;
+  return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#0b0d12"/><g class="spin" style="transform-origin:${cx}px ${cy}px">${b}<circle cx="${cx}" cy="${cy}" r="${r*.22}" fill="#14161d" stroke="${ED}"/></g>`+
+   `<path class="g1" d="${arc(cx,cy,r*.94,-90,26)}" ${a}/><path class="g2" d="${arc(cx,cy,r*.94,32,146)}" ${a}/><path class="g3" d="${arc(cx,cy,r*.94,152,264)}" ${a}/><circle class="g1" cx="${cx}" cy="${cy}" r="${r*.07}" fill="currentColor"/>`}
+const sq=s=>`<rect x="2" y="2" width="${s-4}" height="${s-4}" rx="8" fill="#161922" stroke="${ED}" stroke-width="2"/>`+[[8,8],[s-8,8],[8,s-8],[s-8,s-8]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="2.4" fill="#4a5064"/>`).join('')+fan(s/2,s/2,s/2-6);
+const rgbBar=(x,y,w,h,v)=>{const t=w/3;return [1,2,3].map(i=>`<rect class="g${i}" x="${x+t*(i-1)}" y="${y}" width="${t+.5}" height="${h}" fill="currentColor"/>`).join('')};
+const rgbBarV=(x,y,w,h)=>{const t=h/3;return [1,2,3].map(i=>`<rect class="g${i}" x="${x}" y="${y+t*(i-1)}" width="${w}" height="${t+.5}" fill="currentColor"/>`).join('')};
+
+function moboArt(){
+  let s=`<rect x="1" y="1" width="407" height="489" rx="10" fill="#14161d" stroke="${ED}" stroke-width="2"/>`;
+  s+=`<path d="M1 300 L120 300 L180 489 L1 489Z" fill="#191c25"/><path d="M409 40 L300 40 L260 1 L409 1Z" fill="#191c25"/>`;
+  [[12,12],[225,12],[397,12],[12,250],[397,250],[12,478],[170,478],[397,478]].forEach(p=>s+=`<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="#2b2f3b" stroke="#5a6176" stroke-width="2"/>`);
+  // I/O кожух
+  s+=`<path d="M6 22h60l0 150-14 38H6z" fill="#2a2e3a" stroke="${ED}"/><path d="M6 44h54" stroke="#ff2d4d" stroke-width="3"/>`;
+  [60,84,108,132].forEach(y=>s+=`<rect x="14" y="${y}" width="38" height="11" rx="2" fill="#3b82f6"/>`);
+  s+=`<rect x="14" y="156" width="30" height="14" fill="#0e1015"/><circle cx="20" cy="190" r="3.5" fill="#8bc34a"/><circle cx="32" cy="190" r="3.5" fill="#3b82f6"/><circle cx="44" cy="190" r="3.5" fill="#e5484d"/>`;
+  // VRM радиаторы
+  s+=`<path d="M70 8h130l-8 22H78z" fill="#2c303c" stroke="${ED}"/>`;
+  for(let i=0;i<12;i++)s+=`<rect x="${82+i*9.5}" y="11" width="3" height="15" fill="#444a5c"/>`;
+  s+=`<path d="M66 44h22v104H66z" fill="#2c303c" stroke="${ED}"/>`;for(let i=0;i<9;i++)s+=`<rect x="68" y="${48+i*11}" width="18" height="3" fill="#444a5c"/>`;
+  // 8-pin CPU
+  s+=`<rect x="190" y="6" width="46" height="16" rx="2" fill="#0e1015" stroke="${MET}"/>`;
+  // сокет
+  s+=`<rect x="100" y="40" width="110" height="110" rx="5" fill="#1e222c" stroke="#555d73" stroke-width="2"/><rect x="112" y="52" width="86" height="86" rx="3" fill="#2b303c"/>`;
+  for(let i=0;i<7;i++)s+=`<path d="M${118+i*11} 58v74M112 ${58+i*11}h86" stroke="#1e222c" stroke-width="1.5"/>`;
+  s+=`<rect x="196" y="140" width="10" height="4" fill="#ff2d4d"/>`;
+  // RAM
+  for(let i=0;i<4;i++){const x=232+i*18;s+=`<rect x="${x}" y="24" width="14" height="212" rx="2" fill="#262a36" stroke="#4a5064"/><rect x="${x+3}" y="16" width="8" height="9" fill="#d5d9e6"/><rect x="${x+3}" y="235" width="8" height="9" fill="#d5d9e6"/>`}
+  // 24pin
+  s+=`<rect x="338" y="68" width="26" height="114" rx="3" fill="#0e1015" stroke="${MET}"/>`;
+  // M.2 + щиты
+  s+=`<rect x="62" y="208" width="140" height="26" rx="3" fill="#2c303c" stroke="${ED}"/><circle cx="196" cy="221" r="4" fill="#0e1015" stroke="${MET}"/><rect x="62" y="206" width="140" height="2" fill="#ff2d4d"/>`;
+  s+=`<rect x="100" y="414" width="160" height="30" rx="3" fill="#2c303c" stroke="${ED}"/><circle cx="254" cy="429" r="4" fill="#0e1015" stroke="${MET}"/><rect x="100" y="412" width="160" height="2" fill="#ff2d4d"/>`;
+  // PCIe (усиленные)
+  [[268,305,16],[308,100,12],[348,305,16],[392,100,12]].forEach(p=>{s+=`<rect x="48" y="${p[0]-2}" width="${p[1]+4}" height="${p[2]+4}" rx="3" fill="#8a91a3"/><rect x="50" y="${p[0]}" width="${p[1]}" height="${p[2]}" rx="2" fill="#0e1015"/>`});
+  s+=`<rect x="349" y="262" width="9" height="28" rx="2" fill="#fff"/><rect x="349" y="342" width="9" height="28" rx="2" fill="#fff"/>`;
+  // CMOS
+  s+=`<circle cx="232" cy="328" r="19" fill="#1c1f28" stroke="${MET}" stroke-width="2"/><path d="M232 318v20M222 328h20" stroke="#4a5064" stroke-width="3"/>`;
+  // чипсет
+  s+=`<path d="M296 410h56l8 10v40h-64z" fill="#2c303c" stroke="${ED}"/><rect x="304" y="428" width="44" height="3" class="g1" fill="currentColor"/><text x="326" y="448" font-size="9" font-weight="800" fill="#ff2d4d" text-anchor="middle" letter-spacing="1">Z990</text>`;
+  [0,1,2,3].forEach(i=>s+=`<rect x="372" y="${268+i*24}" width="26" height="16" rx="2" fill="#2f5fb0"/>`);
+  s+=`<rect x="50" y="456" width="34" height="14" rx="2" fill="#d5d9e6"/><rect x="262" y="456" width="50" height="14" rx="2" fill="#d5d9e6"/><rect x="316" y="456" width="50" height="14" rx="2" fill="#d5d9e6"/>`;
+  s+=rgbBarV(404,150,3,170);
+  s+=`<text x="120" y="360" font-size="11" font-weight="900" fill="#ff2d4d" opacity=".75" letter-spacing="3" transform="rotate(0)">ROGUE</text>`;
+  return s}
+
+const fanA=sq(92);
+const ART={
+ mobo:{vb:[409,491],svg:moboArt()},
+ psu:{vb:[170,105],svg:`<rect x="2" y="2" width="166" height="101" rx="9" fill="#171a22" stroke="${ED}" stroke-width="2"/><circle cx="58" cy="52" r="40" fill="#0b0d12" stroke="${MET}" stroke-width="2"/><circle cx="58" cy="52" r="29" fill="none" stroke="#3a4054"/><circle cx="58" cy="52" r="18" fill="none" stroke="#3a4054"/><path d="M18 52h80M58 12v80" stroke="#3a4054"/><circle cx="58" cy="52" r="7" fill="#ff2d4d"/><rect x="108" y="12" width="52" height="4" fill="#ff2d4d"/><text x="134" y="42" font-size="14" font-weight="900" fill="#fff" text-anchor="middle">1000W</text><text x="134" y="55" font-size="7" fill="#ffc552" text-anchor="middle" letter-spacing="1">PLATINUM</text>${[0,1,2,3].map(i=>`<rect x="${112+i*12}" y="72" width="9" height="16" rx="2" fill="#0b0d12" stroke="${MET}"/>`).join('')}`},
+ cpu:{vb:[100,100],svg:`<rect x="3" y="3" width="94" height="94" rx="8" fill="#2e7d5b" stroke="#c9a24a" stroke-width="3"/><path d="M12 22H22V12M78 12V22H88M12 78H22V88M88 78H78V88" stroke="#c9a24a" stroke-width="2" fill="none"/><path d="M20 14h60l6 6v60l-6 6H20l-6-6V20z" fill="#cfd5e0" stroke="#8f98ab" stroke-width="2"/><rect x="26" y="26" width="48" height="48" rx="3" fill="#aab2c2"/><text x="50" y="46" font-size="10" font-weight="900" fill="#14161d" text-anchor="middle">ZEGNO</text><text x="50" y="62" font-size="14" font-weight="900" fill="#ff2d4d" text-anchor="middle">X9</text>`},
+ paste:{vb:[160,50],svg:`<rect x="2" y="16" width="14" height="18" rx="3" fill="#ff2d4d"/><rect x="16" y="8" width="8" height="34" rx="2" fill="#ff2d4d"/><rect x="24" y="14" width="86" height="22" rx="4" fill="#e9edf1" stroke="${MET}" stroke-width="2"/><rect x="38" y="21" width="52" height="8" fill="#b6bec8"/><path d="M110 20h22l12 3v4l-12 3h-22z" fill="#cfd5dc" stroke="${MET}" stroke-width="2"/>`},
+ pasteP:{vb:[100,100],svg:`<path d="M50 22c16 0 30 10 28 28 2 18-14 30-28 28-17 0-30-12-28-28-2-17 12-28 28-28z" fill="#cfd6de" stroke="#9aa3ae" stroke-width="3"/><ellipse cx="42" cy="40" rx="12" ry="8" fill="#f3f6f9" opacity=".8"/>`},
+ ram:{vb:[200,40],svg:`<rect x="2" y="3" width="196" height="28" rx="3" fill="#20232c" stroke="${ED}"/><rect x="2" y="3" width="196" height="9" rx="3" fill="#2d313e"/>${rgbBar(8,5,184,4)}<text x="100" y="25" font-size="9" font-weight="800" fill="#cfd5e6" text-anchor="middle" letter-spacing="1">DDR5-8000</text><rect x="2" y="31" width="196" height="6" fill="#d9a93a"/>`},
+ ramV:{vb:[18,214],svg:`<rect x="1" y="1" width="16" height="198" rx="2" fill="#20232c" stroke="${ED}"/><rect x="11" y="3" width="5" height="194" fill="#2d313e"/>${rgbBarV(12.2,6,2.6,186)}<text x="6" y="100" font-size="7" font-weight="800" fill="#cfd5e6" transform="rotate(-90 6 100)" text-anchor="middle" letter-spacing="1">DDR5-8000</text><rect x="1" y="199" width="16" height="14" fill="#d9a93a"/>`},
+ ssd:{vb:[200,36],svg:`<rect x="2" y="3" width="196" height="30" rx="3" fill="#2c303c" stroke="${ED}"/><rect x="2" y="3" width="196" height="3" fill="#ff2d4d"/><path d="M40 8l14 10-14 10M54 8l14 10-14 10" stroke="#ff2d4d" stroke-width="2.5" fill="none"/><text x="110" y="22" font-size="10" font-weight="900" fill="#fff" text-anchor="middle" letter-spacing="1">NVMe GEN5</text><rect x="2" y="5" width="10" height="26" fill="#d9a93a"/>`},
+ gpu:{vb:[200,76],svg:`<rect x="2" y="4" width="196" height="58" rx="7" fill="#171a22" stroke="${ED}" stroke-width="2"/>${[34,100,166].map(x=>fan(x,33,24)).join('')}<rect x="6" y="64" width="150" height="8" fill="#d9a93a"/><rect x="186" y="14" width="8" height="38" fill="${MET}"/>`},
+ gpuP:{vb:[314,54],svg:`<path d="M4 4h296l8 10v30l-8 8H4z" fill="#1b1e27" stroke="${ED}" stroke-width="1.5"/>${Array.from({length:18},(_,i)=>`<rect x="${14+i*8}" y="9" width="3" height="14" fill="#2d313e"/>`).join('')}<path d="M180 6h110l10 10H190z" fill="#ff2d4d"/><rect x="156" y="27" width="140" height="14" rx="3" fill="#0b0d12"/><text x="226" y="38" class="g1" fill="currentColor" font-size="11" font-weight="900" text-anchor="middle" letter-spacing="3">ASTRAL</text>${rgbBar(8,44,290,4)}<rect x="0" y="2" width="9" height="48" rx="2" fill="${MET}"/><rect x="288" y="0" width="22" height="8" fill="#0b0d12" stroke="${MET}"/>`},
+ cable12v:{vb:[60,100],svg:`<rect x="12" y="4" width="36" height="22" rx="3" fill="#0e1015" stroke="${MET}"/>${[0,1,2,3,4,5].map(i=>`<rect x="${16+i*5.3}" y="9" width="3" height="12" fill="#d9a93a"/>`).join('')}<path d="M18 26v68M30 26v68M42 26v68" stroke="#dfe3ee" stroke-width="5" stroke-linecap="round"/>`},
+ radiator:{vb:[360,56],svg:`<rect x="2" y="2" width="356" height="52" rx="6" fill="#171a22" stroke="${ED}" stroke-width="2"/>${[62,180,298].map(x=>fan(x,28,23)).join('')}<rect x="2" y="2" width="356" height="52" rx="6" fill="none" stroke="#ff2d4d" stroke-opacity=".5"/><rect x="334" y="18" width="20" height="20" rx="3" fill="#0b0d12" stroke="${MET}"/>`},
+ pump:{vb:[126,126],svg:`<rect x="3" y="3" width="120" height="120" rx="16" fill="#1a1d26" stroke="${ED}" stroke-width="3"/><circle cx="63" cy="63" r="48" fill="#080a0e" stroke="${MET}" stroke-width="2"/><circle class="g1" cx="63" cy="63" r="42" fill="none" stroke="currentColor" stroke-width="4"/><circle class="g2" cx="63" cy="63" r="33" fill="none" stroke="currentColor" stroke-width="3" opacity=".8"/><circle class="g3" cx="63" cy="63" r="24" fill="none" stroke="currentColor" stroke-width="2.5" opacity=".7"/><text x="63" y="70" font-size="20" font-weight="900" fill="#fff" text-anchor="middle">ZR</text><rect x="22" y="2" width="22" height="9" fill="#0b0d12" stroke="${MET}"/><rect x="82" y="2" width="22" height="9" fill="#0b0d12" stroke="${MET}"/>`},
+ tubes:{vb:[120,70],svg:`<path d="M10 62C10 20 50 24 60 10" stroke="#0b0d12" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M10 62C10 20 50 24 60 10" stroke="#555d73" stroke-width="2" fill="none" transform="translate(-2 0)"/><path d="M110 62C110 30 80 24 70 10" stroke="#0b0d12" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M110 62C110 30 80 24 70 10" stroke="#555d73" stroke-width="2" fill="none" transform="translate(-2 0)"/>`},
+ fan:{vb:[92,92],svg:fanA},
+ cable24:{vb:[60,100],svg:`<rect x="12" y="4" width="36" height="46" rx="3" fill="#eef0f5" stroke="${MET}"/>${[0,1,2,3,4,5].map(i=>`<rect x="${17+0}" y="${8+i*7}" width="7" height="4.5" fill="#14161d"/><rect x="${33}" y="${8+i*7}" width="7" height="4.5" fill="#14161d"/>`).join('')}<path d="M18 50v44M26 50v44M34 50v44M42 50v44" stroke="#dfe3ee" stroke-width="4" stroke-linecap="round"/>`},
+ cpu8:{vb:[60,100],svg:`<rect x="6" y="4" width="48" height="26" rx="3" fill="#eef0f5" stroke="${MET}"/>${[0,1,2,3].map(i=>`<rect x="${11+i*11}" y="9" width="7" height="6" fill="#14161d"/><rect x="${11+i*11}" y="19" width="7" height="6" fill="#14161d"/>`).join('')}<path d="M16 30v64M28 30v64M40 30v64" stroke="#dfe3ee" stroke-width="5" stroke-linecap="round"/>`},
+ hub:{vb:[84,44],svg:`<rect x="2" y="2" width="80" height="40" rx="5" fill="#1b1e27" stroke="${ED}" stroke-width="2"/>${[0,1,2,3,4,5].map(i=>`<rect x="${8+i*12}" y="8" width="9" height="12" fill="#e9ecf5"/>`).join('')}<text x="42" y="36" font-size="7" font-weight="800" fill="#ff2d4d" text-anchor="middle" letter-spacing="1">FAN HUB</text>`},
+ ctrl:{vb:[84,44],svg:`<rect x="2" y="2" width="80" height="40" rx="6" fill="#1b1e27" stroke="${ED}" stroke-width="2"/><circle cx="20" cy="22" r="10" fill="#0b0d12" stroke="${MET}"/><circle class="g1" cx="20" cy="22" r="6" fill="currentColor"/><text x="54" y="20" font-size="9" font-weight="900" fill="#fff" text-anchor="middle">ARGB</text><rect x="38" y="27" width="34" height="3" fill="none"/>${rgbBar(38,27,32,3)}<rect x="8" y="36" width="68" height="3" fill="#ff2d4d"/>`},
+ led:{vb:[200,20],svg:`<rect x="2" y="4" width="196" height="12" rx="6" fill="#0b0d12" stroke="${ED}"/>${rgbBar(8,8,184,4)}`},
+ ledV:{vb:[20,200],svg:`<rect x="4" y="2" width="12" height="196" rx="6" fill="#0b0d12" stroke="${ED}"/>${rgbBarV(8,8,4,184)}`},
+ monitor:{vb:[240,100],svg:`<rect x="2" y="2" width="236" height="74" rx="6" fill="#0b0d12" stroke="${ED}" stroke-width="2"/><rect x="8" y="8" width="224" height="60" fill="#150a2e"/><circle cx="120" cy="54" r="20" fill="#ff2d6a"/><rect x="8" y="46" width="224" height="22" fill="#2a0e4a"/>${[0,1,2,3,4,5,6].map(i=>`<path d="M${120+(i-3)*8} 46L${120+(i-3)*36} 68" stroke="#ff2d6a" stroke-width="1"/>`).join('')}<path d="M8 52h224M8 58h224M8 64h224" stroke="#ff2d6a" stroke-width=".8" opacity=".6"/><path d="M8 46h224" stroke="#2ee6ff" stroke-width="1.5"/><rect x="108" y="76" width="24" height="14" fill="#14161d" stroke="${ED}"/><path d="M80 94h80l8 4H72z" fill="#14161d" stroke="${ED}"/>${rgbBar(8,70,224,2)}`},
+ mouse:{vb:[60,80],svg:`<rect x="8" y="4" width="44" height="72" rx="22" fill="#14161d" stroke="${ED}" stroke-width="3"/><path d="M8 34h44M30 4v30" stroke="${ED}" stroke-width="2"/><rect x="27" y="12" width="6" height="14" rx="3" class="g2" fill="currentColor"/><path class="g1" d="M12 56q0 14 18 16" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/>`},
+ keyboard:{vb:[200,70],svg:`<rect x="2" y="2" width="196" height="66" rx="6" fill="#14161d" stroke="${ED}"/>${[0,1,2].map(r=>Array.from({length:12},(_,i)=>`<rect class="g${(i+r)%3+1}" x="${9+i*15.2}" y="${9+r*14}" width="12" height="10" rx="2" fill="currentColor"/>`).join('')).join('')}<rect class="g1" x="40" y="52" width="110" height="9" rx="2" fill="currentColor"/>`},
+ /* неправильные детали */
+ psuOld:{vb:[170,105],svg:`<rect x="2" y="2" width="166" height="101" rx="9" fill="#9aa0ad" stroke="#6b7180" stroke-width="2"/><circle cx="58" cy="52" r="38" fill="#7b8190" stroke="#5a6070"/><path d="M20 52h76M58 14v76" stroke="#5a6070"/><text x="134" y="56" font-size="14" font-weight="900" fill="#333" text-anchor="middle">350W</text>`},
+ cpuOld:{vb:[100,100],svg:`<rect x="3" y="3" width="94" height="94" rx="8" fill="#b8a77a" stroke="#8a7a4a" stroke-width="3"/><rect x="22" y="22" width="56" height="56" fill="#cfcab8"/><text x="50" y="46" font-size="10" font-weight="800" fill="#333" text-anchor="middle">AM3</text><text x="50" y="62" font-size="9" fill="#333" text-anchor="middle">2010</text>`},
+ ddr4:{vb:[200,40],svg:`<rect x="2" y="3" width="196" height="26" rx="2" fill="#3fb98f" stroke="#2c8f6d"/>${[0,1,2,3,4,5,6,7].map(i=>`<rect x="${10+i*22}" y="9" width="17" height="14" fill="#22262d"/>`).join('')}<rect x="2" y="29" width="196" height="8" fill="#d9a93a"/><text x="100" y="7.5" font-size="5" fill="#fff" text-anchor="middle">DDR4</text>`},
+ hdd35:{vb:[200,60],svg:`<rect x="2" y="2" width="196" height="56" rx="6" fill="#c4cad2" stroke="#8b93a0" stroke-width="2"/><circle cx="46" cy="30" r="16" fill="#aab2bd" stroke="#7b8490"/><text x="120" y="34" font-size="12" font-weight="800" fill="#4a515c" text-anchor="middle">HDD 3.5"</text>`},
+ gpuOld:{vb:[200,76],svg:`<rect x="2" y="10" width="196" height="46" rx="6" fill="#4a505e" stroke="#2f3440" stroke-width="2"/><circle cx="60" cy="33" r="18" fill="#2b2f3a"/><text x="140" y="38" font-size="12" font-weight="800" fill="#cfd5e6" text-anchor="middle">GT 710</text><rect x="6" y="58" width="130" height="8" fill="#d9a93a"/>`},
+ aircool:{vb:[100,100],svg:`<rect x="14" y="8" width="72" height="84" rx="4" fill="#a8afbd" stroke="#6b7180" stroke-width="2"/>${[0,1,2,3,4,5,6].map(i=>`<rect x="18" y="${12+i*11}" width="64" height="4" fill="#6b7180"/>`).join('')}<circle cx="50" cy="50" r="14" fill="#2b2f3a"/>`}
+};
+
+/* ================= ДАННЫЕ ================= */
+const M={x:82,y:92};
+const R=(x,y,w,h)=>({x,y,w,h});
+const ML=(x,y,w,h)=>R(M.x+x,M.y+y,w,h);
+const SOCKET=ML(96,36,118,118);
+const PARTS={};
+function P(id,lvl,name,spec,desc,req,slot,art,o){PARTS[id]=Object.assign({id,lvl,name,spec,desc,req,slot,art},o||{})}
+// 1 — каркас
+P('mobo',0,'Материнская плата ROGUE Z990-E','Сокет X9 · DDR5 · PCIe 5.0 · 2×M.2','Материнская плата — основа компьютера: к ней подключаются все остальные детали. Крепится к корпусу винтами.',[],R(82,92,409,491),'mobo');
+P('psu',0,'Блок питания 1000 Вт Platinum','1000 Вт · 80+ Platinum · модульный','Блок питания преобразует сетевое напряжение в питание для всех компонентов. Для мощной видеокарты нужен запас по мощности. Ставится вниз корпуса.',[],R(26,598,170,105),'psu');
+// 2 — сердце
+P('cpu',1,'Процессор ZEGNO Core X9','16 ядер · до 6.2 ГГц · сокет X9','Процессор — «мозг» компьютера. Вставляется в сокет материнской платы, ключ-уголок должен совпасть.',['mobo'],SOCKET,'cpu',{place:ML(100,40,110,110)});
+P('paste',1,'Термопаста Nano-Pro','Теплопроводность 14 Вт/м·К','Термопаста заполняет микронеровности между процессором и охлаждением и улучшает передачу тепла. Наносится на процессор до установки помпы.',['cpu'],SOCKET,'paste',{placedArt:'pasteP',place:ML(122,62,66,66)});
+// 3 — память
+P('ram1',2,'Память DDR5-8000 RGB #1','16 ГБ · DDR5-8000 · RGB','Оперативная память хранит данные запущенных программ. Первая планка идёт в слот A2 — второй от процессора.',['mobo'],ML(246,14,22,236),'ram',{placedArt:'ramV',place:ML(248,22,18,214)});
+P('ram2',2,'Память DDR5-8000 RGB #2','16 ГБ · DDR5-8000 · RGB','Вторая планка идёт в слот B2 — через один от первой. Так включается двухканальный режим.',['mobo'],ML(282,14,22,236),'ram',{placedArt:'ramV',place:ML(284,22,18,214)});
+// 4 — накопители
+P('ssd1',3,'NVMe SSD Gen5 2 ТБ','PCIe 5.0 · до 12 000 МБ/с','NVMe SSD подключается напрямую к шине PCIe и в десятки раз быстрее HDD. Ставится в верхний слот M.2 рядом с процессором.',['mobo'],ML(58,200,150,40),'ssd',{place:ML(66,210,134,22)});
+P('ssd2',3,'NVMe SSD Gen5 1 ТБ','PCIe 5.0 · для игр','Второй накопитель — под игры. Ставится в нижний слот M.2 под видеокартой.',['mobo'],ML(96,406,168,44),'ssd',{place:ML(104,416,150,26)});
+// 5 — видеокарта
+P('gpu',4,'Видеокарта ROGUE ASTRAL 5090 OC','32 ГБ GDDR7 · PCIe 5.0 · 3 вентилятора','Видеокарта строит изображение в играх. Занимает несколько слотов и ставится в первый слот PCIe x16 — он усилен металлом.',['mobo'],ML(44,248,326,66),'gpu',{placedArt:'gpuP',place:ML(48,254,314,54)});
+P('cable12v',4,'Кабель 12V-2x6 (питание GPU)','До 600 Вт · 16-pin','Мощная видеокарта питается отдельным кабелем от блока питания. Разъём нужно вставить до щелчка.',['psu','gpu'],ML(322,238,56,44),'cable12v',{custom:true,place:R(400,338,40,12)});
+// 6 — СЖО
+P('radiator',5,'Радиатор СЖО 360 мм','3 × 120 мм · RGB','Радиатор отдаёт тепло жидкости в воздух. Ставится наверх корпуса — горячий воздух уходит наружу.',[],R(60,14,360,56),'radiator');
+P('pump',5,'Помпа-водоблок ZR RGB','Медь · LGA X9 · RGB','Водоблок с помпой стоит на процессоре и гоняет жидкость к радиатору. Ставится на процессор поверх термопасты.',['paste'],SOCKET,'pump',{place:ML(88,28,134,134)});
+P('tubes',5,'Трубки СЖО','Гибкие, 400 мм','Трубки соединяют помпу с радиатором. Жидкость идёт по кругу: процессор → радиатор → процессор.',['pump','radiator'],R(66,60,260,66),'tubes',{custom:true});
+// 7 — вентиляторы
+P('fan1',6,'Вентилятор 120 мм (вход) #1','Забирает холодный воздух спереди','Передние вентиляторы работают на вход: загоняют холодный воздух внутрь корпуса.',[],R(528,84,92,92),'fan');
+P('fan2',6,'Вентилятор 120 мм (вход) #2','Забирает холодный воздух спереди','Средний фронтальный вентилятор обдувает видеокарту.',[],R(528,284,92,92),'fan');
+P('fan3',6,'Вентилятор 120 мм (вход) #3','Забирает холодный воздух спереди','Нижний фронтальный вентилятор охлаждает накопители и блок питания.',[],R(528,484,92,92),'fan');
+P('fanR',6,'Вентилятор 120 мм (выход)','Выбрасывает горячий воздух сзади','Задний вентилятор работает на выход: выгоняет горячий воздух. Он стоит рядом с процессором.',[],R(10,92,60,60),'fan');
+// 8 — кабели
+P('cable24',7,'Кабель 24-pin (плата)','Основное питание платы','Кабель 24-pin питает материнскую плату. Подключается к длинному разъёму справа на плате.',['mobo','psu'],ML(330,60,44,130),'cable24',{custom:true,place:ML(338,68,26,114)});
+P('cpu8',7,'Кабель CPU 8-pin (EPS)','Питание процессора','Процессору нужен отдельный кабель EPS 8-pin. Разъём находится у верхнего края платы.',['mobo','psu'],ML(184,0,58,28),'cpu8',{custom:true,place:ML(190,6,46,16)});
+P('hub',7,'Хаб вентиляторов','6 каналов PWM','Хаб собирает питание вентиляторов в одном месте. Ставится в отсек возле блока питания.',['psu'],R(240,640,84,44),'hub');
+// 9 — RGB
+P('ledA',8,'RGB-лента (верх)','ARGB · 60 светодиодов','Адресная лента подсвечивает верх корпуса под радиатором.',[],R(86,76,360,10),'led');
+P('ledB',8,'RGB-лента (низ)','ARGB · 40 светодиодов','Лента вдоль нижней панели подсвечивает отсек блока питания.',[],R(210,586,280,10),'led');
+P('ledC',8,'RGB-лента (бок)','ARGB · 50 светодиодов','Вертикальная лента вдоль платы создаёт рамку подсветки.',[],R(70,104,10,470),'ledV');
+P('ctrl',8,'ARGB-контроллер','Управляет цветом и эффектами','Контроллер собирает всю подсветку в одну систему. Ставится рядом с хабом вентиляторов. После установки всё загорится!',['psu'],R(340,640,84,44),'ctrl');
+P('rgbchoice',8,'Выбор цвета','',' ',[],R(0,0,0,0),'led',{virtual:true});
+// 10 — периферия
+P('monitor',9,'Игровой монитор 240 Гц','1440p · изогнутый · 240 Гц','Монитор показывает изображение. Подключается к видеокарте.',['gpu'],R(20,818,240,100),'monitor');
+P('keyboard',9,'Механическая клавиатура','RGB · оптические переключатели','Игровая клавиатура с подсветкой, синхронизируется с остальным RGB.',[],R(390,836,230,72),'keyboard');
+P('mouse',9,'Игровая мышь','26 000 DPI · 60 г','Лёгкая мышь для точного прицеливания.',[],R(290,826,76,88),'mouse');
+/* неправильные детали */
+const WRONG={
+ 1:{id:'psuOld',lvl:0,name:'Блок питания 350 Вт',why:'350 Вт не хватит для игровой сборки с мощной видеокартой.',art:'psuOld'},
+ 2:{id:'cpuOld',lvl:1,name:'Процессор AM3 (2010)',why:'Другой сокет — процессор не подойдёт к этой плате.',art:'cpuOld'},
+ 3:{id:'ddr4',lvl:2,name:'Память DDR4',why:'Слоты платы DDR5. DDR4 физически не встанет — другой ключ.',art:'ddr4'},
+ 4:{id:'hdd35',lvl:3,name:'Жёсткий диск 3.5"',why:'Диск 3.5" не влезет в слот M.2 и слишком медленный для игр.',art:'hdd35'},
+ 5:{id:'gpuOld',lvl:4,name:'Видеокарта GT 710',why:'Слишком слабая карта для игрового ПК.',art:'gpuOld'},
+ 6:{id:'aircool',lvl:5,name:'Башенный кулер',why:'В этой сборке охлаждение жидкостное — нужна помпа.',art:'aircool'}
+};
+Object.values(WRONG).forEach(w=>{PARTS[w.id]={id:w.id,lvl:w.lvl,name:w.name,spec:'Не подходит к сборке',desc:w.why,req:[],slot:R(0,0,0,0),art:w.art,wrong:true,why:w.why}});
+const ORDER=['mobo','psu','cpu','paste','ram1','ram2','ssd1','ssd2','gpu','radiator','pump','tubes','fan1','fan2','fan3','fanR','ledA','ledB','ledC','hub','ctrl','cable24','cpu8','cable12v','monitor','mouse','keyboard'];
+const LEVELS=[
+ {t:'Каркас',s:'Основа сборки'},{t:'Сердце',s:'Процессор и термопаста'},{t:'Память',s:'Двухканальный режим'},{t:'Накопители',s:'Два NVMe SSD'},
+ {t:'Видеокарта',s:'Мощь для игр'},{t:'Жидкостное охлаждение',s:'Радиатор, помпа, трубки'},{t:'Воздушный поток',s:'Корпусные вентиляторы'},{t:'Кабели',s:'Питание всей системы'},
+ {t:'RGB-подсветка',s:'Лента, контроллер и цвет'},{t:'Финал',s:'Периферия и запуск'}
+].map((l,i)=>{l.parts=ORDER.filter(id=>PARTS[id].lvl===i).concat(i===8?['rgbchoice']:[]);l.extra=WRONG[i]?[WRONG[i].id]:[];return l});
+LEVELS.forEach((l,i)=>{if(i===8)l.parts=l.parts.filter(x=>x!=='rgbchoice').concat(['rgbchoice'])});
+const QUIZ=[
+ ['Что делает материнская плата?',['Связывает все компоненты между собой','Хранит все файлы','Охлаждает процессор'],'Именно на ней расположены слоты и разъёмы, через которые детали «общаются».'],
+ ['Зачем нужна термопаста?',['Улучшает передачу тепла от процессора к охлаждению','Приклеивает процессор к плате','Увеличивает частоту процессора'],'Между крышкой процессора и охлаждением остаются микрозазоры с воздухом, паста их заполняет.'],
+ ['Зачем ставить две планки памяти в слоты A2 и B2?',['Включается двухканальный режим — вдвое шире шина','Так красивее светится','Так планки меньше греются'],'Два канала дают заметный прирост скорости в играх.'],
+ ['Чем NVMe SSD быстрее обычного HDD?',['Нет движущихся частей, работает по шине PCIe','Диск внутри вращается быстрее','Он просто больше по размеру'],'SSD хранит данные в флеш-памяти, а NVMe подключён напрямую к PCIe.'],
+ ['Для чего нужен кабель 12V-2x6?',['Для питания видеокарты','Для подключения монитора','Для питания вентиляторов'],'Мощная видеокарта потребляет до 600 Вт и питается отдельным кабелем.'],
+ ['Что делает помпа в жидкостном охлаждении?',['Гоняет жидкость между процессором и радиатором','Охлаждает воздух льдом','Подаёт напряжение на процессор'],'Жидкость забирает тепло у процессора и отдаёт его радиатору.'],
+ ['Как правильно строить воздушный поток?',['Спереди холодный воздух внутрь, сзади и сверху горячий наружу','Все вентиляторы дуют только наружу','Направление не важно'],'Так воздух проходит через все горячие компоненты и выходит наружу.'],
+ ['Что питает кабель EPS 8-pin?',['Процессор','Видеокарту','SSD-накопитель'],'Процессор получает питание через VRM на плате, а EPS 8-pin — вход для него.'],
+ ['Что такое ARGB?',['Адресная подсветка: каждый светодиод настраивается отдельно','Аудио-разъём','Тип оперативной памяти'],'Адресуемые светодиоды позволяют делать волны, радугу и эффекты.'],
+ ['FPS в играх — это…',['Количество кадров в секунду','Частота процессора','Объём памяти'],'Чем больше FPS, тем плавнее картинка.']
+];
+const PAD=14;
+
+/* ================= СОСТОЯНИЕ ================= */
+const $=s=>document.querySelector(s);
+const svg=$('#stage');
+const S={lvl:0,placed:{},sel:null,errors:0,total:0,powered:false,order:[],busy:false,t0:0,elapsed:0,levelTime:0,rgb:{mode:'wave',color:'#ff2d4d'},done:false};
+let save={unlocked:0,stars:[]};try{save=Object.assign(save,JSON.parse(localStorage.getItem('mrkhan_vip_pc')||'{}'))}catch(e){}
+function persist(){try{localStorage.setItem('mrkhan_vip_pc',JSON.stringify(save))}catch(e){}}
+const LV=()=>LEVELS[S.lvl];
+const inRect=(p,r,pad)=>p.x>=r.x-pad&&p.x<=r.x+r.w+pad&&p.y>=r.y-pad&&p.y<=r.y+r.h+pad;
+const levelNeed=()=>LV().parts;
+const cntInstalled=()=>levelNeed().filter(i=>S.placed[i]).length;
+const starsFor=e=>e===0?3:e<=2?2:1;
+function padRect(r){const px=Math.max(0,(46-r.w)/2),py=Math.max(0,(32-r.h)/2);return R(r.x-px,r.y-py,r.w+px*2,r.h+py*2)}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const fmt=s=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+
+/* ================= ЗВУК ================= */
+let ac=null,muted=false;try{muted=localStorage.getItem('mrkhan_vip_mute')==='1'}catch(e){}
+function tone(f,d,type,v,delay,slide){
+  if(muted)return;try{
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+    const t=ac.currentTime+(delay||0),o=ac.createOscillator(),g=ac.createGain();
+    o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);
+    g.gain.setValueAtTime(v||.08,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+    o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02);
+  }catch(e){}}
+const snd={
+ place(){tone(520,.09,'triangle',.1);tone(880,.12,'triangle',.09,.07)},
+ err(){tone(170,.22,'sawtooth',.07,0,90)},
+ pick(){tone(700,.05,'sine',.04)},
+ ok(){[523,659,784,1047].forEach((f,i)=>tone(f,.18,'triangle',.09,i*.09))},
+ boot(){tone(90,1.2,'sawtooth',.05,0,700)},
+ tick(){tone(1200,.03,'square',.02)}
+};
+function renderMute(){$('#mute').innerHTML=muted?'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4zM22 9l-6 6M16 9l6 6"/></svg>':'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>'}
+
+/* ================= RGB ================= */
+let rgbT=0;
+function setRgb(){
+  const r=document.documentElement.style,m=S.rgb.mode;
+  if(m==='wave'){const h=(rgbT*40)%360;r.setProperty('--c1',`hsl(${h} 100% 58%)`);r.setProperty('--c2',`hsl(${(h+120)%360} 100% 58%)`);r.setProperty('--c3',`hsl(${(h+240)%360} 100% 58%)`);r.setProperty('--go','1')}
+  else{r.setProperty('--c1',S.rgb.color);r.setProperty('--c2',S.rgb.color);r.setProperty('--c3',S.rgb.color);r.setProperty('--go',m==='breath'?(.4+.6*(.5+.5*Math.sin(rgbT*3))).toFixed(2):'1')}
+}
+setInterval(()=>{rgbT+=.045;setRgb()},45);
+const COLORS=['#ff2d4d','#ff8a1f','#ffd21f','#2ee67a','#19d9ff','#3b6bff','#a35bff','#ff4fd8','#f2f5ff'];
+function renderRgbPanel(){
+  const el=$('#rgbp');const show=S.placed.ctrl;el.style.display=show?'block':'none';if(!show)return;
+  el.innerHTML=`<h4>УПРАВЛЕНИЕ ПОДСВЕТКОЙ</h4><div class="sw">${COLORS.map(c=>`<button data-c="${c}" style="color:${c};background:${c}" class="${S.rgb.mode!=='wave'&&S.rgb.color===c?'on':''}"></button>`).join('')}</div><div class="modes"><button data-m="wave" class="${S.rgb.mode==='wave'?'on':''}">Волна</button><button data-m="static" class="${S.rgb.mode==='static'?'on':''}">Статика</button><button data-m="breath" class="${S.rgb.mode==='breath'?'on':''}">Дыхание</button></div>`;
+}
+$('#rgbp').addEventListener('click',e=>{
+  const c=e.target.closest('[data-c]'),m=e.target.closest('[data-m]');
+  if(c){S.rgb.color=c.dataset.c;if(S.rgb.mode==='wave')S.rgb.mode='static'}
+  else if(m){S.rgb.mode=m.dataset.m}else return;
+  snd.pick();
+  if(S.lvl===8&&!S.placed.rgbchoice){S.placed.rgbchoice=true;toast('Подсветка настроена!','ok');snd.place()}
+  renderRgbPanel();renderHead();
+});
+
+/* ================= РЕНДЕР ================= */
+function icon(id){const a=ART[PARTS[id].art];return `<svg viewBox="0 0 ${a.vb[0]} ${a.vb[1]}" preserveAspectRatio="xMidYMid meet">${a.svg}</svg>`}
+function bodyArt(){
+  let s=`<defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b2f3b"/><stop offset="1" stop-color="#14161d"/></linearGradient><linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".13"/><stop offset=".45" stop-color="#fff" stop-opacity=".03"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>`;
+  s+=`<rect x="0" y="0" width="640" height="780" rx="24" fill="url(#cg)" stroke="#3b4050" stroke-width="2"/>`;
+  s+=`<rect x="20" y="780" width="92" height="14" rx="4" fill="#20232d"/><rect x="528" y="780" width="92" height="14" rx="4" fill="#20232d"/>`;
+  s+=`<path d="M0 60 L60 0" stroke="#ff2d4d" stroke-width="3" opacity=".8"/><path d="M640 720 L580 780" stroke="#ff2d4d" stroke-width="3" opacity=".8"/>`;
+  s+=`<circle cx="598" cy="40" r="9" fill="#0b0d12" stroke="#3b4050"/><circle class="g1" cx="598" cy="40" r="5.5" fill="none" stroke="currentColor" stroke-width="2.5"/>`;
+  s+=`<rect x="96" y="3" width="360" height="9" rx="3" fill="#0e1015"/>`;
+  [330,372,418,466,514].forEach(y=>s+=`<rect x="12" y="${y}" width="30" height="26" rx="3" fill="#2a2e3a" stroke="#3b4050"/><path d="M20 ${y+6}v14M27 ${y+6}v14M34 ${y+6}v14" stroke="#0e1015" stroke-width="2"/>`);
+  s+=`<rect x="518" y="14" width="112" height="560" rx="10" fill="#10121a" stroke="#2d3140"/>`;
+  s+=`<rect x="14" y="584" width="612" height="186" rx="10" fill="#10121a" stroke="#2d3140"/>`;
+  for(let i=0;i<22;i++)s+=`<rect x="${440+i*0}" y="${600+i*0}" width="0" height="0"/>`;
+  for(let i=0;i<18;i++)s+=`<rect x="${442+i*9}" y="610" width="4" height="60" rx="2" fill="#1a1d27"/>`;
+  s+=`<text x="520" y="745" text-anchor="end" font-size="18" font-weight="900" fill="#ff2d4d" opacity=".85" letter-spacing="5" font-style="italic">ROGUE · GAMING</text>`;
+  return s;
+}
+function dashed(r,label,fs){return `<rect class="dash" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="9"/>`+(label?`<text class="dlab" x="${r.x+r.w/2}" y="${r.y+r.h/2}" font-size="${fs}" text-anchor="middle" dominant-baseline="middle" opacity=".6">${label}</text>`:'')}
+function wire(d,c,w){return `<path d="${d}" fill="none" stroke="#0b0d12" stroke-width="${w+3}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="1.3" stroke-linecap="round" transform="translate(-1 -1)"/>`}
+function placedSvg(id){
+  const p=PARTS[id];let s='';
+  if(id==='cable24'){
+    const c=p.place;[184,208,232,256].forEach((ey,i)=>{const sx=64+i*16,xr=462+i*8;s+=wire(`M${sx} 600C${sx} 586 ${xr-40} 594 ${xr} 566L${xr} ${ey+12}Q${xr} ${ey} ${c.x+c.w+4} ${ey}`,'#e9ecf5',4)});
+    s+=`<rect x="${c.x-2}" y="${c.y}" width="${c.w+4}" height="${c.h}" rx="4" fill="#eef0f5" stroke="${MET}" stroke-width="2"/>`;
+    for(let r=0;r<12;r++)s+=`<rect x="${c.x+3}" y="${c.y+6+r*9}" width="7" height="6" fill="#14161d"/><rect x="${c.x+14}" y="${c.y+6+r*9}" width="7" height="6" fill="#14161d"/>`;
+    return `<g class="pop">${s}</g>`}
+  if(id==='cpu8'){
+    const c=p.place;s+=wire(`M180 598C180 562 512 604 512 470L512 130C512 112 420 108 ${c.x+c.w+2} ${c.y+8}`,'#e9ecf5',6);
+    s+=`<rect x="${c.x-2}" y="${c.y-2}" width="${c.w+4}" height="${c.h+4}" rx="3" fill="#eef0f5" stroke="${MET}" stroke-width="2"/>`;
+    for(let i=0;i<4;i++)s+=`<rect x="${c.x+4+i*10}" y="${c.y+2}" width="6" height="5" fill="#14161d"/><rect x="${c.x+4+i*10}" y="${c.y+9}" width="6" height="5" fill="#14161d"/>`;
+    return `<g class="pop">${s}</g>`}
+  if(id==='cable12v'){
+    const c=p.place;s+=wire(`M150 598C150 574 498 606 498 500L498 372C498 346 450 346 ${c.x+c.w} ${c.y+6}`,'#e9ecf5',7);
+    s+=`<rect x="${c.x-2}" y="${c.y-2}" width="${c.w+4}" height="${c.h+4}" rx="3" fill="#0e1015" stroke="#ffc552" stroke-width="2"/>`+[0,1,2,3,4,5].map(i=>`<rect x="${c.x+3+i*5.6}" y="${c.y+2}" width="3.2" height="${c.h-4}" fill="#ffc552"/>`).join('');
+    return `<g class="pop">${s}</g>`}
+  if(id==='tubes'){
+    s+=wire('M196 130C196 96 96 112 84 70','#161922',9)+wire('M284 126C284 94 396 112 408 70','#161922',9);
+    s+=`<rect x="76" y="62" width="16" height="12" rx="2" fill="#0b0d12" stroke="${MET}"/><rect x="400" y="62" width="16" height="12" rx="2" fill="#0b0d12" stroke="${MET}"/>`;
+    return `<g class="pop">${s}</g>`}
+  const r=p.place||p.slot,a=ART[p.placedArt||p.art];
+  const vert=id==='ledC';
+  return `<svg class="pop" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" viewBox="0 0 ${a.vb[0]} ${a.vb[1]}" preserveAspectRatio="${id==='ledA'||id==='ledB'||vert?'none':'xMidYMid meet'}" overflow="visible">${a.svg}</svg>`;
+}
+const DESK=()=>S.lvl===9;
+function renderStage(){
+  const H=DESK()?936:800;
+  svg.setAttribute('viewBox',`0 0 640 ${H}`);svg.style.aspectRatio=`640/${H}`;
+  svg.classList.toggle('powered',S.powered);
+  svg.classList.toggle('lit',!!S.placed.ctrl||S.powered);
+  let s=bodyArt();
+  if(DESK())s+=`<rect x="0" y="800" width="640" height="134" rx="14" fill="#10121a" stroke="#2d3140"/><text x="320" y="814" text-anchor="middle" font-size="10" font-weight="700" fill="#6c7a9c" letter-spacing=".12em">РАБОЧЕЕ МЕСТО</text>`;
+  levelNeed().forEach(id=>{const p=PARTS[id];if(p.virtual||S.placed[id])return;
+    s+=dashed(p.slot,id==='mobo'?'МАТЕРИНСКАЯ ПЛАТА':id==='psu'?'PSU':DESK()&&p.lvl===9?({monitor:'МОНИТОР',mouse:'МЫШЬ',keyboard:'КЛАВИАТУРА'})[id]:'',id==='mobo'?17:13)});
+  ORDER.forEach(id=>{if(S.placed[id])s+=placedSvg(id)});
+  if(S.powered){s+=`<path class="flow" d="M520 130H460"/><path class="flow" d="M520 330H420"/><path class="flow" d="M520 530H420"/><path class="flow" d="M60 122H20"/><path class="flow" d="M200 10V-6" opacity="0"/>`}
+  s+=`<path d="M0 0H430L0 560Z" fill="url(#gl)" pointer-events="none"/><path d="M470 0H560L120 780H30Z" fill="#fff" opacity=".025" pointer-events="none"/>`;
+  const sel=S.sel;
+  if(sel&&PARTS[sel]&&!PARTS[sel].wrong&&!S.placed[sel]&&levelNeed().includes(sel)){const r=padRect(PARTS[sel].slot);s+=`<rect id="tgt" class="target" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="9"/>`}
+  if(sel&&S.placed[sel]&&!PARTS[sel].virtual){const r=PARTS[sel].place||PARTS[sel].slot;s+=`<rect class="chosen" x="${r.x-3}" y="${r.y-3}" width="${r.w+6}" height="${r.h+6}" rx="8"/>`}
+  svg.innerHTML=s;
+}
+function renderList(){
+  const el=$('#list');
+  const ids=S.order.filter(id=>!S.placed[id]&&!PARTS[id].virtual);
+  el.innerHTML=ids.length?ids.map(id=>`<div class="part${S.sel===id?' sel':''}" data-id="${id}">${icon(id)}<span>${PARTS[id].name}</span></div>`).join(''):`<div class="empty">Все детали уровня установлены.<br>${S.lvl===8&&!S.placed.rgbchoice?'Осталось выбрать цвет подсветки справа.':'Нажмите кнопку проверки.'}</div>`;
+}
+function renderInfo(){
+  const el=$('#info'),id=S.sel;
+  if(!id){el.innerHTML=`<div class="hint"><b style="color:var(--gold)">Уровень ${S.lvl+1}: ${LV().t}</b><br>${LV().s}.<br><br>Нажмите на деталь — здесь появится описание. Установленную деталь можно нажать и снять.</div>`;return}
+  const p=PARTS[id],inst=!!S.placed[id],locked=inst&&p.lvl<S.lvl;
+  let h=`<h3><span>${p.name}</span>${inst?`<span class="badge${locked?' lock':''}">${locked?'🔒 Ранее':'Установлена'}</span>`:''}</h3><div class="spec">${p.spec}</div><p>${p.desc}</p>`;
+  if(inst&&!locked)h+=`<button class="undo" id="undo">↩ Снять</button>`;
+  else if(!inst)h+=`<p class="tip">${p.wrong?'Эта деталь не подходит — не ставьте её.':'Перетащите деталь на место в корпусе или нажмите на подсвеченное место.'}</p>`;
+  el.innerHTML=h;const u=$('#undo');if(u)u.onclick=()=>remove(id);
+}
+function renderPreview(){$('#preview').innerHTML=S.sel?icon(S.sel):''}
+function renderHead(){
+  $('#levels').innerHTML=LEVELS.map((l,i)=>{const st=save.stars[i]||0,lock=i>save.unlocked;return `<button class="lv${i===S.lvl?' on':''}${st?' done':''}${lock?' lock':''}" data-i="${i}" title="${lock?'Закрыт':l.t}">${lock?'🔒':i+1}${st?`<small>${'★'.repeat(st)}</small>`:''}</button>`}).join('');
+  $('#cnt').textContent=`Установлено: ${cntInstalled()}/${levelNeed().length}`;
+  $('#errs').textContent=`Ошибки: ${S.errors}`;
+  $('#power').innerHTML=S.lvl===9?'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v9M6.3 6.3a8 8 0 1 0 11.4 0"/></svg>ВКЛЮЧИТЬ ПК':'✓ Проверить сборку';
+}
+function renderAll(){renderHead();renderStage();renderList();renderInfo();renderPreview();renderRgbPanel()}
+
+/* ================= ЛОГИКА ================= */
+let toastT;
+function toast(msg,kind){const t=$('#toast');t.textContent=msg;t.className=`${kind} show`;clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),kind==='intro'?3200:2700)}
+function err(msg){S.errors++;toast(msg,'err');snd.err();$('#errs').textContent=`Ошибки: ${S.errors}`;const i=$('#info');i.classList.remove('shake');void i.offsetWidth;i.classList.add('shake')}
+function select(id){S.sel=id;snd.pick();renderStage();renderInfo();renderPreview();document.querySelectorAll('.part').forEach(p=>p.classList.toggle('sel',p.dataset.id===id))}
+function tryPlace(id){
+  const p=PARTS[id];
+  if(p.wrong){err(`«${p.name}»: ${p.why}`);return false}
+  if(!levelNeed().includes(id)){err('Эта деталь относится к другому уровню.');return false}
+  const miss=p.req.filter(r=>!S.placed[r]);
+  if(miss.length){err('Сначала установите: '+miss.map(r=>PARTS[r].name).join(', ')+'.');return false}
+  S.placed[id]=true;S.sel=id;S.powered=false;snd.place();toast(`${p.name} — установлено`,'ok');
+  renderHead();renderStage();renderList();renderInfo();renderPreview();renderRgbPanel();
+  if(id==='ctrl')toast('Подсветка ожила! Выберите цвет справа.','ok');
+  return true;
+}
+function remove(id){
+  if(PARTS[id].lvl<S.lvl)return;
+  const gone=[];
+  (function rm(x){if(!S.placed[x])return;delete S.placed[x];gone.push(x);ORDER.forEach(o=>{if(S.placed[o]&&PARTS[o].req.includes(x)&&PARTS[o].lvl>=S.lvl)rm(o)})})(id);
+  if(S.lvl===8&&!S.placed.ctrl)delete S.placed.rgbchoice;
+  S.powered=false;S.sel=id;
+  if(gone.length>1)toast('Вместе с ней сняты: '+gone.slice(1).map(g=>PARTS[g].name).join(', '),'ok');
+  renderAll();
+}
+function dropAt(id,pt){
+  const H=DESK()?936:800;
+  if(!(pt.x>=0&&pt.x<=640&&pt.y>=0&&pt.y<=H))return;
+  const p=PARTS[id];
+  if(p.wrong)return void err(`«${p.name}»: ${p.why}`);
+  if(inRect(pt,padRect(p.slot),PAD))return void tryPlace(id);
+  err(`«${p.name}» ставится не сюда. Выберите деталь — нужное место подсветится.`);
+}
+function svgPt(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const m=svg.getScreenCTM();return m?p.matrixTransform(m.inverse()):{x:-1,y:-1}}
+svg.addEventListener('click',e=>{
+  if(S.busy)return;
+  const pt=svgPt(e),id=S.sel;
+  if(id&&!S.placed[id]&&!PARTS[id].wrong&&levelNeed().includes(id)&&inRect(pt,padRect(PARTS[id].slot),PAD)){tryPlace(id);return}
+  for(let i=ORDER.length-1;i>=0;i--){const o=ORDER[i],q=PARTS[o];if(S.placed[o]&&inRect(pt,q.place||q.slot,0)){select(o);return}}
+});
+let drag=null;const ghost=$('#ghost');
+$('#list').addEventListener('pointerdown',e=>{
+  const b=e.target.closest('.part');if(!b||S.busy)return;
+  drag={id:b.dataset.id,sx:e.clientX,sy:e.clientY,on:false,touch:e.pointerType==='touch'};select(drag.id);
+});
+window.addEventListener('pointermove',e=>{
+  if(!drag)return;
+  if(!drag.on){const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;if(Math.hypot(dx,dy)<7)return;if(drag.touch&&Math.abs(dy)>Math.abs(dx)*1.3)return;
+    drag.on=true;ghost.innerHTML=icon(drag.id);ghost.style.display='block';document.body.style.cursor='grabbing'}
+  ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';
+  const t=$('#tgt');if(t&&PARTS[drag.id]){t.classList.toggle('hot',inRect(svgPt(e),padRect(PARTS[drag.id].slot),PAD))}
+});
+function endDrag(e,cancel){if(!drag)return;const d=drag;drag=null;ghost.style.display='none';document.body.style.cursor='';if(d.on&&!cancel&&e)dropAt(d.id,svgPt(e))}
+window.addEventListener('pointerup',e=>endDrag(e,false));
+window.addEventListener('pointercancel',e=>endDrag(e,true));
+
+/* ================= УРОВНИ ================= */
+function startLevel(i){
+  S.lvl=i;S.placed={};
+  for(let k=0;k<i;k++)LEVELS[k].parts.forEach(id=>S.placed[id]=true);
+  S.sel=null;S.errors=0;S.powered=false;S.busy=false;S.done=false;S.t0=Date.now();S.levelTime=0;
+  S.order=shuffle(LV().parts.filter(id=>!PARTS[id].virtual).concat(LV().extra));
+  if(i===0)S.total=0;
+  hideModal();renderAll();toast(`Уровень ${i+1}: ${LV().t} — ${LV().s}`,'intro');
+}
+function missing(){return levelNeed().filter(i=>!S.placed[i])}
+function result(extra){return Object.assign({vip:true,game:'pc-builder-vip',level:S.lvl+1,title:LV().t,installed:cntInstalled(),total:levelNeed().length,errors:S.errors,totalErrors:S.total+S.errors,completed:S.done,stars:S.done?starsFor(S.errors):0,time:Math.round(S.levelTime)},extra||{})}
+function post(type,extra){
+  const d=Object.assign({source:'mrkhanedu-game',type},result(extra));
+  try{window.dispatchEvent(new CustomEvent('mrkhanedu:game',{detail:d}))}catch(e){}
+  try{if(window.parent&&window.parent!==window)window.parent.postMessage(d,'*')}catch(e){}
+}
+function showModal(html,cls){$('#card').className='card '+(cls||'');$('#card').innerHTML=html;$('#modal').classList.add('show')}
+function hideModal(){$('#modal').classList.remove('show')}
+const starsHtml=n=>`<div class="stars">${'★'.repeat(n)}<i>${'★'.repeat(3-n)}</i></div>`;
+
+$('#power').onclick=()=>{
+  if(S.busy)return;
+  const m=missing();
+  if(m.length){toast(m.length===1&&m[0]==='rgbchoice'?'Выберите цвет подсветки в панели справа.':'Не хватает: '+m.map(i=>PARTS[i].name).join(', '),'err');return}
+  S.levelTime=(Date.now()-S.t0)/1000;
+  if(S.lvl===9)finale();else quiz();
+};
+function quiz(){
+  S.busy=true;
+  const q=QUIZ[S.lvl],opts=shuffle(q[1].map((t,i)=>({t,ok:i===0})));
+  showModal(`<div class="qn">ПРОВЕРКА ЗНАНИЙ · УРОВЕНЬ ${S.lvl+1}</div><div class="qq">${q[0]}</div>${opts.map((o,i)=>`<button class="opt" data-i="${i}">${o.t}</button>`).join('')}`);
+  document.querySelectorAll('#card .opt').forEach(b=>b.onclick=()=>{
+    const o=opts[+b.dataset.i];
+    document.querySelectorAll('#card .opt').forEach((x,i)=>{x.disabled=true;if(opts[i].ok)x.classList.add('ok')});
+    if(!o.ok){b.classList.add('bad');S.errors++;snd.err()}else snd.place();
+    const c=$('#card');c.insertAdjacentHTML('beforeend',`<p style="margin-top:12px">${o.ok?'Верно! ':'Не совсем. '}${q[2]}</p><div class="btns"><button class="btn pri" id="qn">Дальше</button></div>`);
+    $('#qn').onclick=completeLevel;
+  });
+}
+function completeLevel(){
+  S.done=true;const st=starsFor(S.errors);
+  save.stars[S.lvl]=Math.max(save.stars[S.lvl]||0,st);save.unlocked=Math.max(save.unlocked,S.lvl+1);persist();
+  S.total+=S.errors;snd.ok();post('level');renderHead();
+  showModal(`<h2>Уровень ${S.lvl+1} пройден ✓</h2><p>${LV().t}</p>${starsHtml(st)}<p>Ошибок: ${S.errors} · Время: ${fmt(S.levelTime)}</p><div class="btns"><button class="btn" id="m-again">Заново</button><button class="btn pri" id="m-next">Следующий уровень</button></div>`);
+  $('#m-again').onclick=()=>startLevel(S.lvl);
+  $('#m-next').onclick=()=>startLevel(S.lvl+1);
+}
+$('#reset').onclick=()=>startLevel(S.lvl);
+$('#levels').addEventListener('click',e=>{const b=e.target.closest('.lv');if(!b)return;const i=+b.dataset.i;if(i>save.unlocked){toast('Сначала пройдите предыдущий уровень','err');return}startLevel(i)});
+$('#send').onclick=()=>{post('submit');const r=result();showModal(`<h2>Результат отправлен</h2><p>Уровень ${r.level}: ${r.installed}/${r.total}</p><p>Ошибок: ${r.errors}</p>${r.completed?starsHtml(r.stars):'<p>Уровень не завершён.</p>'}<div class="btns"><button class="btn pri" id="m-ok">Продолжить</button></div>`);$('#m-ok').onclick=hideModal};
+$('#fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
+$('#mute').onclick=()=>{muted=!muted;try{localStorage.setItem('mrkhan_vip_mute',muted?'1':'0')}catch(e){}renderMute();snd.pick()};
+setInterval(()=>{if(!S.done&&!S.busy)$('#tm').textContent='⏱ '+fmt((Date.now()-S.t0)/1000)},500);
+
+/* ================= ФИНАЛ ================= */
+function confetti(){const c=['#ff2d4d','#2ee6ff','#a35bff','#ffc552','#2ee67a'];for(let i=0;i<70;i++){const d=document.createElement('div');d.className='conf';d.style.left=Math.random()*100+'vw';d.style.background=c[i%5];d.style.animationDuration=(2.2+Math.random()*2.2)+'s';d.style.animationDelay=Math.random()*.8+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),6000)}}
+function finale(){
+  S.busy=true;S.powered=true;snd.boot();renderStage();
+  showModal(`<h2>Запуск системы</h2><div class="term" id="term"></div><div class="bench" id="bench"><div class="fps"><b id="fps">0</b><span>FPS</span></div><div class="bar"><i id="fpsb"></i></div><div class="row2"><div><div class="lbl"><span>Температура CPU</span><span id="tc">—</span></div><div class="bar"><i id="tcb"></i></div></div><div><div class="lbl"><span>Температура GPU</span><span id="tg">—</span></div><div class="bar"><i id="tgb"></i></div></div></div><div id="fin"></div></div>`,'wide');
+  const lines=['ROGUE UEFI BIOS v1.0 ........ OK','CPU: ZEGNO Core X9 · 16 ядер ........ OK','RAM: 2 × 16 ГБ DDR5-8000 (двухканальный режим) ........ OK','GPU: ROGUE ASTRAL 5090 OC · 32 ГБ ........ OK','NVMe: 2 накопителя Gen5 · 3 ТБ ........ OK','Охлаждение: СЖО 360 мм · 4 вентилятора ........ OK','Питание: 1000 Вт · 24-pin / EPS / 12V-2x6 ........ OK','Подсветка: ARGB · синхронизация ........ OK','POST пройден. Загрузка системы…','Запуск игры «Cyber Arena» · 1440p · ULTRA · RT ON'];
+  const term=$('#term');let i=0;
+  (function next(){if(i<lines.length){term.textContent+=lines[i++]+'\n';snd.tick();setTimeout(next,260)}else setTimeout(bench,500)})();
+  function bench(){
+    $('#bench').classList.add('show');const T=2600,t0=performance.now(),target=287;
+    (function step(now){
+      const k=Math.min(1,(now-t0)/T),e=1-Math.pow(1-k,3),fps=Math.round(target*e+(k<1?Math.random()*14:0));
+      $('#fps').textContent=fps;$('#fpsb').style.width=Math.min(100,fps/320*100)+'%';
+      const tc=Math.round(34+22*e),tg=Math.round(36+27*e);$('#tc').textContent=tc+' °C';$('#tg').textContent=tg+' °C';$('#tcb').style.width=tc+'%';$('#tgb').style.width=tg+'%';
+      if(k<1)requestAnimationFrame(step);else done();
+    })(t0);
+  }
+  function done(){
+    S.done=true;S.levelTime=(Date.now()-S.t0)/1000;
+    const st=starsFor(S.errors);save.stars[9]=Math.max(save.stars[9]||0,st);save.unlocked=9;persist();
+    const tot=S.total+S.errors,rank=tot<=2?'ЛЕГЕНДА СБОРКИ':tot<=6?'ПРО-СБОРЩИК':'НОВИЧОК';
+    snd.ok();confetti();post('complete',{rank,totalErrors:tot});renderHead();
+    $('#fin').innerHTML=`<div class="rank">${rank}</div><p>Ошибок за всю сборку: ${tot} · Уровень 10: ${fmt(S.levelTime)}</p>${starsHtml(st)}<div class="btns" style="justify-content:flex-start"><button class="btn" id="f-again">Собрать заново</button><button class="btn pri" id="f-close">Любоваться ПК</button></div>`;
+    $('#f-again').onclick=()=>startLevel(0);$('#f-close').onclick=()=>{hideModal()};
+  }
+}
+
+renderMute();
+window.PCVip={state:S,parts:PARTS,levels:LEVELS,startLevel,getResult:result,save};
+startLevel(Math.min(save.unlocked,9));
+</script>
+</body>
+</html>
