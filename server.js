@@ -37,7 +37,7 @@ try { config = JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf8')) || {}; } catch {
 let PIN = String(process.env.ADMIN_PIN || config.pin || '1234');
 const pinIsDefault = () => PIN === '1234';
 const EMOJI = ['🚗', '🚕', '🚙', '🏎️', '🚓', '🚑', '🚒', '🚌', '🛵', '🏍️', '🚜', '🛻', '🚲', '🛴', '🛸', '🚀', '🐢', '🐇', '🦄', '🐉', '🦊', '🐼', '🐸', '🦁'];
-const MODES = ['race', 'rain', 'sprint', 'boss', 'balloon', 'anagram', 'memory', 'math', 'team', 'letters', 'missing', 'reverse', 'numbers', 'finish', 'runaway', 'zombie', 'ufo', 'bomb', 'mole', 'hangman', 'ninja', 'fish', 'ghost', 'chain', 'perfect', 'aim', 'stars', 'pairs', 'reaction', 'colors', 'count', 'mathclick', 'odd', 'simon', 'order', 'duo', 'duel', 'whatsgone', 'places', 'recall', 'clicktype', 'keys', 'sentences', 'dictation', 'tower', 'plants', 'kidletters', 'kidmath', 'kiddraw', 'kidpuzzle', 'snake', 'maze', 'knight'];
+const MODES = ['race', 'rain', 'sprint', 'boss', 'balloon', 'anagram', 'memory', 'math', 'team', 'letters', 'missing', 'reverse', 'numbers', 'finish', 'runaway', 'zombie', 'ufo', 'bomb', 'mole', 'hangman', 'ninja', 'fish', 'ghost', 'chain', 'perfect', 'aim', 'stars', 'pairs', 'reaction', 'colors', 'count', 'mathclick', 'odd', 'simon', 'order', 'duo', 'duel', 'whatsgone', 'places', 'recall', 'clicktype', 'keys', 'sentences', 'dictation', 'tower', 'plants', 'kidletters', 'kidmath', 'kiddraw', 'kidpuzzle', 'snake', 'maze', 'knight', 'ic_buildpc', 'ic_installos', 'ic_bios', 'ic_mouse', 'ic_bincode', 'ic_subnet', 'ic_phish', 'ic_duel'];
 const rooms = new Map();
 
 function logError(where, e) {
