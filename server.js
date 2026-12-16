@@ -230,6 +230,14 @@ function leaderboard(week) {
   }).filter(e => e.total > 0).sort((a, b) => b.total - a.total);
 }
 
+// закрыть все групповые комнаты общей комнаты (ученики вернутся в неё)
+function closeGroups(room) {
+  for (const g of room.groups || []) {
+    const c = rooms.get(g.code);
+    if (c) { for (const x of c.clients) { try { x.write('data: {"closed":true}\n\n'); x.end(); } catch { } } rooms.delete(c.code); }
+  }
+  room.groups = null; room.gmap = null;
+}
 function makeRoom(settings) {
   const code = newCode();
   const room = {
@@ -411,7 +419,7 @@ function snapshot(room) {
     plant: p.plant || 'pea', lives: p.lives, helper: !!p.helper, pe: p.pe || 0, ps: p.ps || 0, sh: p.sh || 0, bm: p.bm || 0, kills: p.tw ? p.tw.kills : 0, god: !!p.god, bot: p.bot || undefined, iq: p.iq, skin: p.god ? 36 : (p.skin ?? null), record: !!p.record, sum: sumFor(p.name), best: bestFor(p.name, room.settings.mode), coinsWon: p.coinsWon || 0, err: p.err || 0, penalty: p.penalty || 0, ...wallet(p.name)
   }));
   return {
-    code: room.code, settings: room.settings, state: room.state, round: room.round,
+    code: room.code, settings: room.settings, state: room.state, round: room.round, groups: room.groups || null, gmap: room.gmap || null, parent: room.parent || null, groupNo: room.groupNo || 0,
     startAt: room.startAt, endAt: room.endAt, serverTime: Date.now(),
     content: room.state === 'lobby' ? null : room.content,
     boss: bossHp(room), teams: teamStats(room), pairs: room.pairs || null, picked: room.picked || null, solo: !!room.solo, paused: !!room.paused, pausedAt: room.pausedAt || 0, roster: room.roster || null,
@@ -744,6 +752,37 @@ async function handle(req, res) {
       room.state = 'lobby'; room.dirty = true;
       return send(res, 200, { ok: true });
     }
+    // Группы: из общей комнаты создаются отдельные комнаты, у каждой своя игра. Учеников делит учитель или случайно.
+    if (p === '/api/groups') {
+      if (room.solo) return send(res, 400, { error: 'Нельзя в личной комнате' });
+      if (room.parent) return send(res, 400, { error: 'Сначала вернитесь в общую комнату' });
+      if (room.state === 'playing') return send(res, 400, { error: 'Сначала остановите игру' });
+      const list = (Array.isArray(b.groups) ? b.groups : []).slice(0, 6).map(g => ({ mode: MODES.includes(g && g.mode) ? g.mode : null }));
+      if (list.length < 2 || list.some(g => !g.mode)) return send(res, 400, { error: 'Нужно минимум 2 группы с выбранной игрой' });
+      const kids = [...room.players.values()].filter(x => !x.god && !x.bot);
+      if (kids.length < list.length) return send(res, 400, { error: 'Учеников меньше, чем групп' });
+      closeGroups(room);
+      const members = list.map(() => []), man = (b.manual && typeof b.manual === 'object') ? b.manual : {};
+      if (b.assign === 'manual') {
+        const rest = [];
+        for (const k of kids) { const gi = (+man[k.id] || 0) - 1; if (gi >= 0 && gi < list.length) members[gi].push(k); else rest.push(k); }
+        rest.forEach(k => { let m = 0; members.forEach((a, i) => { if (a.length < members[m].length) m = i; }); members[m].push(k); });   // не назначенных — в самую маленькую группу
+      } else shuffle([...kids]).forEach((k, i) => members[i % list.length].push(k));
+      room.groups = []; room.gmap = {};
+      list.forEach((g, i) => {
+        const child = makeRoom(Object.assign({}, room.settings, { mode: g.mode }, g.mode === 'plants' ? { plantGroup: 'all' } : {}));   // «Растения»: вся группа — одна команда с общими монетами
+        child.owner = room.owner; child.parent = room.code; child.groupNo = i + 1; child.roster = room.roster;
+        members[i].forEach((k, j) => {
+          child.players.set(k.id, { id: k.id, name: k.name, emoji: k.emoji, progress: 0, score: 0, wpm: 0, acc: 100, finished: false, finishAt: 0, dead: false, lives: 5, place: 0, gain: 0, total: 0, idx: j, skin: k.skin, plant: k.plant });
+          room.gmap[k.id] = child.code;
+        });
+        child.joinCount = members[i].length;
+        room.groups.push({ no: i + 1, code: child.code, mode: g.mode, names: members[i].map(k => k.name) });
+      });
+      room.dirty = true;
+      return send(res, 200, { ok: true, groups: room.groups });
+    }
+    if (p === '/api/ungroup') { closeGroups(room); room.dirty = true; return send(res, 200, { ok: true }); }
     if (p === '/api/start') {
       if (room.state === 'playing') return send(res, 400, { error: 'Игра уже идёт' });
       if (!room.players.size && !(room.settings.mode === 'tower' && room.settings.bots)) return send(res, 400, { error: 'Пока нет игроков' });
@@ -801,6 +840,9 @@ async function handle(req, res) {
     if (p === '/api/kick') { room.players.delete(b.id); room.dirty = true; return send(res, 200, { ok: true }); }
     if (p === '/api/zero') { for (const q of room.players.values()) q.total = 0; room.dirty = true; return send(res, 200, { ok: true }); }
     if (p === '/api/close') {
+      closeGroups(room);
+      const par = room.parent && rooms.get(room.parent);
+      if (par && par.groups) { par.groups = par.groups.filter(g => g.code !== room.code); for (const k in par.gmap) if (par.gmap[k] === room.code) delete par.gmap[k]; if (!par.groups.length) { par.groups = null; par.gmap = null; } par.dirty = true; }
       for (const c of room.clients) { c.write('data: {"closed":true}\n\n'); c.end(); }
       rooms.delete(room.code); return send(res, 200, { ok: true });
     }

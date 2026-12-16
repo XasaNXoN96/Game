@@ -401,6 +401,8 @@ const PZ = (() => {
     const PLAN = plantPlan(S.settings.duration, diff, S.settings.plantZ), waveLen = PLAN.waveLen, baseGap = PLAN.gap;      // волны и число зомби считаются по времени игры
     let shieldUntil = 0, shN = 0, bmN = 0, seenSh = 0, seenBm = 0;
     const teamOn = !mine.god && S.settings.plantTeams && S.settings.plantTeams !== 'off', myTeam = mine.team || 0;        // учитель в группы не входит: у него свои монеты
+    const teamSize = () => teamOn ? Math.max(1, S.players.filter(p => (p.team || 0) === myTeam && !p.god && !p.bot).length) : 1;
+    const price = base => Math.round(base * (1 + .5 * (teamSize() - 1)));        // общая казна копится быстрее, поэтому улучшения, щит и бомба в команде дороже
     let earned = 0, spent = 0, bossWave = 0, bossT = 0;
     const poolNow = () => S.players.filter(p => (p.team || 0) === myTeam && !p.god && !p.bot).reduce((a, p) => a + (p.id === me.id ? earned - spent : (p.pe || 0) - (p.ps || 0)), 0);
     let boost = 1, kAt = 0, cv, c, k = 1, T = 0, level = 1, coins = 0, hpMax = PLANTS[kind].hp, lives = hpMax, score = 0, kills = 0, combo = 0, err = 0, correct = 0, dead = false;
@@ -509,7 +511,7 @@ const PZ = (() => {
     }
     function upgrade() {
       if (dead || level >= MAXLV) return;
-      const cost = costOf(level);
+      const cost = price(costOf(level));
       if (coins < cost) { say(t('pzNeed', { n: cost })); beep(160, .1, 'sawtooth', .04); return; }
       coins -= cost; spent += cost; level++; beep(1000, .15, 'triangle', .07); beep(1400, .2, 'triangle', .05);
       say(level === 3 ? t('pzTwin') : t('pzLvUp', { n: level })); puff(PLANT_X, LANE - 70, '#ffd23f', 18);
@@ -528,12 +530,12 @@ const PZ = (() => {
       cur = null; buf = '';
     }
     function buyShield() {
-      if (dead) return; if (coins < SHIELD_COST) { say(t('pzNeed', { n: SHIELD_COST })); beep(160, .1, 'sawtooth', .04); return; }
-      coins -= SHIELD_COST; spent += SHIELD_COST; shN++; seenSh++; activateShield(); push({ sh: shN }); bar();
+      if (dead) return; if (coins < price(SHIELD_COST)) { say(t('pzNeed', { n: price(SHIELD_COST) })); beep(160, .1, 'sawtooth', .04); return; }
+      coins -= price(SHIELD_COST); spent += price(SHIELD_COST); shN++; seenSh++; activateShield(); push({ sh: shN }); bar();
     }
     function buyBomb() {
-      if (dead) return; if (coins < BOMB_COST) { say(t('pzNeed', { n: BOMB_COST })); beep(160, .1, 'sawtooth', .04); return; }
-      coins -= BOMB_COST; spent += BOMB_COST; bmN++; seenBm++; boom(); push({ bm: bmN }); bar();
+      if (dead) return; if (coins < price(BOMB_COST)) { say(t('pzNeed', { n: price(BOMB_COST) })); beep(160, .1, 'sawtooth', .04); return; }
+      coins -= price(BOMB_COST); spent += price(BOMB_COST); bmN++; seenBm++; boom(); push({ bm: bmN }); bar();
     }
     function faster() {                                 // ×1 → ×2 → ×3 → ×1
       boost = boost % 3 + 1; beep(500 + boost * 200, .1, 'triangle', .06); say(`⏩ ×${boost}`); bar();
@@ -543,10 +545,10 @@ const PZ = (() => {
       info.innerHTML = `${esc(t('pl_' + kind))} · ${t('pzLevel')} <b>${level}</b>/${MAXLV}${level >= 3 ? ' · 🌱🌱' : ''}<br><small>${t('pzInfo', { d: dmg(), n: cap() })}</small>`;
       const sp = $('#pzSpeed'); if (sp) sp.textContent = `${t('pzSpeed')} ×${boost}`;
       const sb = $('#pzSh'), bb = $('#pzBm');
-      if (sb) { sb.classList.toggle('lime', coins >= SHIELD_COST); sb.textContent = shieldUntil > T ? `🛡 ${Math.ceil((shieldUntil - T) / 1000)} ${t('sec')}` : `🛡 ${t('pzShield')} · ${SHIELD_COST} 🪙`; }
-      if (bb) { bb.classList.toggle('lime', coins >= BOMB_COST); bb.textContent = `💣 ${t('pzBomb')} · ${BOMB_COST} 🪙`; }
-      btn.disabled = level >= MAXLV; btn.classList.toggle('lime', coins >= costOf(level));
-      btn.textContent = level >= MAXLV ? t('pzMax') : `${t('pzUp')} · ${costOf(level)} 🪙`;
+      if (sb) { sb.classList.toggle('lime', coins >= price(SHIELD_COST)); sb.textContent = shieldUntil > T ? `🛡 ${Math.ceil((shieldUntil - T) / 1000)} ${t('sec')}` : `🛡 ${t('pzShield')} · ${price(SHIELD_COST)} 🪙`; }
+      if (bb) { bb.classList.toggle('lime', coins >= price(BOMB_COST)); bb.textContent = `💣 ${t('pzBomb')} · ${price(BOMB_COST)} 🪙`; }
+      btn.disabled = level >= MAXLV; btn.classList.toggle('lime', coins >= price(costOf(level)));
+      btn.textContent = level >= MAXLV ? t('pzMax') : `${t('pzUp')} · ${price(costOf(level))} 🪙`;
     }
     function sync(el) {
       const cc = calc(correct, err, el);

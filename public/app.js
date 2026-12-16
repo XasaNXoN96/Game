@@ -375,6 +375,8 @@ function leave() { if (es) es.close(); sessionStorage.removeItem('me'); me = nul
 
 function onSnap() {
   if (!me) return;
+  const gc = S.gmap && S.gmap[me.id];                      // учитель разделил класс на группы: переходим в комнату своей группы
+  if (gc && gc !== me.code) { me.code = gc; sessionStorage.setItem('me', JSON.stringify(me)); enterRoom(); return; }
   if (!S.players.find(p => p.id === me.id)) { leave(); return; }
   const st = S.state;
   if (st === 'lobby') { if (view !== 'lobby') { stopEngine(); view = 'lobby'; } renderLobby(); }
@@ -384,7 +386,7 @@ function onSnap() {
   } else if (st === 'finished') { if (view !== 'results') { flush(); } stopEngine(); view = 'results'; renderResults(); }
 }
 function header() {
-  return `<div class="top"><div class="logo"><span class="ke">⌨️</span> TYPING ARENA</div><div class="row"><span class="pill">${me.emoji} ${esc(me.name)}</span><span class="pill">${t('room')} ${me.code}</span><button class="sm gray" onclick="leave()">${t('exit')}</button></div></div>`;
+  return `<div class="top"><div class="logo"><span class="ke">⌨️</span> TYPING ARENA</div><div class="row"><span class="pill">${me.emoji} ${esc(me.name)}</span><span class="pill">${t('room')} ${me.code}</span>${S && S.groupNo ? `<span class="pill y">👥 ${S.groupNo}</span>` : ''}<button class="sm gray" onclick="leave()">${t('exit')}</button></div></div>`;
 }
 function renderLobby() {
   const m = MODES[S.settings.mode];
@@ -1540,7 +1542,7 @@ function adminSnap() {
   { const el = $('#aTime'), v = aTimeText(); if (el.textContent !== v) el.textContent = v; }
   const b = (txt, cls, fn) => `<button class="${cls}" onclick="${fn}">${txt}</button>`;
   const ctl = (S.state === 'playing' ? b(t('stop'), 'pink', "aDo('stop')") :
-    S.state === 'lobby' ? b(t('start'), 'lime', 'aStart()') + b(t('apply'), 'gray', 'aApply()') :
+    S.state === 'lobby' ? b(t('start'), 'lime', 'aStart()') + b(t('apply'), 'gray', 'aApply()') + (S.parent || typeof openGroups !== 'function' ? '' : b(t('groups'), 'cyan', 'openGroups()')) :
       `<div class="finBar"><div class="finTitle">🏁 ${t('gameOver2')}</div><div class="finBtns">` +
       b(t('again'), 'lime big', 'aStart()') + b(t('otherGame'), 'pink big', 'pickAnother()') + b(t('gameSet'), 'cyan big', 'openModal(S.settings.mode)') + b(t('toGames'), 'gray big', 'adminExit()') + '</div></div>') +
     b(t('zero'), 'gray sm', "aDo('zero')") + b(t('closeRoom'), 'gray sm', 'aClose()');
@@ -1560,7 +1562,7 @@ function adminSnap() {
   } else {
     body = (isTeam ? teamSummary() : '') + (isBoss() && S.result ? `<h3 style="text-align:center">${S.result.bossWin ? '🎉 ' + t('bossWon') : '💀 ' + t('bossHeld')}</h3>` : '') + resultTable(null, true);
   }
-  setHTML($('#aTable'), body);
+  setHTML($('#aTable'), (typeof groupsPanel === 'function' ? groupsPanel() : '') + body);
 }
 setInterval(() => { const el = $('#aTime'); if (el && S) { const v = aTimeText(); if (el.textContent !== v) el.textContent = v; } }, 250);
 async function aDo(p, extra) { try { $('#aErr').textContent = ''; await A('/api/' + p, extra); } catch (e) { $('#aErr').textContent = e.message; } }
