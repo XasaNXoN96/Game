@@ -808,7 +808,7 @@ async function handle(req, res) {
   }
 
   // статические файлы
-  let f = p === '/' || p === '/admin' ? '/index.html' : p;
+  let f = p === '/' || p === '/admin' ? '/index.html' : p.endsWith('/') ? p + 'index.html' : p;
   const full = path.normalize(path.join(__dirname, 'public', f));
   if (!full.startsWith(path.join(__dirname, 'public'))) { res.writeHead(403); return res.end(); }
   fs.readFile(full, (err, data) => {

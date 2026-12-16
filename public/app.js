@@ -325,7 +325,20 @@ function resultTable(meId, withKick) {
 let me = null, engine = null, view = '', pend = null, es = null, last = 0;
 const Engines = {};
 
-function push(d) { pend = Object.assign(pend || {}, d, { err: errCount }); }
+/* Адаптивная сложность: чем быстрее и точнее печатает ученик, тем быстрее «давят» соперники
+   (падающие слова, призраки, монстры, голод змейки, дракон...). Тот, кто отстаёт, получает чуть больше времени. */
+const ADAPT_MODES = ['rain', 'runaway', 'balloon', 'zombie', 'ufo', 'bomb', 'mole', 'ninja', 'fish', 'ghost', 'stars', 'snake', 'maze', 'knight'];
+const adapt = { k: 1, wpm: 0, acc: 100 };
+const adaptOn = () => !!S && ADAPT_MODES.includes(S.settings.mode) && S.settings.adapt !== 'off';
+function adaptStep(dt, el) {
+  if (!adaptOn() || el < 8000) { adapt.k += (1 - adapt.k) * Math.min(1, dt / 1500); return adapt.k; }   // первые секунды — обычный темп
+  const base = { easy: 12, medium: 22, hard: 32 }[S.settings.diff] || 22;            // ожидаемая скорость (слов в минуту) для уровня
+  const ratio = (adapt.wpm * Math.max(.3, adapt.acc / 100)) / base;                  // скорость с поправкой на точность
+  const target = Math.max(.8, Math.min(1.6, .8 + .2 * Math.min(ratio, 1) + .5 * Math.max(0, ratio - 1)));
+  adapt.k += (target - adapt.k) * Math.min(1, dt / 2500);                            // плавно, без рывков
+  return adapt.k;
+}
+function push(d) { if (d.wpm != null) adapt.wpm = d.wpm; if (d.acc != null) adapt.acc = d.acc; pend = Object.assign(pend || {}, d, { err: errCount }); }
 function flush() { if (!pend || !me) return; const b = Object.assign({ code: me.code, id: me.id }, pend); pend = null; api('/api/update', b).catch(() => { }); }
 setInterval(flush, 200);
 // во сколько раз дольше показывать то, что надо запомнить (выбирает учитель)
@@ -395,7 +408,7 @@ function renderResults() {
 }
 
 function startEngine() {
-  errCount = 0;
+  errCount = 0; adapt.k = 1; adapt.wpm = 0; adapt.acc = 100;
   const E = Engines[S.settings.mode]();
   E.round = S.round; E.started = false; E.over = false; engine = E;
   $('#root').innerHTML = header() + `<div class="stage"><div id="cd"></div>${E.html}</div>`;
@@ -413,7 +426,7 @@ function loop(ts) {
   if (el < 700) { cd.style.display = 'flex'; cd.textContent = t('go'); } else cd.style.display = 'none';
   if (!E.started) { E.started = true; E.begin(); beep(880, .2, 'triangle', .08); }
   if (el >= S.settings.duration * 1000) E.over = true;
-  E.frame(dt / slow(), el);
+  E.frame(dt / slow() * adaptStep(dt, el), el);
 }
 requestAnimationFrame(loop);
 document.addEventListener('keydown', e => {
@@ -716,7 +729,7 @@ Engines.runaway = () => {
       $('#hT').textContent = fmtTime(S.settings.duration * 1000 - el);
       const c = calc(correct, err, el); $('#hW').textContent = c.wpm;
       if (dead) return;
-      gap -= (speed + el / 1000 * 0.06) * dt / 1000; place();
+      gap -= (speed + el / 1000 * 0.06) * (1 + Math.max(0, gap - 50) / 100) * dt / 1000; place();   // чем дальше ученик оторвался, тем быстрее монстр
       push({ score, wpm: c.wpm, acc: c.acc, progress: correct });
       if (gap <= 0) {
         dead = true; run.textContent = '💀'; push({ dead: true, score }); flush(); beep(120, .4, 'sawtooth', .08);

@@ -612,10 +612,12 @@ A.addEventListener('pointerdown',e=>{if(!live()||!cur||!cur.onBg)return;if(e.tar
 
 
 /* ================= ДУЭЛЬ ================= */
+let ADA=.5;   // оценка ученика 0..1: подстраивает силу бота
 CH.round=task=>{
   const duel=S.mode==='duel',N=S.tasks.length;let rem=SEC,answered=[null,null],times=[0,0],resolved=false,x2=false,hidden=[];
   const p=task.d;let botT=0,botIdx=0;
-  if(!duel){const pc=VIPED?.55+.4*p:.4+.5*p;botT=FAST?.25:Math.max(1.4,Math.min(SEC-.5,SEC*(0.78-0.5*p)*rnd(.7,1.25)));botIdx=rng()<pc?task.perm.indexOf(0):pick(task.perm.map((_,i)=>i).filter(i=>task.perm[i]!==0))}
+  if(!duel){const ab=(ADA-.5)*2;   // сильный ученик (+1) — бот быстрее и точнее; слабый (-1) — медленнее
+    const pc=Math.max(.2,Math.min(.97,(VIPED?.55+.4*p:.4+.5*p)+.15*ab));botT=FAST?.25:Math.max(1.2,Math.min(SEC-.5,SEC*(0.78-0.5*p)*rnd(.7,1.25)*(1-.3*ab)));botIdx=rng()<pc?task.perm.indexOf(0):pick(task.perm.map((_,i)=>i).filter(i=>task.perm[i]!==0))}
   const wrap=el(`<div class="qd"><div class="timebar"><i></i></div><div class="qs"></div><div class="qo"></div>${duel?`<div class="pads"><div class="pad"><span data-k="p1"></span>${['A','S','D','F'].map((k,i)=>`<button data-p="0" data-i="${i}">${k}</button>`).join('')}</div><div class="pad p2">${[ 'J','K','L',';'].map((k,i)=>`<button data-p="1" data-i="${i}">${k}</button>`).join('')}<span data-k="p2"></span></div></div>`:VIPED?`<div class="pus"><button id="pu1" data-k="pu_5050"></button><button id="pu2" data-k="pu_x2"></button></div>`:''}<div class="qinfo"></div></div>`);
   A.appendChild(wrap);const bar=wrap.querySelector('.timebar i'),qs=wrap.querySelector('.qs'),qo=wrap.querySelector('.qo'),info=wrap.querySelector('.qinfo');
   function render(){const q=getQ(task.key);qs.textContent=q.stem;qo.innerHTML=task.perm.map((o,i)=>`<button class="qb${hidden.includes(i)?' off':''}" data-i="${i}"><i>${'ABCD'[i]}</i><span>${esc(q.opts[o])}</span><span class="tags"></span></button>`).join('');
@@ -630,8 +632,8 @@ CH.round=task=>{
   function resolve(){if(resolved)return;resolved=true;clearInterval(iv);
     const pts=[0,0],gain=[];
     for(let pi=0;pi<2;pi++){const a=answered[pi];const okk=a!==null&&task.perm[a]===0;
-      if(okk){pts[pi]=50+Math.round(50*times[pi]/SEC);S.cor[pi]++;if(pi===0){S.streak++;if(VIPED&&!duel&&S.streak>=3){pts[0]+=20;toast(t('streakN',S.streak),'ok')}if(x2)pts[0]*=2}}
-      else{if(pi===0){S.streak=0;S.errors++}if(VIPED&&!duel&&pi===0)pts[0]=a!==null?-10:0}
+      if(okk){pts[pi]=50+Math.round(50*times[pi]/SEC);S.cor[pi]++;if(pi===0){ADA=ADA*.7+(.5+.5*times[0]/SEC)*.3;S.streak++;if(VIPED&&!duel&&S.streak>=3){pts[0]+=20;toast(t('streakN',S.streak),'ok')}if(x2)pts[0]*=2}}
+      else{if(pi===0){ADA=ADA*.7;S.streak=0;S.errors++}if(VIPED&&!duel&&pi===0)pts[0]=a!==null?-10:0}
       S.pts[pi]=Math.max(0,S.pts[pi]+pts[pi]);gain[pi]=pts[pi]}
     S.gain=gain;reveal(false);renderSide();snd[task.perm[answered[0]??-1]===0?'hit':'err']();
     setTimeout(()=>{if(S.running&&!S.done)ok()},FAST?350:1700)}

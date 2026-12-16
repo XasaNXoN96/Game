@@ -396,7 +396,7 @@ function decorateJoin() {
     try { localStorage.setItem('ava', a.textContent); } catch { }
     document.querySelectorAll('.ava').forEach(x => x.classList.toggle('on', x === a));
   };
-  card.insertAdjacentHTML('beforeend', `<a href="/ictera/" style="text-decoration:none"><button class="gray" style="width:100%;margin-bottom:10px">🎓 Мини-игры по информатике</button></a>`);
+  card.insertAdjacentHTML('beforeend', `<a href="/ictera/" style="text-decoration:none"><button class="gray" style="width:100%;margin-bottom:10px">${t('icBtn')}</button></a>`);
   card.insertAdjacentHTML('beforeend', `<button class="gray" id="hwb" style="width:100%">${t('homework')}</button><div id="hw" style="display:none">
     <label>${t('chooseGame')}</label><select id="sm">${soloModes()}</select>
     <label>${t('lang')}</label><select id="sl"><option value="ru">Русский</option><option value="en">English</option><option value="uz">Oʻzbekcha</option></select>

@@ -62,7 +62,11 @@ function fresh(room, pl) {
 }
 
 const smart = (room, pl, b) => {
-  pl.iq = Math.round(clamp((room.settings.botStart ?? 10) + Math.floor(b.best / 10) * (room.settings.botGain || 5), 0, 100));
+  // адаптация: если ученики поднялись заметно выше бота, он «умнеет» (до +25), если бот сильно впереди — немного упрощается (до −15)
+  let adj = 0;
+  const hum = [...room.players.values()].filter(x => !x.bot && !x.god);
+  if (hum.length) { const d = Math.max(...hum.map(x => x.score || 0)) - b.best; adj = d > 20 ? Math.min(25, (d - 20) / 4) : d < -40 ? -Math.min(15, (-d - 40) / 4) : 0; }
+  pl.iq = Math.round(clamp((room.settings.botStart ?? 10) + Math.floor(b.best / 10) * (room.settings.botGain || 5) + adj, 0, 100));
   return pl.iq / 100;
 };
 

@@ -470,7 +470,7 @@
         $('#hT').textContent = fmtTime(S.settings.duration * 1000 - el);
         if (!dead) {
           const nd = nextDoor(), lim = nd ? nd.i : path.length - 1;
-          pi = Math.min(lim, pi + walk * dt / 1000); mi += ghostV * dt / 1000;
+          pi = Math.min(lim, pi + walk * dt / 1000); mi += ghostV * (1 + Math.max(0, Math.min(.8, (pi - mi - 4) / 10))) * dt / 1000;   // оторвался далеко — призрак ускоряется
           if (mi >= pi - .15 && pi > 0.5) hit();
           if (!nd && pi >= path.length - 1) levelUp();
           if (banner > 0) banner--;
