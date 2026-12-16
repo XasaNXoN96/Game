@@ -329,10 +329,10 @@ const WRONG={
 Object.values(WRONG).forEach(w=>{PARTS[w.id]={id:w.id,lvl:w.lvl,name:w.name,spec:'Не подходит к сборке',desc:w.why,req:[],slot:R(0,0,0,0),art:w.art,wrong:true,why:w.why}});
 const ORDER=['mobo','psu','cpu','paste','ram1','ram2','ssd1','ssd2','gpu','radiator','pump','tubes','fan1','fan2','fan3','fanR','ledA','ledB','ledC','hub','ctrl','cable24','cpu8','cable12v','monitor','mouse','keyboard'];
 const LEVELS=[
- {t:'Каркас',s:'Основа сборки'},{t:'Сердце',s:'Процессор и термопаста'},{t:'Память',s:'Двухканальный режим'},{t:'Накопители',s:'Два NVMe SSD'},
- {t:'Видеокарта',s:'Мощь для игр'},{t:'Жидкостное охлаждение',s:'Радиатор, помпа, трубки'},{t:'Воздушный поток',s:'Корпусные вентиляторы'},{t:'Кабели',s:'Питание всей системы'},
- {t:'RGB-подсветка',s:'Лента, контроллер и цвет'},{t:'Финал',s:'Периферия и запуск'}
-].map((l,i)=>{l.parts=ORDER.filter(id=>PARTS[id].lvl===i).concat(i===8?['rgbchoice']:[]);l.extra=WRONG[i]?[WRONG[i].id]:[];return l});
+ {t:'Корпус',s:'Поставь главную плату и блок питания'},{t:'Процессор',s:'Мозг компьютера'},{t:'Память',s:'Поставь планки памяти'},{t:'Диски',s:'Здесь хранятся игры и файлы'},
+ {t:'Видеокарта',s:'Рисует картинку на экране'},{t:'Охлаждение',s:'Чтобы компьютер не перегрелся'},{t:'Вентиляторы',s:'Гоняют воздух внутри корпуса'},{t:'Провода',s:'Подключи питание'},
+ {t:'Подсветка',s:'Выбери любимый цвет'},{t:'Запуск',s:'Подключи мышь, клавиатуру и включи!'}
+].map((l,i)=>{l.parts=ORDER.filter(id=>PARTS[id].lvl===i).concat(i===8?['rgbchoice']:[]);l.extra=[];return l});
 LEVELS.forEach((l,i)=>{if(i===8)l.parts=l.parts.filter(x=>x!=='rgbchoice').concat(['rgbchoice'])});
 const QUIZ=[
  ['Что делает материнская плата?',['Связывает все компоненты между собой','Хранит все файлы','Охлаждает процессор'],'Именно на ней расположены слоты и разъёмы, через которые детали «общаются».'],
@@ -352,7 +352,7 @@ const PAD=14;
 const $=s=>document.querySelector(s);
 const svg=$('#stage');
 const S={lvl:0,placed:{},sel:null,errors:0,total:0,powered:false,order:[],busy:false,t0:0,elapsed:0,levelTime:0,rgb:{mode:'wave',color:'#ff2d4d'},done:false};
-let save={unlocked:0,stars:[]};try{save=Object.assign(save,JSON.parse(localStorage.getItem('mrkhan_vip_pc')||'{}'))}catch(e){}
+let save={unlocked:9,stars:[]};try{save=Object.assign(save,JSON.parse(localStorage.getItem('mrkhan_vip_pc')||'{}'))}catch(e){}save.unlocked=9;
 function persist(){try{localStorage.setItem('mrkhan_vip_pc',JSON.stringify(save))}catch(e){}}
 const LV=()=>LEVELS[S.lvl];
 const inRect=(p,r,pad)=>p.x>=r.x-pad&&p.x<=r.x+r.w+pad&&p.y>=r.y-pad&&p.y<=r.y+r.h+pad;
@@ -570,7 +570,7 @@ $('#power').onclick=()=>{
   const m=missing();
   if(m.length){toast(m.length===1&&m[0]==='rgbchoice'?'Выберите цвет подсветки в панели справа.':'Не хватает: '+m.map(i=>PARTS[i].name).join(', '),'err');return}
   S.levelTime=(Date.now()-S.t0)/1000;
-  if(S.lvl===9)finale();else quiz();
+  if(S.lvl===9)finale();else completeLevel();
 };
 function quiz(){
   S.busy=true;
